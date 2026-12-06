@@ -29,7 +29,9 @@ function textNodes(el) {
   return out;
 }
 
-function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX_BLOCK_MS } = {}) {
+function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX_BLOCK_MS, perBlock = {} } = {}) {
+  // a block can have its own fixed pace (e.g. the h1), uncapped by maxBlockMs
+  const own = Object.entries(perBlock).find(([sel]) => block.matches(sel));
   const parts = textNodes(block).map((node) => {
     const full = node.data;
     const typed = document.createTextNode('');
@@ -41,7 +43,7 @@ function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX
   });
   if (!parts.length) return;
   const total = parts.reduce((n, p) => n + p.full.length, 0);
-  const msPerChar = Math.min(perChar, maxBlockMs / total);
+  const msPerChar = own ? own[1] : Math.min(perChar, maxBlockMs / total);
   block.classList.add('tw-on');
 
   const finish = () => {
@@ -71,7 +73,7 @@ function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX
 /**
  * Type every block of text under root, as it scrolls into view. Safe to call again: blocks
  * already typed are skipped. Options set the pace for this root (the hero is typed slower).
- * @param {{msPerChar?: number, maxBlockMs?: number, staggerMs?: number, maxDelayMs?: number}} [pace]
+ * @param {{msPerChar?: number, maxBlockMs?: number, staggerMs?: number, maxDelayMs?: number, perBlock?: Record<string, number>}} [pace]
  */
 export function typewriter(root = document.body, pace = {}) {
   const staggerMs = pace.staggerMs ?? STAGGER_MS;

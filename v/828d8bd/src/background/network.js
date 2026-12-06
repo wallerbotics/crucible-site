@@ -1,8 +1,8 @@
 // Background network: a calm graph of nodes and hairline edges, the look of a link-analysis
 // screen. Nodes drift very slowly; nearby nodes are joined by edges that fade with distance.
 //
-// A red reticle "acquires targets": it travels across the screen toward a node, tracing a faint
-// line behind it, closes in and locks on, holds, then releases and goes after another node.
+// A red reticle "acquires targets": it travels across the screen toward a node (no trail),
+// closes in and locks on, holds, then releases and goes after another node.
 // On desktop (fine pointer) nodes shy away from the cursor and drift back.
 // No geography, no routes (decision 2026-12-06).
 //
@@ -23,10 +23,10 @@ const SHY_FORCE = 1.4;
 const SHY_DAMP = 0.9;        // push decays each frame, so nodes drift back to normal motion
 
 // reticle
-const TRAVEL_EASE = 0.07;    // fraction of the remaining distance covered per frame…
-const TRAVEL_MIN = 1.6;      // …but never less than this (px/frame), so it arrives instead of crawling
+const TRAVEL_EASE = 0.13;    // fraction of the remaining distance covered per frame…
+const TRAVEL_MIN = 4;        // …but never less than this (px/frame), so it arrives instead of crawling
 const OPEN = 26, CLOSED = 9; // bracket half-size while travelling / when locked
-const HOLD_FRAMES = 30 * 4;  // ~4 s locked on a node
+const HOLD_FRAMES = 30 * 3;  // ~3 s locked on a node
 const LOCK_DIST = 1.5;
 
 export function startNetwork(canvas, { accent = '#ff4a1c' } = {}) {
@@ -84,8 +84,9 @@ export function startNetwork(canvas, { accent = '#ff4a1c' } = {}) {
   }
 
   function step() {
+    const target = nodes[ret.target];
     for (const p of nodes) {
-      if (mouse) {
+      if (mouse && p !== target) { // the targeted node doesn't flee: the reticle keeps it
         const dx = p.x - mouse.x, dy = p.y - mouse.y;
         const d = Math.hypot(dx, dy);
         if (d < SHY_RADIUS && d > 0.01) {
@@ -118,17 +119,6 @@ export function startNetwork(canvas, { accent = '#ff4a1c' } = {}) {
 
   function drawReticle() {
     const { x, y, size: s } = ret;
-    // the traced line from where it set off, fading once locked
-    if (ret.from) {
-      const alpha = ret.locked ? Math.max(0, 0.35 - ret.hold / 90) : 0.35;
-      if (alpha > 0.01) {
-        ctx.strokeStyle = `rgba(255,74,28,${alpha})`;
-        ctx.lineWidth = 0.8;
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath(); ctx.moveTo(ret.from.x, ret.from.y); ctx.lineTo(x, y); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
     ctx.strokeStyle = accent; ctx.lineWidth = 1;
     const arm = Math.max(4, s * 0.45);
     ctx.beginPath();
