@@ -11,8 +11,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/8d8140f/css/style.css">
-  <script type="module" src="v/8d8140f/src/main.js"></script>
+  <link rel="stylesheet" href="v/af9513c/css/style.css">
+  <script type="module" src="v/af9513c/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -168,10 +168,12 @@ Indigenous Americas—Andean 22%"></textarea>
             </label>
             <div class="face-actions">
               <button type="submit" class="btn">MAP IT</button>
+              <label class="btn ghost file-btn">UPLOAD SCREENSHOT<input type="file" id="dna-shot" accept="image/png,image/jpeg,image/webp" multiple></label>
               <button type="button" class="btn ghost" id="dna-clear">CLEAR</button>
             </div>
+            <p class="face-msg" id="dna-msg" role="status" aria-live="polite"></p>
           </form>
-          <p class="note">Summary percentages only, never raw genotype files. Read in this browser: nothing is stored or sent.</p>
+          <p class="note">Summary percentages only, never raw genotype files. Screenshots of your report only, one or several. Read in this browser: nothing is stored or sent.</p>
         </li>
 
         <li class="step verdict">
