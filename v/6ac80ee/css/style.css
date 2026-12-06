@@ -53,7 +53,7 @@ a { color: inherit; }
   opacity: 0.55;
 }
 
-.topbar, main, .footer, .eu-banner { position: relative; z-index: 1; }
+.topbar, main, .footer { position: relative; z-index: 1; }
 .hero { position: relative; z-index: 1; }
 
 /* ---------- shared type ---------- */
@@ -94,14 +94,6 @@ a { color: inherit; }
 .status dd { margin: 0; }
 .status dd.warn::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: var(--accent); vertical-align: 1px; }
 
-.eu-banner {
-  display: flex; gap: 12px; align-items: center;
-  padding: 10px var(--gutter);
-  border-bottom: 1px solid var(--accent);
-  background: var(--bg-2);
-  font: 12px/1.4 var(--mono);
-}
-.eu-banner[hidden] { display: none; }
 .tag { border: 1px solid var(--accent); color: var(--accent); padding: 1px 6px; }
 
 /* ---------- hero ---------- */
@@ -198,8 +190,6 @@ html[data-motion="reduced"] .vf-scan { animation: none; }
 .rules { list-style: none; padding: 0; margin-top: 12px; font-size: 12.5px; line-height: 1.45; }
 .rules li { padding: 6px 0 6px 14px; border-top: 1px solid var(--line); position: relative; }
 .rules li::before { content: "—"; position: absolute; left: 0; color: var(--dim); }
-body[data-jurisdiction="eu"] #step-face .viewfinder { opacity: 0.25; }
-body[data-jurisdiction="eu"] #face-eu-rule { color: var(--accent); }
 
 .mock-form { margin-top: 12px; font-size: 10px; }
 .mock-form label { display: grid; gap: 4px; margin-bottom: 10px; color: var(--mid); }
@@ -439,3 +429,25 @@ html[data-motion="reduced"] .map-reg { transition: none; }
 .file-btn:focus-within { outline: 1px solid var(--accent); outline-offset: 2px; }
 /* big type gets a thin bar for a caret, not a block */
 h1 .tw-head::before { width: 0.05em; margin-right: -0.05em; height: 0.82em; vertical-align: -0.04em; }
+
+/* --- step 1: age ------------------------------------------------------------- */
+.age-in { display: grid; gap: 10px; margin-top: 12px; }
+.age-in[hidden], .reading[hidden] { display: none; }
+.chk { display: flex; align-items: center; gap: 8px; font: 10.5px var(--mono); letter-spacing: 0.06em; color: var(--fg); cursor: pointer; }
+.chk input { accent-color: var(--accent); width: 15px; height: 15px; }
+.age-field { display: grid; gap: 5px; font: 10px var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+.age-field input { width: 90px; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); font: 14px var(--mono); padding: 6px 8px; }
+.age-field input:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.reading { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.reading .rd-h { display: flex; justify-content: space-between; gap: 8px; color: var(--fg); }
+.reading .rd-h .dim { color: var(--dim); }
+.age-big { font: 300 38px/1.1 var(--sans); margin: 6px 0 8px; letter-spacing: -0.02em; }
+.age-big small { font: 11px var(--mono); color: var(--mid); letter-spacing: 0.06em; margin-left: 8px; }
+.age-line { font-size: 12.5px; line-height: 1.45; margin: 6px 0 0; color: var(--fg); }
+.age-line .acc, .age-line b { color: var(--accent); font-weight: 400; }
+.age-hist { display: block; width: 100%; height: auto; margin-top: 4px; }
+.age-hist .bar { fill: rgba(216,219,222,0.28); }
+.age-hist .bar.in { fill: rgba(255,74,28,0.75); }
+.age-hist .lbl-t { fill: var(--dim); font: 7px var(--mono); text-anchor: middle; }
+.age-hist .you { stroke: var(--fg); stroke-width: 1.5; }
+.age-hist .you-t { fill: var(--fg); font: 7.5px var(--mono); text-anchor: middle; }

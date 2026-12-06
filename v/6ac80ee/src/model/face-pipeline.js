@@ -158,6 +158,42 @@ function quality(pts) {
   return Math.max(0, Math.min(1, Math.min(iod / (2 * q.minInterocularPx), 1 - yaw / q.maxYawRatio / 2)));
 }
 
+// --- age ---------------------------------------------------------------------
+
+// Bin edges in years: 0-2, 3-9, 10-19, …, 70+. The top bin has no upper edge.
+const AGE_EDGES = C.age.bins.map((b) => b.split(/[-+]/).filter(Boolean).map(Number));
+
+/**
+ * Age from the same crops: the calibrated bin probabilities averaged over crops, the most likely
+ * bin, an expected age (bin midpoints) and the 80% range (10th to 90th percentile of the bins).
+ * Perceived age, like FairFace's labels; the lab measured ~5 years of error, even across groups.
+ */
+function readAge(logits, N, K) {
+  const [a0, a1] = C.age.slice;
+  const nb = a1 - a0;
+  const probs = new Array(nb).fill(0);
+  for (let n = 0; n < N; n++) {
+    const z = Array.from(logits.slice(n * K + a0, n * K + a1), (v) => v / C.age.temperature);
+    const m = Math.max(...z);
+    const e = z.map((v) => Math.exp(v - m));
+    const sum = e.reduce((x, y) => x + y, 0);
+    e.forEach((v, i) => { probs[i] += v / sum / N; });
+  }
+  const best = probs.indexOf(Math.max(...probs));
+  const expected = probs.reduce((acc, p, i) => acc + p * C.age.midpoints[i], 0);
+  let cdf = 0; let lo = 0; let hi = nb - 1; let loSet = false;
+  for (let i = 0; i < nb; i++) {
+    cdf += probs[i];
+    if (!loSet && cdf >= 0.1) { lo = i; loSet = true; }
+    if (cdf >= 0.9) { hi = i; break; }
+  }
+  return {
+    probs, bin: C.age.bins[best], binProb: probs[best], expected: Math.round(expected),
+    range: [AGE_EDGES[lo][0], AGE_EDGES[hi][1] ?? null], // null = "or more"
+    maeYears: C.age.maeYears,
+  };
+}
+
 // --- inference ---------------------------------------------------------------
 
 /**
@@ -233,7 +269,7 @@ export async function inferFaceWitness(video) {
       intervals[id] = [Math.floor(Math.min(...vals)), Math.ceil(Math.max(...vals))];
       point[id] = Math.round(vals.reduce((x, y) => x + y, 0) / N);
     }
-    return { intervals, point, intervalKind: 'model-spread', quality: q, modelVersion: C.modelVersion, backend };
+    return { intervals, point, intervalKind: 'model-spread', age: readAge(logits, N, K), quality: q, modelVersion: C.modelVersion, backend };
   } finally {
     fctx.clearRect(0, 0, W, H); frame.width = 0; frame.height = 0;
     cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, S, S); chip.width = 0; chip.height = 0;
