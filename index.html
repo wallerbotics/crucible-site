@@ -6,8 +6,10 @@
   <title>Crucible: what a face can and can't tell you about ancestry</title>
   <meta name="description" content="Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial, with Argentina as the case study.">
   <meta name="color-scheme" content="dark">
+  <!-- Private use for now: keep it out of search engines. Remove at launch. -->
+  <meta name="robots" content="noindex, nofollow">
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="src/main.js"></script>
@@ -35,6 +37,7 @@
       <div><dt>FACE MODULE</dt><dd id="st-face" class="warn">OFFLINE</dd></div>
       <div><dt>JURISDICTION</dt><dd id="st-jur">UNRESOLVED</dd></div>
       <div><dt>STORAGE</dt><dd>NONE</dd></div>
+      <div><dt>MOTION</dt><dd><button type="button" class="motion-btn" id="motion-toggle" title="AUTO follows your system setting; ON or OFF overrides it">AUTO</button></dd></div>
     </dl>
   </header>
 
@@ -110,13 +113,27 @@
       <ol class="steps">
         <li class="step" id="step-face">
           <div class="panel-h"><span>STEP 1 // LIVE SELFIE</span><span class="state warn" id="face-state">OFFLINE</span></div>
-          <div class="viewfinder" aria-hidden="true">
-            <svg viewBox="0 0 200 150">
+          <div class="viewfinder" id="vf">
+            <video id="vf-video" class="vf-video" playsinline muted hidden aria-label="Your camera, live preview"></video>
+            <svg viewBox="0 0 200 150" aria-hidden="true">
               <path class="vf-corner" d="M10 30 V10 H30 M170 10 H190 V30 M190 120 V140 H170 M30 140 H10 V120" />
               <ellipse class="vf-oval" cx="100" cy="72" rx="34" ry="44" />
               <line class="vf-scan" x1="40" x2="160" y1="72" y2="72" />
-              <text x="100" y="138" class="vf-txt">NO CAMERA REQUESTED</text>
+              <text x="100" y="138" class="vf-txt" id="vf-txt">NO CAMERA REQUESTED</text>
             </svg>
+          </div>
+          <div class="face-actions" id="face-actions" hidden>
+            <button type="button" class="btn" id="face-start">START CAMERA</button>
+            <button type="button" class="btn" id="face-run" hidden>RUN THE MACHINE</button>
+            <button type="button" class="btn ghost" id="face-stop" hidden>STOP</button>
+          </div>
+          <p class="face-msg" id="face-msg" role="status" aria-live="polite"></p>
+          <div class="face-result" id="face-result" hidden>
+            <p class="lbl"><span>LIVE // WHAT THE MACHINE SAYS ABOUT THIS FRAME</span></p>
+            <div id="face-bar"></div>
+            <table class="face-table" id="face-table"></table>
+            <p class="note" id="face-note">Range = how much the answer moves across 9 crops of the same frame. Not calibrated against DNA: that is what the trial is for. Nothing was stored or sent.</p>
+            <button type="button" class="btn ghost" id="face-discard">DISCARD RESULT</button>
           </div>
           <ul class="rules">
             <li>Runs on your device. Your face never leaves the browser and is never stored.</li>

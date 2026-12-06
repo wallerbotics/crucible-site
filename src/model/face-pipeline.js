@@ -1,37 +1,215 @@
-// Face pipeline: STUB. Integration point for the client-side face model.
-// See ./README.md for the contract and the checklist before enabling it.
+// Face pipeline: live frame -> MediaPipe landmarks -> similarity alignment (lab template)
+// -> FairFace ONNX over several jittered crops -> temperature -> broad regions.
 //
-// Nothing here touches the camera, downloads weights or runs inference.
+// Everything runs in this tab. Frames, crops and tensors live in memory only and are
+// dropped after each call: no network request carries them, nothing is stored.
+// Runtimes (web/vendor) and weights (web/models) are local-only and never published;
+// see scripts/vendor_web.sh. All numbers here come from ./config.js, generated from the lab.
 
-export const FACE_PIPELINE_STATUS = Object.freeze({
-  available: false,
-  reason: 'Model under validation (Stage 0: accuracy and calibration per group).',
-});
+import { FACE_CONFIG as C } from './config.js';
+import { REGIONS } from '../regions.js';
 
-/**
- * Output contract (what the UI expects once this is real).
- * @typedef {Object} FaceWitness
- * @property {Record<string, [number, number]>} intervals
- *   Calibrated interval per broad region id (src/regions.js), percentage points.
- *   Never point estimates, never country-level labels.
- * @property {number} quality      0..1 face detection / alignment quality; low -> refuse.
- * @property {string} modelVersion e.g. 'fairface-res34@sha256:37f2e74c'
- */
+const base = (p) => new URL(`../../${p}`, import.meta.url).href;
 
-/**
- * Load ONNX Runtime Web + MediaPipe face detector + the exported model.
- * @returns {Promise<never>}
- */
-export async function initFacePipeline() {
-  throw new Error('Face pipeline not available yet: ' + FACE_PIPELINE_STATUS.reason);
+export class FaceRefusal extends Error {
+  /** @param {'NO_FACE'|'MULTIPLE_FACES'|'TOO_FAR'|'TURN_TO_CAMERA'|'TILTED'} code */
+  constructor(code, message) { super(message); this.code = code; }
 }
 
 /**
- * Run one live frame through detect -> align -> classify -> calibrate -> map to regions.
- * The frame and every intermediate tensor stay in memory and are discarded after use.
- * @param {HTMLVideoElement | VideoFrame} _frame
+ * @typedef {Object} FaceWitness
+ * @property {Record<string, [number, number]>} intervals  per region id, percentage points:
+ *   min..max of the model's answer across C.jitter crops of the SAME frame. This is model
+ *   instability, NOT an interval calibrated against DNA (that needs the Stage 0 cases).
+ * @property {Record<string, number>} point   mean across crops, percentage points
+ * @property {'model-spread'} intervalKind
+ * @property {number} quality      0..1
+ * @property {string} modelVersion
+ * @property {string} backend      'webgpu' | 'wasm'
+ */
+
+/** Are the local-only files present on this host? (They never are on the public site.) */
+export async function checkFacePipeline() {
+  const need = [C.files.onnx.path, C.files.landmarker.path, 'vendor/ort/ort.webgpu.min.mjs',
+    'vendor/mediapipe/vision_bundle.mjs'];
+  try {
+    const res = await Promise.all(need.map((p) => fetch(base(p), { method: 'HEAD', cache: 'no-store' })));
+    const missing = need.filter((_, i) => !res[i].ok);
+    return missing.length
+      ? { available: false, reason: 'Face model not deployed on this host.' }
+      : { available: true, reason: '' };
+  } catch {
+    return { available: false, reason: 'Face model not deployed on this host.' };
+  }
+}
+
+let state = null;
+
+async function sha256Hex(buf) {
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Load runtimes and models. Call only when faceModuleAllowed() is true. */
+export async function initFacePipeline(onProgress = () => {}) {
+  if (state) return state;
+  onProgress('LOADING RUNTIME');
+  const ort = await import(base('vendor/ort/ort.webgpu.min.mjs'));
+  ort.env.wasm.wasmPaths = base('vendor/ort/');
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+
+  onProgress('VERIFYING MODEL');
+  const bytes = await (await fetch(base(C.files.onnx.path))).arrayBuffer();
+  const digest = await sha256Hex(bytes);
+  if (digest !== C.files.onnx.sha256) throw new Error(`Model hash mismatch (${digest.slice(0, 12)}…)`);
+
+  onProgress('LOADING MODEL');
+  let session; let backend;
+  for (const ep of ('gpu' in navigator ? ['webgpu', 'wasm'] : ['wasm'])) {
+    try {
+      session = await ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: [ep] });
+      backend = ep;
+      break;
+    } catch (e) {
+      if (ep === 'wasm') throw e;
+    }
+  }
+
+  onProgress('LOADING FACE DETECTOR');
+  const { FaceLandmarker, FilesetResolver } = await import(base('vendor/mediapipe/vision_bundle.mjs'));
+  const fileset = await FilesetResolver.forVisionTasks(base('vendor/mediapipe/wasm'));
+  const landmarker = await FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: base(C.files.landmarker.path), delegate: 'CPU' },
+    runningMode: 'IMAGE', numFaces: 2,
+  });
+  state = { ort, session, backend, landmarker };
+  return state;
+}
+
+// --- geometry ----------------------------------------------------------------
+
+const IDX = Object.values(C.align.landmarks);
+const TEMPLATE = Object.keys(C.align.landmarks).map((k) => C.align.template[k]);
+
+/** Least-squares similarity (rotation + uniform scale + translation) src -> dst, as [a, b, tx, ty]:
+ *  x' = a x - b y + tx,  y' = b x + a y + ty.  Same solution as the lab's umeyama() in 2D. */
+export function similarity(src, dst) {
+  const n = src.length;
+  const ms = src.reduce((m, p) => [m[0] + p[0] / n, m[1] + p[1] / n], [0, 0]);
+  const md = dst.reduce((m, p) => [m[0] + p[0] / n, m[1] + p[1] / n], [0, 0]);
+  let num_a = 0; let num_b = 0; let den = 0;
+  for (let i = 0; i < n; i++) {
+    const sx = src[i][0] - ms[0]; const sy = src[i][1] - ms[1];
+    const dx = dst[i][0] - md[0]; const dy = dst[i][1] - md[1];
+    num_a += sx * dx + sy * dy;
+    num_b += sx * dy - sy * dx;
+    den += sx * sx + sy * sy;
+  }
+  const a = num_a / den; const b = num_b / den;
+  return [a, b, md[0] - (a * ms[0] - b * ms[1]), md[1] - (b * ms[0] + a * ms[1])];
+}
+
+/** Compose a jitter (about the chip centre) after the alignment transform. */
+function jittered([a, b, tx, ty], [dx, dy, rotDeg, scale], size) {
+  const r = (rotDeg * Math.PI) / 180;
+  const ja = scale * Math.cos(r); const jb = scale * Math.sin(r);
+  const c = size / 2;
+  const jtx = c - (ja * c - jb * c) + dx * size;
+  const jty = c - (jb * c + ja * c) + dy * size;
+  return [ja * a - jb * b, ja * b + jb * a, ja * tx - jb * ty + jtx, jb * tx + ja * ty + jty];
+}
+
+function quality(pts) {
+  const [ro, , , lo] = IDX.slice(0, 4).map((i) => pts[i]);
+  const iod = Math.hypot(lo[0] - ro[0], lo[1] - ro[1]);
+  const roll = (Math.atan2(lo[1] - ro[1], lo[0] - ro[0]) * 180) / Math.PI;
+  const nose = pts[C.align.landmarks.subnasale];
+  const yaw = Math.abs((nose[0] - (ro[0] + lo[0]) / 2) / iod);
+  const q = C.quality;
+  if (iod < q.minInterocularPx) throw new FaceRefusal('TOO_FAR', 'Move closer to the camera.');
+  if (yaw > q.maxYawRatio) throw new FaceRefusal('TURN_TO_CAMERA', 'Look straight at the camera.');
+  if (Math.abs(roll) > q.maxRollDeg) throw new FaceRefusal('TILTED', 'Hold your head level.');
+  return Math.max(0, Math.min(1, Math.min(iod / (2 * q.minInterocularPx), 1 - yaw / q.maxYawRatio / 2)));
+}
+
+// --- inference ---------------------------------------------------------------
+
+/**
+ * Run one live frame through the pipeline. The frame is copied to a canvas that is
+ * cleared before returning; nothing outlives the call except the returned numbers.
+ * @param {HTMLVideoElement} video
  * @returns {Promise<FaceWitness>}
  */
-export async function inferFaceWitness(_frame) {
-  throw new Error('Face pipeline not available yet.');
+export async function inferFaceWitness(video) {
+  const { ort, session, backend, landmarker } = await initFacePipeline();
+  const W = video.videoWidth; const H = video.videoHeight;
+  const frame = document.createElement('canvas');
+  frame.width = W; frame.height = H;
+  const fctx = frame.getContext('2d', { willReadFrequently: false });
+  fctx.drawImage(video, 0, 0, W, H);
+
+  const chip = document.createElement('canvas');
+  const S = C.input.size;
+  chip.width = S; chip.height = S;
+  const cctx = chip.getContext('2d', { willReadFrequently: true });
+  try {
+    const faces = landmarker.detect(frame).faceLandmarks;
+    if (faces.length === 0) throw new FaceRefusal('NO_FACE', 'No face found. Face the camera, in good light.');
+    if (faces.length > 1) throw new FaceRefusal('MULTIPLE_FACES', 'One face at a time: only yours.');
+    const pts = faces[0].map((p) => [p.x * W, p.y * H]);
+    const q = quality(pts);
+
+    const M = similarity(IDX.map((i) => pts[i]), TEMPLATE.map(([x, y]) => [x * S, y * S]));
+    const N = C.jitter.length;
+    const data = new Float32Array(N * 3 * S * S);
+    const { mean, std } = C.input;
+    cctx.imageSmoothingEnabled = true;
+    cctx.imageSmoothingQuality = 'low'; // plain bilinear, like the lab's PIL warp
+    C.jitter.forEach((j, n) => {
+      const [a, b, tx, ty] = jittered(M, j, S);
+      cctx.setTransform(1, 0, 0, 1, 0, 0);
+      cctx.fillStyle = '#000';
+      cctx.fillRect(0, 0, S, S);
+      cctx.setTransform(a, b, -b, a, tx, ty);
+      cctx.drawImage(frame, 0, 0);
+      const px = cctx.getImageData(0, 0, S, S).data;
+      const off = n * 3 * S * S;
+      for (let i = 0; i < S * S; i++) {
+        data[off + i] = (px[4 * i] / 255 - mean[0]) / std[0];
+        data[off + S * S + i] = (px[4 * i + 1] / 255 - mean[1]) / std[1];
+        data[off + 2 * S * S + i] = (px[4 * i + 2] / 255 - mean[2]) / std[2];
+      }
+      px.fill(0);
+    });
+
+    const input = new ort.Tensor('float32', data, [N, 3, S, S]);
+    const out = await session.run({ [C.input.inputName]: input });
+    const logits = out[C.input.outputName].data;
+    data.fill(0);
+    input.dispose?.();
+
+    const K = logits.length / N;
+    const [s0, s1] = C.race7.slice;
+    const rows = C.race7.classes.map((c) => C.faceMap.rows[c]);
+    const regionIdx = Object.fromEntries(C.faceMap.regions.map((r, i) => [r, i]));
+    const perCrop = [];
+    for (let n = 0; n < N; n++) {
+      const z = Array.from(logits.slice(n * K + s0, n * K + s1), (v) => v / C.temperature);
+      const m = Math.max(...z);
+      const e = z.map((v) => Math.exp(v - m));
+      const sum = e.reduce((x, y) => x + y, 0);
+      const p = e.map((v) => v / sum);
+      perCrop.push(C.faceMap.regions.map((_, r) => p.reduce((acc, pk, k) => acc + pk * rows[k][r], 0)));
+    }
+    const intervals = {}; const point = {};
+    for (const { id } of REGIONS) {
+      const vals = perCrop.map((v) => 100 * v[regionIdx[id]]);
+      intervals[id] = [Math.floor(Math.min(...vals)), Math.ceil(Math.max(...vals))];
+      point[id] = Math.round(vals.reduce((x, y) => x + y, 0) / N);
+    }
+    return { intervals, point, intervalKind: 'model-spread', quality: q, modelVersion: C.modelVersion, backend };
+  } finally {
+    fctx.clearRect(0, 0, W, H); frame.width = 0; frame.height = 0;
+    cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, S, S); chip.width = 0; chip.height = 0;
+  }
 }
