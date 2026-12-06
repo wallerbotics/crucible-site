@@ -1,7 +1,7 @@
 import { t, translateTree, switchLang, restoreReadingPosition, lang } from './i18n/i18n.js';
 import { startNetwork } from './background/network.js';
-import { resolveJurisdiction, faceModuleAllowed } from './geo.js';
 import { checkFacePipeline, initFacePipeline, inferFaceWitness, FaceRefusal } from './model/face-pipeline.js';
+import { FACE_CONFIG } from './model/config.js';
 import { REGIONS } from './regions.js';
 import { ILLUSTRATIVE_CASE as CASE } from './fixtures/illustrative-case.js';
 import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } from './ui/admixture.js';
@@ -21,19 +21,8 @@ const accent = getComputedStyle(document.documentElement).getPropertyValue('--ac
 startNetwork($('#crisol-net'), { accent });
 
 
-// --- status + jurisdiction hook --------------------------------------------
-resolveJurisdiction().then(async (j) => {
-  const jur = $('#st-jur');
-  jur.textContent = t(j.eu === true ? 'EU // DNA MAP ONLY' : j.eu === false ? 'NON-EU' : 'UNRESOLVED');
-  if (j.source === 'preview') jur.textContent += t(' (PREVIEW)');
-  if (j.source === 'timezone') jur.textContent += t(' (BY TIME ZONE)');
-  jur.title = j.source === 'timezone' ? t('Best-effort: guessed from your time zone, not real geolocation.') : '';
-  document.body.dataset.jurisdiction = j.eu === true ? 'eu' : j.eu === false ? 'other' : 'unknown';
-  $('#eu-banner').hidden = j.eu !== true;
-  if (!faceModuleAllowed(j)) {
-    setFaceState(j.eu === true ? 'NOT OFFERED' : 'UNAVAILABLE', 'Not offered: jurisdiction is EU or unknown.');
-    return; // never load the model
-  }
+// --- face module availability -----------------------------------------------
+(async () => {
   const avail = await checkFacePipeline();
   if (!avail.available) {
     if (avail.code === 'NOT_DEPLOYED') { setFaceState('NOT DEPLOYED', avail.reason); return; }
@@ -43,7 +32,8 @@ resolveJurisdiction().then(async (j) => {
   }
   setFaceState('READY', '');
   $('#face-actions').hidden = false;
-});
+  $('#age-in').hidden = false;
+})();
 
 // --- step 1: live face -------------------------------------------------------
 function setFaceState(text, title) {
@@ -110,11 +100,56 @@ $('#face-run').addEventListener('click', async () => {
 $('#face-discard').addEventListener('click', () => {
   $('#face-result').hidden = true;
   $('#face-bar').innerHTML = ''; $('#face-table').innerHTML = '';
+  ['#age-big', '#age-hist', '#age-range', '#age-verdict'].forEach((x) => { $(x).innerHTML = ''; });
   lastFace = null;
   refreshMap();
   setFaceState('READY', ''); faceMsg(t('RESULT DISCARDED.'));
 });
+// --- age reading ---------------------------------------------------------------
+const AGE_BINS = FACE_CONFIG.age.bins;
+const AGE_EDGES = AGE_BINS.map((b) => b.split(/[-+]/).filter(Boolean).map(Number));
+const myAge = () => { const v = parseInt($('#my-age').value, 10); return v >= 18 && v <= 110 ? v : null; };
+$('#adult').addEventListener('change', (e) => { $('#face-start').disabled = !e.target.checked; });
+$('#my-age').addEventListener('input', () => { if (lastFace) renderAge(lastFace.age); });
+
+function ageHist(age, mine) {
+  const n = AGE_BINS.length, bw = 30, h = 56, top = 6;
+  const max = Math.max(...age.probs);
+  const lo = AGE_EDGES.findIndex((e) => e[0] === age.range[0]);
+  const hi = age.range[1] == null ? n - 1 : AGE_EDGES.findIndex((e) => e[1] === age.range[1]);
+  let out = '';
+  age.probs.forEach((p, i) => {
+    const bh = Math.max(1, (p / max) * (h - top));
+    out += `<rect class="bar${i >= lo && i <= hi ? ' in' : ''}" x="${i * bw + 2}" y="${h - bh}" width="${bw - 4}" height="${bh}"><title>${AGE_BINS[i]}: ${Math.round(p * 100)}%</title></rect>`;
+    out += `<text class="lbl-t" x="${i * bw + bw / 2}" y="${h + 10}">${AGE_BINS[i]}</text>`;
+  });
+  if (mine != null) {
+    const i = Math.max(0, AGE_EDGES.findIndex((e) => mine >= e[0] && (e[1] == null || mine <= e[1])));
+    const [a, b] = AGE_EDGES[i];
+    const frac = b == null ? 0.5 : (mine - a + 0.5) / (b - a + 1);
+    const x = i * bw + frac * bw;
+    out += `<line class="you" x1="${x}" x2="${x}" y1="0" y2="${h}"/><text class="you-t" x="${x}" y="${h + 20}">${esc(t('YOU'))} ${mine}</text>`;
+  }
+  return `<svg class="age-hist" viewBox="0 -2 ${n * bw} ${h + 24}" role="img" aria-label="${esc(t('Machine confidence by age range'))}">${out}</svg>`;
+}
+
+function renderAge(age) {
+  const mine = myAge();
+  const range = age.range[1] == null ? `${age.range[0]}+` : `${age.range[0]}–${age.range[1]}`;
+  $('#age-big').innerHTML = `≈ ${age.expected} ${esc(t('years'))}<small>${esc(t('MOST LIKELY'))} ${age.bin} · ${Math.round(age.binProb * 100)}%</small>`;
+  $('#age-hist').innerHTML = ageHist(age, mine);
+  $('#age-range').textContent = `${t('80% of its confidence falls between')} ${range}. ${t('In the lab its typical error was about')} ${lang === 'es' ? String(age.maeYears).replace('.', ',') : age.maeYears} ${t('years, the same for every group.')}`;
+  if (mine == null) {
+    $('#age-verdict').textContent = t('Type your age above to score this reading.');
+  } else {
+    const off = Math.abs(mine - age.expected);
+    const inside = mine >= age.range[0] && (age.range[1] == null || mine <= age.range[1]);
+    $('#age-verdict').innerHTML = `${esc(t('Your age'))}: ${mine}. ${esc(t('Off by'))} <b>${off} ${esc(t(off === 1 ? 'year' : 'years'))}</b>, ${esc(t(inside ? 'inside its 80% range.' : 'outside its 80% range.'))}`;
+  }
+}
+
 function renderFaceResult(w) {
+  renderAge(w.age);
   const half = Object.fromEntries(Object.entries(w.intervals).map(([k, [lo, hi]]) => [k, (hi - lo) / 2]));
   $('#face-bar').innerHTML = stackedBar(w.point, { blur: half });
   const rows = REGIONS.filter((r) => w.intervals[r.id][1] >= 1);
@@ -296,11 +331,15 @@ langBtn.addEventListener('click', () => {
   switchLang();
 });
 translateTree(); // after everything above has rendered, before the typing starts
+// The first screen types slower and in sequence, like a terminal printing a case file;
+// the rest of the page types fast so nobody waits.
+const HERO_PACE = { msPerChar: 26, maxBlockMs: 2600, staggerMs: 420, maxDelayMs: 3200, perBlock: { h1: 60 } };
 const motionBtn = $('#motion-toggle');
 motionBtn.textContent = motionMode().toUpperCase();
 motionBtn.addEventListener('click', () => {
   motionBtn.textContent = cycleMotionMode().toUpperCase();
   typewriter(); // if motion was just enabled, type what hasn't been typed yet
 });
+typewriter($('#thesis'), HERO_PACE);
 typewriter();
 restoreReadingPosition();
