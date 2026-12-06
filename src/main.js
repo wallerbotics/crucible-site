@@ -31,7 +31,12 @@ resolveJurisdiction().then(async (j) => {
     return; // never load the model
   }
   const avail = await checkFacePipeline();
-  if (!avail.available) { setFaceState('NOT DEPLOYED', avail.reason); return; }
+  if (!avail.available) {
+    if (avail.code === 'NOT_DEPLOYED') { setFaceState('NOT DEPLOYED', avail.reason); return; }
+    setFaceState('UNSUPPORTED BROWSER', avail.reason);
+    faceMsg(t(avail.reason).toUpperCase(), true); // say why, in plain words, instead of a dead button
+    return;
+  }
   setFaceState('READY', '');
   $('#face-actions').hidden = false;
 });

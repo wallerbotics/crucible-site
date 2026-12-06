@@ -28,18 +28,43 @@ export class FaceRefusal extends Error {
  * @property {string} backend      'webgpu' | 'wasm'
  */
 
-/** Are the local-only files present on this host? (They never are on the public site.) */
+// Smallest module using a WebAssembly SIMD instruction (as in wasm-feature-detect). ONNX Runtime
+// Web and MediaPipe only ship SIMD builds, so without SIMD neither can run.
+const SIMD_PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10,
+  1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
+
+export const UNSUPPORTED_REASONS = {
+  NO_WASM: "This browser has WebAssembly turned off, so the face model can't run here. On an iPhone, Lockdown Mode does this.",
+  NO_SIMD: "This browser is too old to run the face model (it lacks WebAssembly SIMD). On an iPhone or iPad, update to iOS 16.4 or later; any browser there uses the same engine. Elsewhere, update the browser.",
+  NO_CAMERA_API: "This browser doesn't let websites use the camera.",
+};
+
+/** Can this browser run the pipeline at all? Checked before offering the camera. */
+export function browserSupport() {
+  if (typeof WebAssembly !== 'object' || typeof WebAssembly.validate !== 'function') return { ok: false, code: 'NO_WASM' };
+  try {
+    if (!WebAssembly.validate(SIMD_PROBE)) return { ok: false, code: 'NO_SIMD' };
+  } catch {
+    return { ok: false, code: 'NO_SIMD' };
+  }
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') return { ok: false, code: 'NO_CAMERA_API' };
+  return { ok: true, code: '' };
+}
+
+/** Are the face module's files present on this host, and can this browser run them? */
 export async function checkFacePipeline() {
+  const support = browserSupport();
+  if (!support.ok) return { available: false, code: support.code, reason: UNSUPPORTED_REASONS[support.code] };
   const need = [C.files.onnx.path, C.files.landmarker.path, 'vendor/ort/ort.webgpu.min.mjs',
     'vendor/mediapipe/vision_bundle.mjs'];
   try {
     const res = await Promise.all(need.map((p) => fetch(base(p), { method: 'HEAD', cache: 'no-store' })));
     const missing = need.filter((_, i) => !res[i].ok);
     return missing.length
-      ? { available: false, reason: 'Face model not deployed on this host.' }
-      : { available: true, reason: '' };
+      ? { available: false, code: 'NOT_DEPLOYED', reason: 'Face model not deployed on this host.' }
+      : { available: true, code: '', reason: '' };
   } catch {
-    return { available: false, reason: 'Face model not deployed on this host.' };
+    return { available: false, code: 'NOT_DEPLOYED', reason: 'Face model not deployed on this host.' };
   }
 }
 
