@@ -39,7 +39,8 @@ export default {
   'EU // SURNAME ONLY': 'UE // SOLO APELLIDO',
   'NON-EU': 'FUERA DE LA UE',
   ' (PREVIEW)': ' (PRUEBA)',
-  ' (TIME ZONE, BEST-EFFORT)': ' (ZONA HORARIA, APROXIMADO)',
+  ' (BY TIME ZONE)': ' (POR ZONA HORARIA)',
+  'Best-effort: guessed from your time zone, not real geolocation.': 'Aproximado: se deduce de tu zona horaria, no es geolocalización real.',
   'Not offered: jurisdiction is EU or unknown.': 'No ofrecido: la jurisdicción es la UE o es desconocida.',
   'Face model not deployed on this host.': 'El modelo de cara no está instalado en este sitio.',
   'UNSUPPORTED BROWSER': 'NAVEGADOR NO COMPATIBLE',
@@ -63,19 +64,7 @@ export default {
   ', a melting pot, where global classifiers fail.': ' muy mezclado, donde los clasificadores globales fallan.',
   'OPEN THE TRIAL': 'ABRIR EL JUICIO',
   'READ THE LIMITS': 'LEER LOS LÍMITES',
-  'FIG. 0 // CRISOL NETWORK': 'FIG. 0 // RED DEL CRISOL',
-  'SIMULATION, NOT DATA': 'SIMULACIÓN, NO SON DATOS',
-  'ROUTES: SCHEMATIC': 'RUTAS: ESQUEMÁTICAS',
-  'NODES: PEOPLE // EDGES: TIES, PARENT → CHILD': 'NODOS: PERSONAS // ARISTAS: VÍNCULOS, PADRE → HIJO',
 
-  // background canvas
-  'IBERIA': 'IBERIA',
-  'ITALIAN PENINSULA': 'PENÍNSULA ITÁLICA',
-  'LEVANT': 'LEVANTE',
-  'W-C AFRICA': 'ÁFRICA CENTRO-OCC.',
-  'INDIGENOUS AMERICAS': 'AMÉRICA INDÍGENA',
-  'RÍO DE LA PLATA': 'RÍO DE LA PLATA',
-  'SUBJECT  ANCESTRY: UNDETERMINED': 'SUJETO  ASCENDENCIA: INDETERMINADA',
 
   // spec sheet (the machine as advertised)
   'Claimed versus measured': 'Lo prometido contra lo medido',

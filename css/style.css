@@ -113,11 +113,6 @@ a { color: inherit; }
   align-items: stretch;
 }
 .hero-copy { align-self: end; }
-.map-frame { position: relative; border: 1px solid var(--line); min-height: 420px; }
-.map-frame::before, .map-frame::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--mid); }
-.map-frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-.map-frame::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-.map-frame span { position: absolute; font: 9.5px var(--mono); letter-spacing: 0.08em; color: var(--dim); padding: 8px 10px; }
 .mf-tl { top: 0; left: 0; color: var(--mid) !important; }
 .mf-tr { top: 0; right: 0; color: var(--accent) !important; }
 .mf-bl { bottom: 0; left: 0; }
@@ -323,7 +318,6 @@ input:disabled { cursor: not-allowed; }
   .topbar { grid-template-columns: auto 1fr; }
   .hero, .karyo, .methods, .footer { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: 0; }
-  .map-frame { display: none; }
   #crisol-net { opacity: 0.35; }
   .specsheet { grid-template-columns: minmax(0, 1fr); }
   h1 { font-size: clamp(38px, 11vw, 56px); }
@@ -389,3 +383,7 @@ button.btn { cursor: pointer; font-family: var(--mono); font-size: 11px; font-we
   .wbar .lbl { font-size: 10.5px; }
   .face-msg, .state, .status { font-size: 10.5px; }
 }
+
+/* keep the menu whole on laptops: the least important status item goes first */
+@media (max-width: 1440px) { .status .st-storage { display: none; } }
+@media (max-width: 1366px) { .status .st-info { display: none; } }
