@@ -1,0 +1,326 @@
+// Spanish (Rioplatense, voseo). Keys are the exact English strings shown on the page,
+// with whitespace collapsed. A string without an entry stays in English.
+// Regions are feminine adjectives agreeing with "ascendencia".
+
+export default {
+  // <head>
+  "Crucible: what a face can and can't tell you about ancestry": 'Crucible: lo que una cara puede y no puede decir sobre tu ascendencia',
+  'Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial, with Argentina as the case study.':
+    'Las apps de "etnia por selfie" venden porcentajes por país a partir de una cara. Crucible pone a esa máquina en el banquillo, con Argentina como caso de estudio.',
+
+  // top bar
+  'Crucible, home': 'Crucible, inicio',
+  'Sections': 'Secciones',
+  '01 THESIS': '01 TESIS',
+  '02 THE TRIAL': '02 EL JUICIO',
+  "03 WHAT A FACE CAN'T TELL YOU": '03 LO QUE UNA CARA NO DICE',
+  '04 METHODS': '04 MÉTODOS',
+  'FACE MODULE': 'MÓDULO CARA',
+  'JURISDICTION': 'JURISDICCIÓN',
+  'STORAGE': 'ALMACENAMIENTO',
+  'NONE': 'NINGUNO',
+  'MOTION': 'MOVIMIENTO',
+  'LANGUAGE': 'IDIOMA',
+  'AUTO follows your system setting; ON or OFF overrides it': 'AUTO sigue la configuración de tu sistema; ON u OFF la reemplazan',
+  'Switch language': 'Cambiar idioma',
+  'EU': 'UE',
+  'The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served here.':
+    'El módulo de cara no está disponible en la Unión Europea (AI Act, art. 5(1)(g)). Acá solo funciona el módulo de apellido.',
+
+  // states (set from JS)
+  'OFFLINE': 'FUERA DE LÍNEA',
+  'READY': 'LISTO',
+  'LIVE': 'EN VIVO',
+  'DONE': 'HECHO',
+  'NOT OFFERED': 'NO OFRECIDO',
+  'UNAVAILABLE': 'NO DISPONIBLE',
+  'NOT DEPLOYED': 'NO INSTALADO',
+  'UNRESOLVED': 'SIN RESOLVER',
+  'EU // SURNAME ONLY': 'UE // SOLO APELLIDO',
+  'NON-EU': 'FUERA DE LA UE',
+  ' (PREVIEW)': ' (PRUEBA)',
+  ' (BY TIME ZONE)': ' (POR ZONA HORARIA)',
+  'Best-effort: guessed from your time zone, not real geolocation.': 'Aproximado: se deduce de tu zona horaria, no es geolocalización real.',
+  'Not offered: jurisdiction is EU or unknown.': 'No ofrecido: la jurisdicción es la UE o es desconocida.',
+  'Face model not deployed on this host.': 'El modelo de cara no está instalado en este sitio.',
+  'UNSUPPORTED BROWSER': 'NAVEGADOR NO COMPATIBLE',
+  "This browser has WebAssembly turned off, so the face model can't run here. On an iPhone, Lockdown Mode does this.":
+    'Este navegador tiene WebAssembly desactivado y el modelo de cara no puede correr. En iPhone, eso lo hace el Modo de Aislamiento.',
+  "This browser is too old to run the face model (it lacks WebAssembly SIMD). On an iPhone or iPad, update to iOS 16.4 or later; any browser there uses the same engine. Elsewhere, update the browser.":
+    'Este navegador es demasiado viejo para correr el modelo de cara (no tiene WebAssembly SIMD). En iPhone o iPad, actualizá a iOS 16.4 o posterior: ahí todos los navegadores usan el mismo motor. En otros equipos, actualizá el navegador.',
+  "This browser doesn't let websites use the camera.": 'Este navegador no deja que los sitios web usen la cámara.',
+
+  // hero
+  'CASE FILE AR-000 // ANCESTRY INFERENCE AUDIT // CASE STUDY: ARGENTINA': 'EXPEDIENTE AR-000 // AUDITORÍA DE INFERENCIA DE ASCENDENCIA // CASO: ARGENTINA',
+  'A face is a': 'Una cara es un',
+  'weak witness.': 'testigo débil.',
+  'Selfie "ethnicity estimator" apps sell country-level percentages from a photo, with a disclaimer that says':
+    'Las apps que "estiman tu etnia" con una selfie venden porcentajes por país a partir de una foto, con una advertencia que dice',
+  'for entertainment only': 'solo para entretenimiento',
+  '. Crucible puts that machine on trial. It measures how much a face actually says about ancestry, compared with a surname and the birthplaces of four grandparents, against a commercial DNA ethnicity summary used as the reference.':
+    '. Crucible pone a esa máquina en el banquillo. Mide cuánto dice de verdad una cara sobre la ascendencia, comparada con un apellido y el lugar de nacimiento de los cuatro abuelos, contra un resumen étnico de un test de ADN comercial usado como referencia.',
+  'The case study is Argentina: a heavily admixed': 'El caso de estudio es Argentina: un',
+  'crisol': 'crisol',
+  ', a melting pot, where global classifiers fail.': ' muy mezclado, donde los clasificadores globales fallan.',
+  'OPEN THE TRIAL': 'ABRIR EL JUICIO',
+  'READ THE LIMITS': 'LEER LOS LÍMITES',
+
+
+  // spec sheet (the machine as advertised)
+  'Claimed versus measured': 'Lo prometido contra lo medido',
+  'DEVICE SPEC // AS ADVERTISED': 'FICHA TÉCNICA // SEGÚN LA PUBLICIDAD',
+  'UNSUPPORTED': 'SIN SUSTENTO',
+  'Mock of a typical selfie ethnicity app output, struck through': 'Imitación tachada del resultado típico de una app de etnia por selfie',
+  'TYPICAL SELFIE APP OUTPUT (MOCK)': 'RESULTADO TÍPICO DE UNA APP DE SELFIE (IMITACIÓN)',
+  'SPANISH': 'ESPAÑOL',
+  'ITALIAN': 'ITALIANO',
+  'PORTUGUESE': 'PORTUGUÉS',
+  'GREEK': 'GRIEGO',
+  '+ 9 MORE COUNTRIES': '+ 9 PAÍSES MÁS',
+  'INPUT': 'ENTRADA',
+  '1 photo of a face': '1 foto de una cara',
+  'CLAIMED': 'PROMETE',
+  '13 countries, 0.1% precision': '13 países, precisión de 0,1%',
+  'VALIDATION': 'VALIDACIÓN',
+  'NOT PUBLISHED': 'NO PUBLICADA',
+  'CRUCIBLE REPORTS': 'CRUCIBLE INFORMA',
+  "6 broad regions, calibrated intervals, and how often it's wrong": 'Regiones amplias, intervalos calibrados y cuántas veces se equivoca',
+  'The machine that claimed too much.': 'La máquina que prometió demasiado.',
+
+  // the trial
+  'THE TRIAL': 'EL JUICIO',
+  'Four witnesses, one reference. Each witness gives broad regions with intervals. The verdict checks each one against the DNA summary.':
+    'Cuatro testigos, una referencia. Cada testigo da regiones amplias con intervalos. El veredicto contrasta cada uno con el resumen de ADN.',
+  'ILLUSTRATIVE DATA, NOT A RESULT': 'DATOS ILUSTRATIVOS, NO UN RESULTADO',
+
+  // step 1
+  'STEP 1 // LIVE SELFIE': 'PASO 1 // SELFIE EN VIVO',
+  'NO CAMERA REQUESTED': 'CÁMARA NO SOLICITADA',
+  'CAMERA OFF': 'CÁMARA APAGADA',
+  'Your camera, live preview': 'Tu cámara, vista en vivo',
+  'START CAMERA': 'ENCENDER CÁMARA',
+  'RUN THE MACHINE': 'CORRER LA MÁQUINA',
+  'STOP': 'DETENER',
+  'LIVE // WHAT THE MACHINE SAYS ABOUT THIS FRAME': 'EN VIVO // LO QUE LA MÁQUINA DICE DE ESTE CUADRO',
+  'Range = how much the answer moves across 9 crops of the same frame. Not calibrated against DNA: that is what the trial is for. Nothing was stored or sent.':
+    'Rango = cuánto cambia la respuesta entre 9 recortes del mismo cuadro. No está calibrado contra ADN: para eso es el juicio. No se guardó ni se envió nada.',
+  'DISCARD RESULT': 'DESCARTAR RESULTADO',
+  'MACHINE': 'MÁQUINA',
+  'RANGE': 'RANGO',
+  'Runs on your device. Your face never leaves the browser and is never stored.': 'Corre en tu dispositivo. Tu cara nunca sale del navegador y nunca se guarda.',
+  'Live selfie only. No uploads, no photos of other people.': 'Solo selfie en vivo. Sin subir archivos, sin fotos de otras personas.',
+  'Not offered in the EU: AI Act, art. 5(1)(g).': 'No se ofrece en la UE: AI Act, art. 5(1)(g).',
+  'LOADING RUNTIME': 'CARGANDO EL MOTOR',
+  'VERIFYING MODEL': 'VERIFICANDO EL MODELO',
+  'LOADING MODEL': 'CARGANDO EL MODELO',
+  'LOADING FACE DETECTOR': 'CARGANDO EL DETECTOR DE CARAS',
+  'REQUESTING CAMERA…': 'PIDIENDO LA CÁMARA…',
+  'FACE THE CAMERA, GOOD LIGHT, NOTHING COVERING YOUR FACE.': 'MIRÁ A LA CÁMARA, CON BUENA LUZ Y SIN NADA QUE TE TAPE LA CARA.',
+  'CAMERA PERMISSION DENIED.': 'NO SE DIO PERMISO PARA LA CÁMARA.',
+  'COULD NOT START: ': 'NO SE PUDO INICIAR: ',
+  'RUNNING…': 'PROCESANDO…',
+  'RESULT DISCARDED.': 'RESULTADO DESCARTADO.',
+  'ERROR: ': 'ERROR: ',
+  'No face found. Face the camera, in good light.': 'No se encontró ninguna cara. Mirá a la cámara, con buena luz.',
+  'One face at a time: only yours.': 'Una cara por vez: solo la tuya.',
+  'Move closer to the camera.': 'Acercate a la cámara.',
+  'Look straight at the camera.': 'Mirá de frente a la cámara.',
+  'Hold your head level.': 'Mantené la cabeza derecha.',
+
+  // step 2
+  'STEP 2 // SURNAME + GRANDPARENTS': 'PASO 2 // APELLIDO + ABUELOS',
+  'MOCK': 'MAQUETA',
+  'Surname and grandparents (disabled mock)': 'Apellido y abuelos (maqueta desactivada)',
+  'SURNAMES': 'APELLIDOS',
+  'paternal, maternal': 'paterno, materno',
+  "GRANDPARENTS' BIRTHPLACES": 'LUGAR DE NACIMIENTO DE LOS ABUELOS',
+  'PATERNAL 1': 'PATERNO 1',
+  'PATERNAL 2': 'PATERNO 2',
+  'MATERNAL 1': 'MATERNO 1',
+  'MATERNAL 2': 'MATERNO 2',
+  'Argentina (Buenos Aires)': 'Argentina (Buenos Aires)',
+  'Italy': 'Italia',
+  'Argentina (Salta)': 'Argentina (Salta)',
+  'Spain': 'España',
+  'Birthplaces at country or province level. Nothing is stored unless you give separate consent to the research set.':
+    'Lugares de nacimiento a nivel país o provincia. No se guarda nada salvo que des un consentimiento aparte para la investigación.',
+
+  // step 3
+  'STEP 3 // DNA SUMMARY (OPTIONAL)': 'PASO 3 // RESUMEN DE ADN (OPCIONAL)',
+  'REGION': 'REGIÓN',
+  'European': 'Europea',
+  'Middle Eastern & North African': 'Mesooriental y norafricana',
+  'Sub-Saharan African': 'Africana subsahariana',
+  'Indigenous American': 'Indígena americana',
+  'South Asian': 'Surasiática',
+  'East & Southeast Asian': 'Asiática oriental y del sudeste',
+  'Oceanian': 'Oceánica',
+  'Unassigned': 'Sin asignar',
+  'Type in the ethnicity summary from your vendor report. Summary percentages only, never raw genotype files.':
+    'Copiá el resumen étnico del informe de tu test. Solo los porcentajes del resumen, nunca archivos de genotipo crudos.',
+
+  // step 3 + DNA map
+  'EMPTY': 'VACÍO',
+  'MAPPED': 'MAPEADO',
+  'NO LINES FOUND': 'NO HAY RENGLONES',
+  'TEST': 'TEST',
+  'Other': 'Otro',
+  'PASTE THE LINES OF YOUR REPORT': 'PEGÁ LOS RENGLONES DE TU INFORME',
+  'Spain 41% Southern Italy 30% Indigenous Americas—Andean 22%': 'España 41%\nSur de Italia 30%\nPueblos indígenas de las Américas: Andes 22%',
+  'MAP IT': 'MAPEAR',
+  'UPLOAD SCREENSHOT': 'SUBIR CAPTURA',
+  'READING': 'LEYENDO',
+  'LOADING THE TEXT READER': 'CARGANDO EL LECTOR DE TEXTO',
+  'READING SCREENSHOT': 'LEYENDO CAPTURA',
+  'NO TEXT FOUND IN THE SCREENSHOT.': 'NO ENCONTRÉ TEXTO EN LA CAPTURA.',
+  'READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.':
+    'LISTO. COMPARÁ LOS NÚMEROS CON TU INFORME: EL RECONOCIMIENTO DE TEXTO PUEDE LEER MAL ALGÚN DÍGITO. PODÉS EDITAR EL TEXTO Y VOLVER A MAPEAR.',
+  'COULD NOT READ THE SCREENSHOT: ': 'NO SE PUDO LEER LA CAPTURA: ',
+  'Summary percentages only, never raw genotype files. Screenshots of your report only, one or several. Read in this browser: nothing is stored or sent.':
+    'Solo los porcentajes del resumen, nunca archivos de genotipo crudos. Solo capturas de tu informe, una o varias. Se lee en este navegador: no se guarda ni se envía nada.',
+  'CLEAR': 'BORRAR',
+  'Summary percentages only, never raw genotype files. Read in this browser: nothing is stored or sent.':
+    'Solo los porcentajes del resumen, nunca archivos de genotipo crudos. Se lee en este navegador: no se guarda ni se envía nada.',
+  'MAP // YOUR DNA SUMMARY BY BROAD REGION': 'MAPA // TU RESUMEN DE ADN POR REGIÓN AMPLIA',
+  'Map source': 'Fuente del mapa',
+  'EUROPE, ENLARGED': 'EUROPA, AMPLIADA',
+  "Each line of your report and the region it was grouped into. Change the region or untick a line if it's wrong; the map follows. Map data: Natural Earth (public domain).":
+    'Cada renglón de tu informe y la región donde quedó. Si algo está mal, cambiá la región o destildá el renglón: el mapa se actualiza. Datos del mapa: Natural Earth (dominio público).',
+  'Southern European': 'Europea del sur',
+  'Northwestern European': 'Europea del noroeste',
+  'Eastern European': 'Europea del este',
+  'Ashkenazi / Sephardic Jewish': 'Judía asquenazí / sefaradí',
+  'European, not specified': 'Europea sin especificar',
+  '— not recognised —': '— no reconocida —',
+  'YOUR REPORT': 'TU INFORME',
+  'GROUPED AS': 'AGRUPADO COMO',
+  'USE': 'USAR',
+  '(groups other lines)': '(agrupa otros renglones)',
+  'Region for': 'Región para',
+  'Use this line': 'Usar este renglón',
+  'Not recognised: pick a region below': 'No reconocida: elegí la región abajo',
+  'NOT A PLACE ON THE MAP': 'NO SON UN LUGAR DEL MAPA',
+  'What the machine said about your face in step 1. It lights Europe as one block: a face cannot split it.':
+    'Lo que la máquina dijo de tu cara en el paso 1. Ilumina Europa como un solo bloque: una cara no puede dividirla.',
+  'Run the machine in step 1 to see what the face says.': 'Corré la máquina en el paso 1 para ver qué dice la cara.',
+  'Total of the lines in use': 'Total de los renglones en uso',
+  'It should be close to 100%: check the lines below.': 'Debería estar cerca de 100%: revisá los renglones de abajo.',
+  'EUROPE S': 'EUROPA S',
+  'EUROPE NW': 'EUROPA NO',
+  'EUROPE E': 'EUROPA E',
+  'MENA': 'MEDIO OR. Y N. ÁFRICA',
+  'SUB-SAHARAN AFRICA': 'ÁFRICA SUBSAHARIANA',
+  'INDIGENOUS AMERICAS': 'AMÉRICA INDÍGENA',
+  'SOUTH ASIA': 'ASIA DEL SUR',
+  'EAST ASIA': 'ASIA ORIENTAL',
+  'OCEANIA': 'OCEANÍA',
+  'EUROPE': 'EUROPA',
+  'EUROPE, NOT SPLIT': 'EUROPA, SIN DESGLOSE',
+  'World map of the DNA summary by broad region': 'Mapa mundial del resumen de ADN por región amplia',
+  'Europe, enlarged': 'Europa ampliada',
+
+  // step 4 + matrix
+  'STEP 4 // VERDICT': 'PASO 4 // VEREDICTO',
+  'ILLUSTRATIVE': 'ILUSTRATIVO',
+  'REFERENCE // DNA SUMMARY, MAPPED TO BROAD REGIONS': 'REFERENCIA // RESUMEN DE ADN, LLEVADO A REGIONES AMPLIAS',
+  'FACE': 'CARA',
+  'SURNAME': 'APELLIDO',
+  'GRANDPARENTS': 'ABUELOS',
+  'COMBINED': 'COMBINADO',
+  'Face': 'Cara',
+  'Surname': 'Apellido',
+  'Grandparents': 'Abuelos',
+  'Combined': 'Combinado',
+  'COV': 'COB',
+  'SHARP': 'NIT',
+  'Witness bars are interval midpoints. Boundaries are blurred by interval width, so a vague witness paints a vague bar.':
+    'Las barras de cada testigo marcan el punto medio de sus intervalos. Los bordes se difuminan según el ancho del intervalo: un testigo vago pinta una barra vaga.',
+  'VERDICT MATRIX // INTERVAL PER REGION vs DNA (TICK)': 'MATRIZ DEL VEREDICTO // INTERVALO POR REGIÓN vs ADN (MARCA)',
+  'Verdict matrix, illustrative data': 'Matriz del veredicto, datos ilustrativos',
+  'DNA': 'ADN',
+  'COVERAGE': 'COBERTURA',
+  'SHARPNESS': 'NITIDEZ',
+  'READING': 'LECTURA',
+  'Calibrated, so honest, and therefore wide.': 'Calibrada: honesta, y por eso amplia.',
+  'Follows one line per surname. Misses lines that lost theirs.': 'Sigue una línea por apellido. Pierde las líneas que perdieron el suyo.',
+  'Four birthplaces. A province says more than a face.': 'Cuatro lugares de nacimiento. Una provincia dice más que una cara.',
+  'Fusion of the three. Placeholder for the Bayesian model.': 'La fusión de los tres. Lugar reservado para el modelo bayesiano.',
+  'WITNESS INTERVAL': 'INTERVALO DEL TESTIGO',
+  'DNA SUMMARY': 'RESUMEN DE ADN',
+  'DNA OUTSIDE INTERVAL': 'ADN FUERA DEL INTERVALO',
+  'COVERAGE = REGIONS WHERE DNA FALLS INSIDE // SHARPNESS = 1 − MEAN WIDTH': 'COBERTURA = REGIONES DONDE EL ADN CAE ADENTRO // NITIDEZ = 1 − ANCHO MEDIO',
+
+  // what a face can't tell you
+  "WHAT A FACE CAN'T TELL YOU": 'LO QUE UNA CARA NO DICE',
+  'Ancestry estimates average over the whole genome. A face shows a small, selected part of it.':
+    'La ascendencia se estima promediando todo el genoma. Una cara muestra una parte chica y seleccionada.',
+  'Illustrative chromosome painting of an admixed genome, with a handful of trait loci marked':
+    'Pintura cromosómica ilustrativa de un genoma mezclado, con algunos loci de rasgos marcados',
+  'FIG. 1 // ILLUSTRATIVE CHROMOSOME PAINTING, 22 AUTOSOMES x 2': 'FIG. 1 // PINTURA CROMOSÓMICA ILUSTRATIVA, 22 AUTOSOMAS x 2',
+  'Each segment is inherited from some ancestor and painted by broad region. The': 'Cada tramo se hereda de algún ancestro y está pintado por región amplia. Las',
+  'accent ticks': 'marcas rojas',
+  'mark a few well-known pigmentation and facial-trait loci (approximate positions). Appearance is polygenic, but it is shaped by a selected slice of the genome, not the genome-wide average that ancestry estimates measure.':
+    'señalan algunos loci conocidos de pigmentación y rasgos faciales (posiciones aproximadas). La apariencia es poligénica, pero la moldea una porción seleccionada del genoma, no el promedio de todo el genoma que miden las estimaciones de ascendencia.',
+  'YOUR GRANDPARENTS': 'TUS ABUELOS',
+  'A face does not record where anyone was born. Four birthplaces usually say more than a selfie.':
+    'Una cara no registra dónde nació nadie. Cuatro lugares de nacimiento suelen decir más que una selfie.',
+  'COUNTRIES': 'PAÍSES',
+  'Borders are not in the genome. "Spanish" versus "Italian" is not readable from a face, and vendors struggle with it from DNA.':
+    'Las fronteras no están en el genoma. "Español" contra "italiano" no se lee en una cara, y a los tests de ADN también les cuesta.',
+  'ADMIXTURE': 'MEZCLA',
+  'In a mixed population, siblings with the same parents can look different and still share the same expected ancestry.':
+    'En una población mezclada, dos hermanos de los mismos padres pueden verse distintos y tener la misma ascendencia esperada.',
+  'INDIGENOUS ANCESTRY': 'ASCENDENCIA INDÍGENA',
+  'Often invisible to the eye and to surnames. We only ever report broad Indigenous American ancestry, never a specific people.':
+    'Muchas veces invisible a la vista y a los apellidos. Solo informamos ascendencia indígena americana en general, nunca un pueblo en particular.',
+  'WHAT THE MODEL LEARNED': 'LO QUE APRENDIÓ EL MODELO',
+  'The face model was trained on labels that annotators guessed from photos. It learned what people perceive, not ancestry.':
+    'El modelo de caras se entrenó con etiquetas que personas adivinaron mirando fotos. Aprendió lo que la gente percibe, no la ascendencia.',
+  'WHO YOU ARE': 'QUIÉN SOS',
+  'Identity, culture, family history. None of it is a percentage, and none of it is in a face.':
+    'Identidad, cultura, historia familiar. Nada de eso es un porcentaje, y nada de eso está en una cara.',
+
+  // methods
+  'METHODS & LIMITATIONS': 'MÉTODOS Y LÍMITES',
+  'Stub. The full model card will be published before the code is.': 'Borrador. La ficha completa del modelo se va a publicar antes que el código.',
+  'STAGE 0 // STATUS': 'ETAPA 0 // ESTADO',
+  'FACE MODEL': 'MODELO DE CARA',
+  'FairFace ResNet34, evaluated for accuracy and calibration (ECE, reliability diagrams) per group':
+    'FairFace ResNet34, evaluado en precisión y calibración (ECE, diagramas de confiabilidad) por grupo',
+  'IN PROGRESS': 'EN CURSO',
+  'REGION SCHEMA': 'ESQUEMA DE REGIONES',
+  "Eight broad regions shared by all witnesses, generated from the lab's Python schema; vendor category mapping drafted, to verify against real reports":
+    'Ocho regiones amplias compartidas por todos los testigos, generadas desde el esquema en Python del laboratorio; el mapeo de categorías de los tests está en borrador, a verificar con informes reales',
+  'DRAFT': 'BORRADOR',
+  'CASES': 'CASOS',
+  'Consenting people: photo, surname, grandparents, DNA summary': 'Personas que dan su consentimiento: foto, apellido, abuelos, resumen de ADN',
+  'PENDING': 'PENDIENTE',
+  'FUSION': 'FUSIÓN',
+  'Bayesian combination of face, surname and grandparents': 'Combinación bayesiana de cara, apellido y abuelos',
+  'LATER': 'MÁS ADELANTE',
+  '20–30 cases is a demo, not evidence.': '20 a 30 casos son una demo, no evidencia.',
+  'Intervals on the verdict will be wide, and no claim here generalises.': 'Los intervalos del veredicto van a ser amplios, y nada de lo que se diga acá se puede generalizar.',
+  'DNA vendors disagree with each other.': 'Los tests de ADN no coinciden entre sí.',
+  'Different reference panels and categories give the same person different summaries. The reference is itself an estimate.':
+    'Distintos paneles de referencia y categorías le dan a la misma persona resúmenes distintos. La referencia también es una estimación.',
+  'DNA testers are a biased sample.': 'Quienes se hacen un test de ADN son una muestra sesgada.',
+  'The people who buy a test are not representative of Argentina, or of anywhere.': 'La gente que compra un test no representa a la Argentina, ni a ningún lugar.',
+  'Broad regions only.': 'Solo regiones amplias.',
+  'Outputs are broad regions with calibrated intervals, never fine-grained percentages.': 'Los resultados son regiones amplias con intervalos calibrados, nunca porcentajes finos.',
+  'Privacy by construction.': 'Privacidad por diseño.',
+  'Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector, the DNA region vector and the surname: no images, no embeddings.':
+    'Las caras nunca salen del navegador y nunca se guardan. Con un consentimiento aparte y explícito, la investigación guarda solo el vector predicho, el vector de regiones del ADN y el apellido: ni imágenes ni embeddings.',
+  'EU.': 'UE.',
+  'The face module is not offered in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served there.':
+    'El módulo de cara no se ofrece en la Unión Europea (AI Act, art. 5(1)(g)). Allá solo funciona el módulo de apellido.',
+
+  // footer
+  'ATTRIBUTION': 'ATRIBUCIÓN',
+  'Face model: FairFace, Kärkkäinen, K. & Joo, J. (2021).': 'Modelo de cara: FairFace, Kärkkäinen, K. y Joo, J. (2021).',
+  "WACV 2021. Licensed CC BY 4.0. FairFace's categories are perceived labels, used here to measure their limits.":
+    'WACV 2021. Licencia CC BY 4.0. Las categorías de FairFace son etiquetas percibidas, usadas acá para medir sus límites.',
+  'THIS PAGE': 'ESTA PÁGINA',
+  'No cookies, no analytics, no third-party requests. Portfolio project. Not a genetic test, not medical advice.':
+    'Sin cookies, sin analíticas, sin pedidos a terceros. Proyecto de portfolio. No es un test genético ni un consejo médico.',
+  'CRISOL // A SEVERE TEST // A TRIAL BY APPEARANCES': 'CRISOL // UNA PRUEBA SEVERA // UN JUICIO POR LAS APARIENCIAS',
+};
