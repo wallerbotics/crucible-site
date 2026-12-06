@@ -31,12 +31,12 @@
   </g>
 
   <!-- brand -->
-  <g transform="translate(72 64) scale(1.4)" fill="none" stroke-linecap="round">
+  <g transform="translate(56 46) scale(2.8)" fill="none" stroke-linecap="round">
     <path d="M14 3C8 6 8 8 14 8.5S20 11 14 14 8 17 14 19.5 20 22 14 25" stroke="#5b6167" stroke-width="1.2"/>
     <path d="M14 3C20 6 20 8 14 8.5S8 11 14 14 20 17 14 19.5 8 22 14 25" stroke="#d8dbde" stroke-width="1.4"/>
     <path d="M8.9 5.75H19.1" stroke="#ff4a1c" stroke-width="1.6"/>
   </g>
-  <text x="122" y="92" class="mono" font-size="22" fill="#d8dbde">CRUCIBLE</text>
+  <text x="136" y="102" class="mono" font-size="36" fill="#d8dbde">CRUCIBLE</text>
 
   <text x="72" y="250" class="mono" font-size="16" fill="#8b9197"><tspan fill="#ff4a1c">■ </tspan>EXHIBIT A // THE SELFIE ANCESTRY MACHINE</text>
   <text x="68" y="340" class="sans" font-size="76" font-weight="500" fill="#d8dbde" letter-spacing="-1.5">A face is a</text>
