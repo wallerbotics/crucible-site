@@ -11,8 +11,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/2264faf/css/style.css">
-  <script type="module" src="v/2264faf/src/main.js"></script>
+  <link rel="stylesheet" href="v/8d79c51/css/style.css">
+  <script type="module" src="v/8d79c51/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -44,7 +44,7 @@
 
   <div id="eu-banner" class="eu-banner" hidden role="status">
     <span class="tag">EU</span>
-    The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served here.
+    The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the DNA summary map is offered here.
   </div>
 
   <main id="top">
@@ -58,8 +58,8 @@
         <p class="lede">
           Selfie "ethnicity estimator" apps sell country-level percentages from a photo, with a disclaimer that says
           <i>for entertainment only</i>. Crucible puts that machine on trial. It measures how much a face actually says
-          about ancestry, compared with a surname and the birthplaces of four grandparents, against a commercial DNA
-          ethnicity summary used as the reference.
+          about ancestry against a commercial DNA ethnicity summary used as the reference, and whether it beats simply
+          guessing the country's average.
         </p>
         <p class="lede dim">
           The case study is Argentina: a heavily admixed <i>crisol</i>, a melting pot, where global classifiers fail.
@@ -101,7 +101,7 @@
       <header class="section-h">
         <span class="idx">02</span>
         <h2>THE TRIAL</h2>
-        <p>Four witnesses, one reference. Each witness gives broad regions with intervals. The verdict checks each one against the DNA summary.</p>
+        <p>Two witnesses, one reference. The face and the country's average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.</p>
         <span class="illus-flag">ILLUSTRATIVE DATA, NOT A RESULT</span>
       </header>
 
@@ -138,19 +138,7 @@
         </li>
 
         <li class="step">
-          <div class="panel-h"><span>STEP 2 // SURNAME + GRANDPARENTS</span><span class="state">MOCK</span></div>
-          <form class="mock-form" aria-label="Surname and grandparents (disabled mock)">
-            <label><span>SURNAMES</span><input disabled value="" placeholder="paternal, maternal"></label>
-            <fieldset disabled>
-              <legend>GRANDPARENTS' BIRTHPLACES</legend>
-              <div class="gp" id="gp-list"></div>
-            </fieldset>
-          </form>
-          <p class="note">Birthplaces at country or province level. Nothing is stored unless you give separate consent to the research set.</p>
-        </li>
-
-        <li class="step">
-          <div class="panel-h"><span>STEP 3 // DNA SUMMARY (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
+          <div class="panel-h"><span>STEP 2 // DNA SUMMARY (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
           <form class="dna-form" id="dna-form" autocomplete="off">
             <label><span>TEST</span>
               <select id="dna-vendor">
@@ -177,7 +165,7 @@ Indigenous Americas—Andean 22%"></textarea>
         </li>
 
         <li class="step verdict">
-          <div class="panel-h"><span>STEP 4 // VERDICT</span><span class="state acc">ILLUSTRATIVE</span></div>
+          <div class="panel-h"><span>STEP 3 // VERDICT</span><span class="state acc">ILLUSTRATIVE</span></div>
           <div class="ref-bar">
             <p class="lbl">REFERENCE // DNA SUMMARY, MAPPED TO BROAD REGIONS</p>
             <div id="ref-bar"></div>
@@ -238,10 +226,10 @@ Indigenous Americas—Andean 22%"></textarea>
       </figure>
 
       <div class="cards">
-        <article><h3><span>F-01</span>YOUR GRANDPARENTS</h3><p>A face does not record where anyone was born. Four birthplaces usually say more than a selfie.</p></article>
+        <article><h3><span>F-01</span>WHERE YOUR FAMILY CAME FROM</h3><p>A face does not record where anyone was born. Within Europe it can't tell south from north; your DNA summary can.</p></article>
         <article><h3><span>F-02</span>COUNTRIES</h3><p>Borders are not in the genome. "Spanish" versus "Italian" is not readable from a face, and vendors struggle with it from DNA.</p></article>
         <article><h3><span>F-03</span>ADMIXTURE</h3><p>In a mixed population, siblings with the same parents can look different and still share the same expected ancestry.</p></article>
-        <article><h3><span>F-04</span>INDIGENOUS ANCESTRY</h3><p>Often invisible to the eye and to surnames. We only ever report broad Indigenous American ancestry, never a specific people.</p></article>
+        <article><h3><span>F-04</span>INDIGENOUS ANCESTRY</h3><p>Often invisible to the eye. We only ever report broad Indigenous American ancestry, never a specific people.</p></article>
         <article><h3><span>F-05</span>WHAT THE MODEL LEARNED</h3><p>The face model was trained on labels that annotators guessed from photos. It learned what people perceive, not ancestry.</p></article>
         <article><h3><span>F-06</span>WHO YOU ARE</h3><p>Identity, culture, family history. None of it is a percentage, and none of it is in a face.</p></article>
       </div>
@@ -260,8 +248,8 @@ Indigenous Americas—Andean 22%"></textarea>
           <caption class="lbl">STAGE 0 // STATUS</caption>
           <tr><th>FACE MODEL</th><td>FairFace ResNet34, evaluated for accuracy and calibration (ECE, reliability diagrams) per group</td><td class="warn">IN PROGRESS</td></tr>
           <tr><th>REGION SCHEMA</th><td>Eight broad regions shared by all witnesses, generated from the lab's Python schema; vendor category mapping drafted, to verify against real reports</td><td class="warn">DRAFT</td></tr>
-          <tr><th>CASES</th><td>Consenting people: photo, surname, grandparents, DNA summary</td><td>PENDING</td></tr>
-          <tr><th>FUSION</th><td>Bayesian combination of face, surname and grandparents</td><td>LATER</td></tr>
+          <tr><th>CASES</th><td>Consenting people: live face result and DNA summary</td><td>PENDING</td></tr>
+          <tr><th>FUSION</th><td>Calibrated face intervals, checked against the DNA cases</td><td>LATER</td></tr>
         </table>
 
         <ol class="limits">
@@ -269,8 +257,8 @@ Indigenous Americas—Andean 22%"></textarea>
           <li><span>L-02</span><b>DNA vendors disagree with each other.</b> Different reference panels and categories give the same person different summaries. The reference is itself an estimate.</li>
           <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of Argentina, or of anywhere.</li>
           <li><span>L-04</span><b>Broad regions only.</b> Outputs are broad regions with calibrated intervals, never fine-grained percentages.</li>
-          <li><span>L-05</span><b>Privacy by construction.</b> Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector, the DNA region vector and the surname: no images, no embeddings.</li>
-          <li><span>L-06</span><b>EU.</b> The face module is not offered in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served there.</li>
+          <li><span>L-05</span><b>Privacy by construction.</b> Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector and the DNA region vector: no images, no embeddings.</li>
+          <li><span>L-06</span><b>EU.</b> The face module is not offered in the European Union (AI Act, art. 5(1)(g)). Only the DNA summary map is offered there.</li>
         </ol>
       </div>
     </section>
