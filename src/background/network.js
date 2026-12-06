@@ -30,6 +30,7 @@ const FRAME_MS = 1000 / 30;
 const DPR_CAP = 1.5;
 
 import { motionQuery } from '../motion.js';
+import { t } from '../i18n/i18n.js';
 
 export function startNetwork(canvas, { accent = '#ff4a1c', stageEl = null } = {}) {
   const ctx = canvas.getContext('2d', { alpha: true });
@@ -107,9 +108,9 @@ export function startNetwork(canvas, { accent = '#ff4a1c', stageEl = null } = {}
       g.moveTo(x - 3, y); g.lineTo(x + 3, y); g.moveTo(x, y - 3); g.lineTo(x, y + 3);
       g.stroke();
       g.fillStyle = 'rgba(200,205,210,0.42)';
-      g.fillText(a, x + off, y - 6);
+      g.fillText(t(a), x + off, y - 6);
       g.fillStyle = 'rgba(200,205,210,0.22)';
-      g.fillText(b, x + off, y + 6);
+      g.fillText(t(b), x + off, y + 6);
     };
     for (const r of routes) {
       const right = r.origin.at[0] > 0.6;
@@ -308,7 +309,7 @@ export function startNetwork(canvas, { accent = '#ff4a1c', stageEl = null } = {}
       ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
       ctx.font = '9px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('SUBJECT  ANCESTRY: UNDETERMINED', x + s + 4, y - s + 3);
+      ctx.fillText(t('SUBJECT  ANCESTRY: UNDETERMINED'), x + s + 4, y - s + 3);
     }
   }
 

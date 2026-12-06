@@ -1,5 +1,6 @@
 // Admixture / ancestry-painting primitives, rendered as inline SVG strings.
 import { REGIONS } from '../regions.js';
+import { t } from '../i18n/i18n.js';
 
 let uid = 0;
 const SVG_NS = 'xmlns="http://www.w3.org/2000/svg"';
@@ -62,7 +63,7 @@ export function stackedBar(values, { blur = null, labels = true, height = 18 } =
         .join('')}</div>`
     : '';
 
-  const aria = segs.map((s) => `${s.r.label} ${Math.round(s.w)}`).join(', ');
+  const aria = segs.map((s) => `${t(s.r.label)} ${Math.round(s.w)}`).join(', ');
   return `<div class="adm"><svg ${SVG_NS} class="adm-bar" viewBox="0 0 100 ${height}" preserveAspectRatio="none" role="img" aria-label="${aria}">${defs}${fill}${blur ? '' : ticks}</svg>${labelHtml}</div>`;
 }
 

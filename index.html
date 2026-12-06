@@ -20,10 +20,10 @@
   <header class="topbar">
     <a class="brand" href="#top" aria-label="Crucible, home">
       <svg class="helix" viewBox="0 0 28 28" aria-hidden="true">
-        <path d="M4 3 C 24 9, 4 19, 24 25" />
-        <path d="M24 3 C 4 9, 24 19, 4 25" />
-        <line x1="8" y1="6.2" x2="20" y2="6.2" /><line x1="11" y1="11" x2="17" y2="11" />
-        <line x1="11" y1="17" x2="17" y2="17" /><line x1="8" y1="21.8" x2="20" y2="21.8" />
+        <path class="hx-back" d="M14.00 3.00 L12.45 3.46 L11.00 3.92 L9.76 4.38 L8.80 4.83 L8.20 5.29 L8.00 5.75 L8.20 6.21 L8.80 6.67 L9.76 7.12 L11.00 7.58 L12.45 8.04 L14.00 8.50 L15.55 8.96 L17.00 9.42 L18.24 9.88 L19.20 10.33 L19.80 10.79 L20.00 11.25 L19.80 11.71 L19.20 12.17 L18.24 12.62 L17.00 13.08 L15.55 13.54 L14.00 14.00 L12.45 14.46 L11.00 14.92 L9.76 15.38 L8.80 15.83 L8.20 16.29 L8.00 16.75 L8.20 17.21 L8.80 17.67 L9.76 18.12 L11.00 18.58 L12.45 19.04 L14.00 19.50 L15.55 19.96 L17.00 20.42 L18.24 20.88 L19.20 21.33 L19.80 21.79 L20.00 22.25 L19.80 22.71 L19.20 23.17 L18.24 23.62 L17.00 24.08 L15.55 24.54 L14.00 25.00" />
+        <path class="hx-front" d="M14.00 3.00 L15.55 3.46 L17.00 3.92 L18.24 4.38 L19.20 4.83 L19.80 5.29 L20.00 5.75 L19.80 6.21 L19.20 6.67 L18.24 7.12 L17.00 7.58 L15.55 8.04 L14.00 8.50 L12.45 8.96 L11.00 9.42 L9.76 9.88 L8.80 10.33 L8.20 10.79 L8.00 11.25 L8.20 11.71 L8.80 12.17 L9.76 12.62 L11.00 13.08 L12.45 13.54 L14.00 14.00 L15.55 14.46 L17.00 14.92 L18.24 15.38 L19.20 15.83 L19.80 16.29 L20.00 16.75 L19.80 17.21 L19.20 17.67 L18.24 18.12 L17.00 18.58 L15.55 19.04 L14.00 19.50 L12.45 19.96 L11.00 20.42 L9.76 20.88 L8.80 21.33 L8.20 21.79 L8.00 22.25 L8.20 22.71 L8.80 23.17 L9.76 23.62 L11.00 24.08 L12.45 24.54 L14.00 25.00" />
+        <path class="hx-rung" d="M8.90 16.75 H19.10 M8.90 22.25 H19.10" />
+        <path class="hx-acc" d="M8.90 5.75 H19.10" />
       </svg>
       <span>CRUCIBLE</span>
     </a>
@@ -34,10 +34,11 @@
       <a href="#methods">04 METHODS</a>
     </nav>
     <dl class="status">
-      <div><dt>FACE MODULE</dt><dd id="st-face" class="warn">OFFLINE</dd></div>
-      <div><dt>JURISDICTION</dt><dd id="st-jur">UNRESOLVED</dd></div>
-      <div><dt>STORAGE</dt><dd>NONE</dd></div>
-      <div><dt>MOTION</dt><dd><button type="button" class="motion-btn" id="motion-toggle" title="AUTO follows your system setting; ON or OFF overrides it">AUTO</button></dd></div>
+      <div class="st-info"><dt>FACE MODULE</dt><dd id="st-face" class="warn">OFFLINE</dd></div>
+      <div class="st-info"><dt>JURISDICTION</dt><dd id="st-jur">UNRESOLVED</dd></div>
+      <div class="st-info"><dt>STORAGE</dt><dd>NONE</dd></div>
+      <div class="st-ctl"><dt>LANGUAGE</dt><dd><button type="button" class="motion-btn" id="lang-toggle" title="Switch language">EN</button></dd></div>
+      <div class="st-ctl"><dt>MOTION</dt><dd><button type="button" class="motion-btn" id="motion-toggle" title="AUTO follows your system setting; ON or OFF overrides it">AUTO</button></dd></div>
     </dl>
   </header>
 

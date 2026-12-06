@@ -35,15 +35,17 @@ function pickRegion(rand, mix) {
 /**
  * @param {Record<string, number>} mix  target proportions per region (sum ~ 1)
  */
-export function karyogram(mix = { EUR: 0.74, AMR: 0.17, MENA: 0.05, SSA: 0.03, EAS: 0.01 }, seed = 1816) {
+export function karyogram(mix = { EUR: 0.74, AMR: 0.17, MENA: 0.05, SSA: 0.03, EAS: 0.01 }, seed = 1816, perRow = 22) {
   const rand = mulberry32(seed);
   const entries = Object.entries(mix);
-  const W = 22 * 26, H = 150, maxMb = LENGTHS_MB[0];
+  const rows = Math.ceil(22 / perRow);
+  const W = perRow * 26, H = 150, maxMb = LENGTHS_MB[0];
+  const at = (i) => ({ cx: 8 + (i % perRow) * 26, oy: Math.floor(i / perRow) * H });
   const scale = (H - 22) / maxMb;
   let out = '';
 
   LENGTHS_MB.forEach((len, i) => {
-    const cx = 8 + i * 26;
+    const { cx, oy } = at(i);
     const h = len * scale;
     for (const hom of [0, 1]) {
       const x = cx + hom * 7;
@@ -52,21 +54,21 @@ export function karyogram(mix = { EUR: 0.74, AMR: 0.17, MENA: 0.05, SSA: 0.03, E
       while (pos < len) {
         const tract = Math.min(len - pos, 6 + rand() * 38);
         const id = pickRegion(rand, entries);
-        out += `<rect x="${x}" y="${(pos * scale).toFixed(2)}" width="5" height="${(tract * scale).toFixed(2)}" fill="${REGION_BY_ID[id].shade}"/>`;
+        out += `<rect x="${x}" y="${(oy + pos * scale).toFixed(2)}" width="5" height="${(tract * scale).toFixed(2)}" fill="${REGION_BY_ID[id].shade}"/>`;
         pos += tract;
       }
-      out += `<rect x="${x}" y="0" width="5" height="${h.toFixed(2)}" rx="2.5" class="kg-outline"/>`;
+      out += `<rect x="${x}" y="${oy}" width="5" height="${h.toFixed(2)}" rx="2.5" class="kg-outline"/>`;
     }
-    out += `<text x="${cx + 6}" y="${H - 6}" class="kg-num">${i + 1}</text>`;
+    out += `<text x="${cx + 6}" y="${oy + H - 6}" class="kg-num">${i + 1}</text>`;
   });
 
   for (const l of TRAIT_LOCI) {
-    const cx = 8 + (l.chr - 1) * 26;
-    const y = (l.mb * scale).toFixed(2);
+    const { cx, oy } = at(l.chr - 1);
+    const y = (oy + l.mb * scale).toFixed(2);
     out += `<line x1="${cx - 2}" x2="${cx + 14}" y1="${y}" y2="${y}" class="kg-locus"><title>${l.gene} (chr${l.chr}, ~${l.mb} Mb)</title></line>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="kg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Illustrative chromosome painting of an admixed genome, with a handful of trait loci marked">${out}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="kg" viewBox="0 0 ${W} ${H * rows}" role="img" aria-label="Illustrative chromosome painting of an admixed genome, with a handful of trait loci marked">${out}</svg>`;
 }
 
 export { TRAIT_LOCI };
