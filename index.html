@@ -11,8 +11,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/571ea5e/css/style.css">
-  <script type="module" src="v/571ea5e/src/main.js"></script>
+  <link rel="stylesheet" href="v/8d8140f/css/style.css">
+  <script type="module" src="v/8d8140f/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -150,9 +150,28 @@
         </li>
 
         <li class="step">
-          <div class="panel-h"><span>STEP 3 // DNA SUMMARY (OPTIONAL)</span><span class="state">MOCK</span></div>
-          <table class="dna-in" id="dna-in"></table>
-          <p class="note">Type in the ethnicity summary from your vendor report. Summary percentages only, never raw genotype files.</p>
+          <div class="panel-h"><span>STEP 3 // DNA SUMMARY (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
+          <form class="dna-form" id="dna-form" autocomplete="off">
+            <label><span>TEST</span>
+              <select id="dna-vendor">
+                <option value="23andme">23andMe</option>
+                <option value="ancestry">AncestryDNA</option>
+                <option value="myheritage">MyHeritage</option>
+                <option value="ftdna">FamilyTreeDNA</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label><span>PASTE THE LINES OF YOUR REPORT</span>
+              <textarea id="dna-text" rows="7" spellcheck="false" placeholder="Spain 41%
+Southern Italy 30%
+Indigenous Americas—Andean 22%"></textarea>
+            </label>
+            <div class="face-actions">
+              <button type="submit" class="btn">MAP IT</button>
+              <button type="button" class="btn ghost" id="dna-clear">CLEAR</button>
+            </div>
+          </form>
+          <p class="note">Summary percentages only, never raw genotype files. Read in this browser: nothing is stored or sent.</p>
         </li>
 
         <li class="step verdict">
@@ -165,6 +184,26 @@
           <p class="note">Witness bars are interval midpoints. Boundaries are blurred by interval width, so a vague witness paints a vague bar.</p>
         </li>
       </ol>
+
+      <div class="dna-map-wrap" id="dna-map-wrap" hidden>
+        <div class="panel-h">
+          <span>MAP // YOUR DNA SUMMARY BY BROAD REGION</span>
+          <span class="seg" role="group" aria-label="Map source">
+            <button type="button" class="seg-btn on" data-mode="dna" aria-pressed="true">DNA</button>
+            <button type="button" class="seg-btn" data-mode="face" aria-pressed="false">FACE</button>
+          </span>
+        </div>
+        <div class="dna-map">
+          <figure class="map-world" id="map-world"></figure>
+          <figure class="map-europe"><figcaption class="lbl">EUROPE, ENLARGED</figcaption><div id="map-europe"></div></figure>
+        </div>
+        <div class="map-legend" id="map-legend"></div>
+        <p class="map-totals" id="map-totals"></p>
+        <div class="map-chips" id="map-chips"></div>
+        <p class="note map-note" id="map-note"></p>
+        <table class="dna-rows" id="dna-rows"></table>
+        <p class="note">Each line of your report and the region it was grouped into. Change the region or untick a line if it's wrong; the map follows. Map data: Natural Earth (public domain).</p>
+      </div>
 
       <div class="matrix-wrap">
         <div class="panel-h"><span>VERDICT MATRIX // INTERVAL PER REGION vs DNA (TICK)</span><span class="state acc">ILLUSTRATIVE</span></div>
