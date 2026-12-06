@@ -15,7 +15,7 @@ const num2 = (x) => (lang === 'es' ? x.toFixed(2).replace('.', ',') : x.toFixed(
 
 // --- background -----------------------------------------------------------
 const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff4a1c';
-startNetwork($('#crisol-net'), { accent, stageEl: $('#map-frame') });
+startNetwork($('#crisol-net'), { accent });
 
 
 // --- status + jurisdiction hook --------------------------------------------
@@ -23,7 +23,8 @@ resolveJurisdiction().then(async (j) => {
   const jur = $('#st-jur');
   jur.textContent = t(j.eu === true ? 'EU // SURNAME ONLY' : j.eu === false ? 'NON-EU' : 'UNRESOLVED');
   if (j.source === 'preview') jur.textContent += t(' (PREVIEW)');
-  if (j.source === 'timezone') jur.textContent += t(' (TIME ZONE, BEST-EFFORT)');
+  if (j.source === 'timezone') jur.textContent += t(' (BY TIME ZONE)');
+  jur.title = j.source === 'timezone' ? t('Best-effort: guessed from your time zone, not real geolocation.') : '';
   document.body.dataset.jurisdiction = j.eu === true ? 'eu' : j.eu === false ? 'other' : 'unknown';
   $('#eu-banner').hidden = j.eu !== true;
   if (!faceModuleAllowed(j)) {
