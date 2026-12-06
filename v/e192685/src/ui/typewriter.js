@@ -29,7 +29,9 @@ function textNodes(el) {
   return out;
 }
 
-function type(block, delay) {
+function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX_BLOCK_MS, perBlock = {} } = {}) {
+  // a block can have its own fixed pace (e.g. the h1), uncapped by maxBlockMs
+  const own = Object.entries(perBlock).find(([sel]) => block.matches(sel));
   const parts = textNodes(block).map((node) => {
     const full = node.data;
     const typed = document.createTextNode('');
@@ -41,7 +43,7 @@ function type(block, delay) {
   });
   if (!parts.length) return;
   const total = parts.reduce((n, p) => n + p.full.length, 0);
-  const msPerChar = Math.min(MS_PER_CHAR, MAX_BLOCK_MS / total);
+  const msPerChar = own ? own[1] : Math.min(perChar, maxBlockMs / total);
   block.classList.add('tw-on');
 
   const finish = () => {
@@ -68,8 +70,14 @@ function type(block, delay) {
   setTimeout(() => requestAnimationFrame(step), delay);
 }
 
-/** Type every block of text under root, as it scrolls into view. Safe to call again. */
-export function typewriter(root = document.body) {
+/**
+ * Type every block of text under root, as it scrolls into view. Safe to call again: blocks
+ * already typed are skipped. Options set the pace for this root (the hero is typed slower).
+ * @param {{msPerChar?: number, maxBlockMs?: number, staggerMs?: number, maxDelayMs?: number, perBlock?: Record<string, number>}} [pace]
+ */
+export function typewriter(root = document.body, pace = {}) {
+  const staggerMs = pace.staggerMs ?? STAGGER_MS;
+  const maxDelayMs = pace.maxDelayMs ?? MAX_DELAY_MS;
   if (reducedMotion()) return;
   const blocks = new Set();
   for (const node of textNodes(root)) {
@@ -85,7 +93,7 @@ export function typewriter(root = document.body) {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
-      type(e.target, Math.min(batch++ * STAGGER_MS, MAX_DELAY_MS));
+      type(e.target, Math.min(batch++ * staggerMs, maxDelayMs), pace);
     }
     clearTimeout(batchTimer);
     batchTimer = setTimeout(() => { batch = 0; }, 120);

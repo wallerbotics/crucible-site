@@ -178,7 +178,7 @@ h1 em { font-style: normal; color: var(--mid); display: block; }
 /* ---------- trial ---------- */
 .steps {
   list-style: none; padding: 0; margin: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--line-2); background: var(--panel);
 }
 .step { border-right: 1px solid var(--line); padding-bottom: 14px; display: flex; flex-direction: column; }
@@ -231,9 +231,9 @@ input:disabled { cursor: not-allowed; }
 .matrix-wrap { margin-top: 24px; border: 1px solid var(--line-2); background: var(--panel); }
 .matrix { overflow-x: auto; }
 .mx-row {
-  display: grid; grid-template-columns: minmax(190px, 1.3fr) 56px repeat(4, minmax(150px, 1fr));
+  display: grid; grid-template-columns: minmax(190px, 1.3fr) 56px repeat(var(--wcols, 4), minmax(150px, 1fr));
   align-items: center; gap: 0 16px; padding: 7px 12px; border-top: 1px solid var(--line);
-  font-size: 10.5px; min-width: 860px;
+  font-size: 10.5px; min-width: calc(270px + var(--wcols, 4) * 165px);
 }
 .mx-row:first-child { border-top: 0; }
 .mx-head { color: var(--dim); }
@@ -437,3 +437,27 @@ html[data-motion="reduced"] .map-reg { transition: none; }
 .file-btn { position: relative; cursor: pointer; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .file-btn:focus-within { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* big type gets a thin bar for a caret, not a block */
+h1 .tw-head::before { width: 0.05em; margin-right: -0.05em; height: 0.82em; vertical-align: -0.04em; }
+
+/* --- step 1: age ------------------------------------------------------------- */
+.age-in { display: grid; gap: 10px; margin-top: 12px; }
+.age-in[hidden], .reading[hidden] { display: none; }
+.chk { display: flex; align-items: center; gap: 8px; font: 10.5px var(--mono); letter-spacing: 0.06em; color: var(--fg); cursor: pointer; }
+.chk input { accent-color: var(--accent); width: 15px; height: 15px; }
+.age-field { display: grid; gap: 5px; font: 10px var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+.age-field input { width: 90px; background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); font: 14px var(--mono); padding: 6px 8px; }
+.age-field input:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.reading { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.reading .rd-h { display: flex; justify-content: space-between; gap: 8px; color: var(--fg); }
+.reading .rd-h .dim { color: var(--dim); }
+.age-big { font: 300 38px/1.1 var(--sans); margin: 6px 0 8px; letter-spacing: -0.02em; }
+.age-big small { font: 11px var(--mono); color: var(--mid); letter-spacing: 0.06em; margin-left: 8px; }
+.age-line { font-size: 12.5px; line-height: 1.45; margin: 6px 0 0; color: var(--fg); }
+.age-line .acc, .age-line b { color: var(--accent); font-weight: 400; }
+.age-hist { display: block; width: 100%; height: auto; margin-top: 4px; }
+.age-hist .bar { fill: rgba(216,219,222,0.28); }
+.age-hist .bar.in { fill: rgba(255,74,28,0.75); }
+.age-hist .lbl-t { fill: var(--dim); font: 7px var(--mono); text-anchor: middle; }
+.age-hist .you { stroke: var(--fg); stroke-width: 1.5; }
+.age-hist .you-t { fill: var(--fg); font: 7.5px var(--mono); text-anchor: middle; }

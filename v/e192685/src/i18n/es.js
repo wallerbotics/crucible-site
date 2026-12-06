@@ -160,6 +160,32 @@ export default {
   'Type in the ethnicity summary from your vendor report. Summary percentages only, never raw genotype files.':
     'Copiá el resumen étnico del informe de tu test. Solo los porcentajes del resumen, nunca archivos de genotipo crudos.',
 
+  // age
+  "I'M 18 OR OLDER": 'TENGO 18 AÑOS O MÁS',
+  'YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)': 'TU EDAD, PARA PUNTUAR A LA MÁQUINA (OPCIONAL, NO SE GUARDA)',
+  'READING 1 // AGE': 'LECTURA 1 // EDAD',
+  'SOMETHING A FACE DOES SHOW': 'ALGO QUE UNA CARA SÍ MUESTRA',
+  'READING 2 // ORIGIN': 'LECTURA 2 // ORIGEN',
+  'WHAT THE APPS SELL': 'LO QUE VENDEN LAS APPS',
+  'No way to check this one without DNA: paste your summary in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.':
+    'Esto no se puede verificar sin ADN: pegá tu resumen en el paso 2. En el laboratorio, cuando este modelo estaba 85% seguro sobre una cara latinoamericana, acertaba solo el 53% de las veces.',
+  'Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.':
+    'Rangos = cuánto cambia la respuesta entre 9 recortes del mismo cuadro (origen) y dónde pone la máquina el 80% de su confianza (edad). No se guardó ni se envió nada.',
+  'Live selfie only. No uploads, no photos of other people. Adults only.': 'Solo selfie en vivo. Sin subir archivos, sin fotos de otras personas. Solo mayores de edad.',
+  'YOU': 'VOS',
+  'Machine confidence by age range': 'Confianza de la máquina por rango de edad',
+  'years': 'años',
+  'year': 'año',
+  'MOST LIKELY': 'MÁS PROBABLE',
+  '80% of its confidence falls between': 'El 80% de su confianza cae entre',
+  'In the lab its typical error was about': 'En el laboratorio, su error típico fue de unos',
+  'years, the same for every group.': 'años, igual para todos los grupos.',
+  'Type your age above to score this reading.': 'Escribí tu edad arriba para puntuar esta lectura.',
+  'Your age': 'Tu edad',
+  'Off by': 'Le erró por',
+  'inside its 80% range.': 'dentro de su rango del 80%.',
+  'outside its 80% range.': 'fuera de su rango del 80%.',
+
   // step 3 + DNA map
   'EMPTY': 'VACÍO',
   'MAPPED': 'MAPEADO',
@@ -224,6 +250,24 @@ export default {
   'EUROPE, NOT SPLIT': 'EUROPA, SIN DESGLOSE',
   'World map of the DNA summary by broad region': 'Mapa mundial del resumen de ADN por región amplia',
   'Europe, enlarged': 'Europa ampliada',
+
+  // face + DNA only (surname and grandparents removed from the site)
+  'STEP 2 // DNA SUMMARY (OPTIONAL)': 'PASO 2 // RESUMEN DE ADN (OPCIONAL)',
+  'STEP 3 // VERDICT': 'PASO 3 // VEREDICTO',
+  'EU // DNA MAP ONLY': 'UE // SOLO MAPA DE ADN',
+  'The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the DNA summary map is offered here.': 'El módulo de cara no está disponible en la Unión Europea (AI Act, art. 5(1)(g)). Acá solo se ofrece el mapa del resumen de ADN.',
+  ". Crucible puts that machine on trial. It measures how much a face actually says about ancestry against a commercial DNA ethnicity summary used as the reference, and whether it beats simply guessing the country's average.": '. Crucible pone a esa máquina en el banquillo. Mide cuánto dice de verdad una cara sobre la ascendencia contra un resumen étnico de un test de ADN comercial usado como referencia, y si le gana a simplemente adivinar el promedio del país.',
+  "Two witnesses, one reference. The face and the country's average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.": 'Dos testigos, una referencia. La cara y el promedio del país dan regiones amplias con intervalos. El veredicto contrasta los dos con el resumen de ADN: una cara solo vale algo si le gana al promedio.',
+  'WHERE YOUR FAMILY CAME FROM': 'DE DÓNDE VINO TU FAMILIA',
+  "A face does not record where anyone was born. Within Europe it can't tell south from north; your DNA summary can.": 'Una cara no registra dónde nació nadie. Dentro de Europa no distingue el sur del norte; tu resumen de ADN sí.',
+  'Often invisible to the eye. We only ever report broad Indigenous American ancestry, never a specific people.': 'Muchas veces invisible a la vista. Solo informamos ascendencia indígena americana en general, nunca un pueblo en particular.',
+  'Consenting people: live face result and DNA summary': 'Personas que dan su consentimiento: resultado de la cara en vivo y resumen de ADN',
+  'Calibrated face intervals, checked against the DNA cases': 'Intervalos de la cara calibrados, contrastados con los casos de ADN',
+  'Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector and the DNA region vector: no images, no embeddings.': 'Las caras nunca salen del navegador y nunca se guardan. Con un consentimiento aparte y explícito, la investigación guarda solo el vector predicho y el vector de regiones del ADN: ni imágenes ni embeddings.',
+  'The face module is not offered in the European Union (AI Act, art. 5(1)(g)). Only the DNA summary map is offered there.': 'El módulo de cara no se ofrece en la Unión Europea (AI Act, art. 5(1)(g)). Allá solo se ofrece el mapa del resumen de ADN.',
+  'Country average': 'Promedio del país',
+  'COUNTRY AVERAGE': 'PROMEDIO DEL PAÍS',
+  'Knows nothing about you: just the Argentine average, with its spread. The face has to beat this.': 'No sabe nada de vos: solo el promedio argentino, con su dispersión. La cara tiene que ganarle a esto.',
 
   // step 4 + matrix
   'STEP 4 // VERDICT': 'PASO 4 // VEREDICTO',
