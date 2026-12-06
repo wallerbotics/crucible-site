@@ -4,27 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crucible: what a face can and can't tell you about ancestry</title>
-  <meta name="description" content="Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial, with Argentina as the case study.">
+  <meta name="description" content="Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial: it reads your age, which a face does show, and your ancestry, which it mostly doesn't.">
   <meta name="color-scheme" content="dark">
   <!-- Link preview (WhatsApp, Telegram, LinkedIn, X...). og-card.png is rendered from og-card.svg at publish time. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Crucible">
   <meta property="og:url" content="https://wallerbotics.github.io/crucible-site/">
   <meta property="og:title" content="Crucible: a face is a weak witness">
-  <meta property="og:description" content="What a face can and can't tell you about ancestry. The selfie ancestry machine, put on trial. Runs in your browser; nothing is stored.">
+  <meta property="og:description" content="It can read your age. Your ancestry, mostly not. The selfie ancestry machine, put on trial: runs in your browser, nothing is stored.">
   <meta property="og:image" content="https://wallerbotics.github.io/crucible-site/og-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="CRUCIBLE. A face is a weak witness. What a face can and can't tell you about ancestry.">
+  <meta property="og:image:alt" content="CRUCIBLE. A face is a weak witness. It can read your age. Your ancestry, mostly not.">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Private use for now: keep it out of search engines. Remove at launch. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/f8cf723/css/style.css">
-  <script type="module" src="v/f8cf723/src/main.js"></script>
+  <link rel="stylesheet" href="v/6ac80ee/css/style.css">
+  <script type="module" src="v/6ac80ee/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -60,16 +60,16 @@
       <canvas id="crisol-net" aria-hidden="true"></canvas>
       <div class="hero">
       <div class="hero-copy">
-        <p class="kicker">CASE FILE AR-000 // ANCESTRY INFERENCE AUDIT // CASE STUDY: ARGENTINA</p>
+        <p class="kicker">CASE FILE 000 // FACE INFERENCE AUDIT // AGE + ANCESTRY</p>
         <h1>A face is a <em>weak witness.</em></h1>
         <p class="lede">
           Selfie "ethnicity estimator" apps sell country-level percentages from a photo, with a disclaimer that says
           <i>for entertainment only</i>. Crucible puts that machine on trial. It measures how much a face actually says
           about ancestry against a commercial DNA ethnicity summary used as the reference, and whether it beats simply
-          guessing the country's average.
+          guessing a population average.
         </p>
         <p class="lede dim">
-          The case study is Argentina: a heavily admixed <i>crisol</i>, a melting pot, where global classifiers fail.
+          Two readings from one selfie: your age, which a face does show (the machine is off by about five years on average), and your ancestry, which it mostly doesn't. Age is the control. Ancestry is on trial.
         </p>
         <div class="cta">
           <a class="btn" href="#trial">OPEN THE TRIAL</a>
@@ -108,7 +108,7 @@
       <header class="section-h">
         <span class="idx">02</span>
         <h2>THE TRIAL</h2>
-        <p>Two witnesses, one reference. The face and the country's average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.</p>
+        <p>Two witnesses, one reference. The face and a population average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.</p>
         <span class="illus-flag">ILLUSTRATIVE DATA, NOT A RESULT</span>
       </header>
 
@@ -276,7 +276,7 @@ Indigenous Americas—Andean 22%"></textarea>
         <ol class="limits">
           <li><span>L-01</span><b>20–30 cases is a demo, not evidence.</b> Intervals on the verdict will be wide, and no claim here generalises.</li>
           <li><span>L-02</span><b>DNA vendors disagree with each other.</b> Different reference panels and categories give the same person different summaries. The reference is itself an estimate.</li>
-          <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of Argentina, or of anywhere.</li>
+          <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of any country.</li>
           <li><span>L-04</span><b>Broad regions only.</b> Outputs are broad regions with calibrated intervals, never fine-grained percentages.</li>
           <li><span>L-05</span><b>Privacy by construction.</b> Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector and the DNA region vector: no images, no embeddings.</li>
         </ol>

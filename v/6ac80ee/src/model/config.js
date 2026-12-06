@@ -129,7 +129,7 @@ export const FACE_CONFIG = Object.freeze({
       ]
     },
     "version": "v0-naive",
-    "note": "One class -> one region; Latino_Hispanic spread with the Argentine average admixture prior (crucible/regions/witnesses.py). This is the assumption on trial."
+    "note": "One class -> one region; Latino_Hispanic spread with a population-average admixture prior (crucible/regions/witnesses.py). This is the assumption on trial."
   },
   "align": {
     "landmarks": {
@@ -177,6 +177,37 @@ export const FACE_CONFIG = Object.freeze({
       ]
     },
     "chipSize": 224
+  },
+  "age": {
+    "slice": [
+      9,
+      18
+    ],
+    "bins": [
+      "0-2",
+      "3-9",
+      "10-19",
+      "20-29",
+      "30-39",
+      "40-49",
+      "50-59",
+      "60-69",
+      "70+"
+    ],
+    "midpoints": [
+      1.0,
+      6.0,
+      15.0,
+      25.0,
+      35.0,
+      45.0,
+      55.0,
+      65.0,
+      75.0
+    ],
+    "temperature": 1.1447,
+    "maeYears": 4.8,
+    "note": "Perceived age bins (annotators). Calibrated on FairFace val; error is even across groups."
   },
   "jitter": [
     [

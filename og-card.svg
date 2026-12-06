@@ -30,6 +30,9 @@
     <path d="M990 296V316M990 344V364M956 330H976M1004 330H1024"/>
   </g>
 
+  <text x="1030" y="312" class="mono" font-size="14" fill="#ff4a1c">AGE 30–39</text>
+  <text x="1030" y="334" class="mono" font-size="14" fill="#5b6167">ORIGIN ??</text>
+
   <!-- brand -->
   <g transform="translate(56 46) scale(2.8)" fill="none" stroke-linecap="round">
     <path d="M14 3C8 6 8 8 14 8.5S20 11 14 14 8 17 14 19.5 20 22 14 25" stroke="#5b6167" stroke-width="1.2"/>
@@ -38,12 +41,12 @@
   </g>
   <text x="136" y="102" class="mono" font-size="36" fill="#d8dbde">CRUCIBLE</text>
 
-  <text x="72" y="250" class="mono" font-size="16" fill="#8b9197"><tspan fill="#ff4a1c">■ </tspan>EXHIBIT A // THE SELFIE ANCESTRY MACHINE</text>
+  <text x="72" y="250" class="mono" font-size="16" fill="#8b9197"><tspan fill="#ff4a1c">■ </tspan>EXHIBIT A // AGE AND ANCESTRY FROM A SELFIE</text>
   <text x="68" y="340" class="sans" font-size="76" font-weight="500" fill="#d8dbde" letter-spacing="-1.5">A face is a</text>
   <text x="68" y="428" class="sans" font-size="76" font-weight="500" font-style="italic" fill="#ff4a1c" letter-spacing="-1.5">weak witness.</text>
-  <text x="72" y="490" class="sans" font-size="24" fill="#8b9197">What a face can and can't tell you about ancestry.</text>
+  <text x="72" y="490" class="sans" font-size="24" fill="#8b9197">It can read your age. Your ancestry, mostly not.</text>
 
   <!-- status line -->
   <path d="M72 548H1128" stroke="rgba(200,205,210,0.20)" stroke-width="1"/>
-  <text x="72" y="580" class="mono" font-size="14" fill="#5b6167">INFERENCE: IN YOUR BROWSER   ·   STORAGE: NONE   ·   CASE STUDY: ARGENTINA</text>
+  <text x="72" y="580" class="mono" font-size="14" fill="#5b6167">INFERENCE: IN YOUR BROWSER   ·   STORAGE: NONE   ·   READINGS: AGE + ANCESTRY</text>
 </svg>

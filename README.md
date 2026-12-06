@@ -1,6 +1,6 @@
 # Crucible: what a face can and can't tell you about ancestry
 
-Static site. "Ethnicity from a selfie" apps sell country-level percentages from a face. Crucible puts that machine on trial, with Argentina, a heavily admixed population, as the case study.
+Static site. "Ethnicity from a selfie" apps sell country-level percentages from a face. Crucible puts that machine on trial, It reads two things from a live selfie: age, which a face does show, and ancestry, which it mostly doesn't.
 
 This repo is generated from a private research lab and only holds the published site. Plain HTML, CSS and JavaScript: no build step, no third-party requests.
 
