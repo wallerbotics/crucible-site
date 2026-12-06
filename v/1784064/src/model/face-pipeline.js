@@ -9,7 +9,8 @@
 import { FACE_CONFIG as C } from './config.js';
 import { REGIONS } from '../regions.js';
 
-const base = (p) => new URL(`../../${p}`, import.meta.url).href;
+// Relative to the page, not to this module: published code lives in a versioned folder (v/<sha>/).
+const base = (p) => new URL(p, document.baseURI).href;
 
 export class FaceRefusal extends Error {
   /** @param {'NO_FACE'|'MULTIPLE_FACES'|'TOO_FAR'|'TURN_TO_CAMERA'|'TILTED'} code */
