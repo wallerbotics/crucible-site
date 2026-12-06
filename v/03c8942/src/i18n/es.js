@@ -23,6 +23,7 @@ export default {
   'LANGUAGE': 'IDIOMA',
   'AUTO follows your system setting; ON or OFF overrides it': 'AUTO sigue la configuración de tu sistema; ON u OFF la reemplazan',
   'Switch language': 'Cambiar idioma',
+  'Switching language reloads the page and clears your result (it is never stored). Continue?': 'Cambiar el idioma recarga la página y borra tu resultado (nunca se guarda). ¿Seguir?',
   'EU': 'UE',
   'The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served here.':
     'El módulo de cara no está disponible en la Unión Europea (AI Act, art. 5(1)(g)). Acá solo funciona el módulo de apellido.',
@@ -168,6 +169,16 @@ export default {
   'PASTE THE LINES OF YOUR REPORT': 'PEGÁ LOS RENGLONES DE TU INFORME',
   'Spain 41% Southern Italy 30% Indigenous Americas—Andean 22%': 'España 41%\nSur de Italia 30%\nPueblos indígenas de las Américas: Andes 22%',
   'MAP IT': 'MAPEAR',
+  'UPLOAD SCREENSHOT': 'SUBIR CAPTURA',
+  'READING': 'LEYENDO',
+  'LOADING THE TEXT READER': 'CARGANDO EL LECTOR DE TEXTO',
+  'READING SCREENSHOT': 'LEYENDO CAPTURA',
+  'NO TEXT FOUND IN THE SCREENSHOT.': 'NO ENCONTRÉ TEXTO EN LA CAPTURA.',
+  'READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.':
+    'LISTO. COMPARÁ LOS NÚMEROS CON TU INFORME: EL RECONOCIMIENTO DE TEXTO PUEDE LEER MAL ALGÚN DÍGITO. PODÉS EDITAR EL TEXTO Y VOLVER A MAPEAR.',
+  'COULD NOT READ THE SCREENSHOT: ': 'NO SE PUDO LEER LA CAPTURA: ',
+  'Summary percentages only, never raw genotype files. Screenshots of your report only, one or several. Read in this browser: nothing is stored or sent.':
+    'Solo los porcentajes del resumen, nunca archivos de genotipo crudos. Solo capturas de tu informe, una o varias. Se lee en este navegador: no se guarda ni se envía nada.',
   'CLEAR': 'BORRAR',
   'Summary percentages only, never raw genotype files. Read in this browser: nothing is stored or sent.':
     'Solo los porcentajes del resumen, nunca archivos de genotipo crudos. Se lee en este navegador: no se guarda ni se envía nada.',
@@ -186,6 +197,11 @@ export default {
   'GROUPED AS': 'AGRUPADO COMO',
   'USE': 'USAR',
   '(groups other lines)': '(agrupa otros renglones)',
+  '(contradicts another line)': '(contradice otro renglón)',
+  'Over 100%: are these screenshots from two different tests? Map one report at a time.': 'Pasa de 100%: ¿son capturas de dos tests distintos? Mapeá un informe por vez.',
+  'Repeated lines counted once (overlapping screenshots)': 'Renglones repetidos contados una sola vez (capturas superpuestas)',
+  'Some lines appear twice with different numbers: the first is used, the other is unticked. Choose which one is right.':
+    'Algunos renglones aparecen dos veces con números distintos: se usa el primero y el otro queda destildado. Elegí cuál es el correcto.',
   'Region for': 'Región para',
   'Use this line': 'Usar este renglón',
   'Not recognised: pick a region below': 'No reconocida: elegí la región abajo',
@@ -208,6 +224,24 @@ export default {
   'EUROPE, NOT SPLIT': 'EUROPA, SIN DESGLOSE',
   'World map of the DNA summary by broad region': 'Mapa mundial del resumen de ADN por región amplia',
   'Europe, enlarged': 'Europa ampliada',
+
+  // face + DNA only (surname and grandparents removed from the site)
+  'STEP 2 // DNA SUMMARY (OPTIONAL)': 'PASO 2 // RESUMEN DE ADN (OPCIONAL)',
+  'STEP 3 // VERDICT': 'PASO 3 // VEREDICTO',
+  'EU // DNA MAP ONLY': 'UE // SOLO MAPA DE ADN',
+  'The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the DNA summary map is offered here.': 'El módulo de cara no está disponible en la Unión Europea (AI Act, art. 5(1)(g)). Acá solo se ofrece el mapa del resumen de ADN.',
+  ". Crucible puts that machine on trial. It measures how much a face actually says about ancestry against a commercial DNA ethnicity summary used as the reference, and whether it beats simply guessing the country's average.": '. Crucible pone a esa máquina en el banquillo. Mide cuánto dice de verdad una cara sobre la ascendencia contra un resumen étnico de un test de ADN comercial usado como referencia, y si le gana a simplemente adivinar el promedio del país.',
+  "Two witnesses, one reference. The face and the country's average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.": 'Dos testigos, una referencia. La cara y el promedio del país dan regiones amplias con intervalos. El veredicto contrasta los dos con el resumen de ADN: una cara solo vale algo si le gana al promedio.',
+  'WHERE YOUR FAMILY CAME FROM': 'DE DÓNDE VINO TU FAMILIA',
+  "A face does not record where anyone was born. Within Europe it can't tell south from north; your DNA summary can.": 'Una cara no registra dónde nació nadie. Dentro de Europa no distingue el sur del norte; tu resumen de ADN sí.',
+  'Often invisible to the eye. We only ever report broad Indigenous American ancestry, never a specific people.': 'Muchas veces invisible a la vista. Solo informamos ascendencia indígena americana en general, nunca un pueblo en particular.',
+  'Consenting people: live face result and DNA summary': 'Personas que dan su consentimiento: resultado de la cara en vivo y resumen de ADN',
+  'Calibrated face intervals, checked against the DNA cases': 'Intervalos de la cara calibrados, contrastados con los casos de ADN',
+  'Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector and the DNA region vector: no images, no embeddings.': 'Las caras nunca salen del navegador y nunca se guardan. Con un consentimiento aparte y explícito, la investigación guarda solo el vector predicho y el vector de regiones del ADN: ni imágenes ni embeddings.',
+  'The face module is not offered in the European Union (AI Act, art. 5(1)(g)). Only the DNA summary map is offered there.': 'El módulo de cara no se ofrece en la Unión Europea (AI Act, art. 5(1)(g)). Allá solo se ofrece el mapa del resumen de ADN.',
+  'Country average': 'Promedio del país',
+  'COUNTRY AVERAGE': 'PROMEDIO DEL PAÍS',
+  'Knows nothing about you: just the Argentine average, with its spread. The face has to beat this.': 'No sabe nada de vos: solo el promedio argentino, con su dispersión. La cara tiene que ganarle a esto.',
 
   // step 4 + matrix
   'STEP 4 // VERDICT': 'PASO 4 // VEREDICTO',

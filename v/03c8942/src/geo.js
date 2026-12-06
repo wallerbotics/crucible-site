@@ -1,7 +1,7 @@
 // Jurisdiction hook: decides whether the face module may be offered.
 //
 // EU AI Act art. 5(1)(g) prohibits biometric categorisation that infers race or
-// ethnic origin, free use included. In the EU we serve the surname module only.
+// ethnic origin, free use included. In the EU only the DNA summary map is offered.
 //
 // Order of evidence:
 //   1. An edge decision (<meta name="crucible-jurisdiction" content="eu|other">) injected
