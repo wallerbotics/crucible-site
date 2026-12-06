@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crucible: what a face can and can't tell you about ancestry</title>
+  <meta name="description" content="Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial, with Argentina as the case study.">
+  <meta name="color-scheme" content="dark">
+  <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <div class="gridlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Crucible, home">
+      <svg class="helix" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M4 3 C 24 9, 4 19, 24 25" />
+        <path d="M24 3 C 4 9, 24 19, 4 25" />
+        <line x1="8" y1="6.2" x2="20" y2="6.2" /><line x1="11" y1="11" x2="17" y2="11" />
+        <line x1="11" y1="17" x2="17" y2="17" /><line x1="8" y1="21.8" x2="20" y2="21.8" />
+      </svg>
+      <span>CRUCIBLE</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#thesis">01 THESIS</a>
+      <a href="#trial">02 THE TRIAL</a>
+      <a href="#cant">03 WHAT A FACE CAN'T TELL YOU</a>
+      <a href="#methods">04 METHODS</a>
+    </nav>
+    <dl class="status">
+      <div><dt>FACE MODULE</dt><dd id="st-face" class="warn">OFFLINE</dd></div>
+      <div><dt>JURISDICTION</dt><dd id="st-jur">UNRESOLVED</dd></div>
+      <div><dt>STORAGE</dt><dd>NONE</dd></div>
+    </dl>
+  </header>
+
+  <div id="eu-banner" class="eu-banner" hidden role="status">
+    <span class="tag">EU</span>
+    The face module is not available in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served here.
+  </div>
+
+  <main id="top">
+    <!-- 01 HERO / THESIS -->
+    <section id="thesis" class="hero-wrap">
+      <canvas id="crisol-net" aria-hidden="true"></canvas>
+      <div class="hero">
+      <div class="hero-copy">
+        <p class="kicker">CASE FILE AR-000 // ANCESTRY INFERENCE AUDIT // CASE STUDY: ARGENTINA</p>
+        <h1>A face is a <em>weak witness.</em></h1>
+        <p class="lede">
+          Selfie "ethnicity estimator" apps sell country-level percentages from a photo, with a disclaimer that says
+          <i>for entertainment only</i>. Crucible puts that machine on trial. It measures how much a face actually says
+          about ancestry, compared with a surname and the birthplaces of four grandparents, against a commercial DNA
+          ethnicity summary used as the reference.
+        </p>
+        <p class="lede dim">
+          The case study is Argentina: a heavily admixed <i>crisol</i>, a melting pot, where global classifiers fail.
+        </p>
+        <div class="cta">
+          <a class="btn" href="#trial">OPEN THE TRIAL</a>
+          <a class="btn ghost" href="#methods">READ THE LIMITS</a>
+        </div>
+      </div>
+
+      <div class="map-frame" id="map-frame" aria-hidden="true">
+        <span class="mf-tl">FIG. 0 // CRISOL NETWORK</span>
+        <span class="mf-tr">SIMULATION, NOT DATA</span>
+        <span class="mf-bl">ROUTES: SCHEMATIC</span>
+        <span class="mf-br">NODES: PEOPLE // EDGES: TIES, PARENT → CHILD</span>
+      </div>
+      </div>
+    </section>
+
+    <section class="claim" aria-label="Claimed versus measured">
+      <aside class="specsheet">
+        <div class="panel-h"><span>DEVICE SPEC // AS ADVERTISED</span><span class="stamp">UNSUPPORTED</span></div>
+        <div class="mock-app" aria-label="Mock of a typical selfie ethnicity app output, struck through">
+          <p class="mock-cap">TYPICAL SELFIE APP OUTPUT (MOCK)</p>
+          <ul class="struck">
+            <li><span>SPANISH</span><b>38.4%</b></li>
+            <li><span>ITALIAN</span><b>27.1%</b></li>
+            <li><span>PORTUGUESE</span><b>11.9%</b></li>
+            <li><span>GREEK</span><b>6.2%</b></li>
+            <li><span>+ 9 MORE COUNTRIES</span><b>16.4%</b></li>
+          </ul>
+        </div>
+        <table class="spec">
+          <tr><th>INPUT</th><td>1 photo of a face</td></tr>
+          <tr><th>CLAIMED</th><td>13 countries, 0.1% precision</td></tr>
+          <tr><th>VALIDATION</th><td class="acc">NOT PUBLISHED</td></tr>
+          <tr><th>CRUCIBLE REPORTS</th><td>6 broad regions, calibrated intervals, and how often it's wrong</td></tr>
+        </table>
+        <p class="fine">The machine that claimed too much.</p>
+      </aside>
+    </section>
+
+    <!-- 02 THE TRIAL -->
+    <section id="trial" class="section">
+      <header class="section-h">
+        <span class="idx">02</span>
+        <h2>THE TRIAL</h2>
+        <p>Four witnesses, one reference. Each witness gives broad regions with intervals. The verdict checks each one against the DNA summary.</p>
+        <span class="illus-flag">ILLUSTRATIVE DATA, NOT A RESULT</span>
+      </header>
+
+      <ol class="steps">
+        <li class="step" id="step-face">
+          <div class="panel-h"><span>STEP 1 // LIVE SELFIE</span><span class="state warn" id="face-state">OFFLINE</span></div>
+          <div class="viewfinder" aria-hidden="true">
+            <svg viewBox="0 0 200 150">
+              <path class="vf-corner" d="M10 30 V10 H30 M170 10 H190 V30 M190 120 V140 H170 M30 140 H10 V120" />
+              <ellipse class="vf-oval" cx="100" cy="72" rx="34" ry="44" />
+              <line class="vf-scan" x1="40" x2="160" y1="72" y2="72" />
+              <text x="100" y="138" class="vf-txt">NO CAMERA REQUESTED</text>
+            </svg>
+          </div>
+          <ul class="rules">
+            <li>Runs on your device. Your face never leaves the browser and is never stored.</li>
+            <li>Live selfie only. No uploads, no photos of other people.</li>
+            <li id="face-eu-rule">Not offered in the EU: AI Act, art. 5(1)(g).</li>
+          </ul>
+        </li>
+
+        <li class="step">
+          <div class="panel-h"><span>STEP 2 // SURNAME + GRANDPARENTS</span><span class="state">MOCK</span></div>
+          <form class="mock-form" aria-label="Surname and grandparents (disabled mock)">
+            <label><span>SURNAMES</span><input disabled value="" placeholder="paternal, maternal"></label>
+            <fieldset disabled>
+              <legend>GRANDPARENTS' BIRTHPLACES</legend>
+              <div class="gp" id="gp-list"></div>
+            </fieldset>
+          </form>
+          <p class="note">Birthplaces at country or province level. Nothing is stored unless you give separate consent to the research set.</p>
+        </li>
+
+        <li class="step">
+          <div class="panel-h"><span>STEP 3 // DNA SUMMARY (OPTIONAL)</span><span class="state">MOCK</span></div>
+          <table class="dna-in" id="dna-in"></table>
+          <p class="note">Type in the ethnicity summary from your vendor report. Summary percentages only, never raw genotype files.</p>
+        </li>
+
+        <li class="step verdict">
+          <div class="panel-h"><span>STEP 4 // VERDICT</span><span class="state acc">ILLUSTRATIVE</span></div>
+          <div class="ref-bar">
+            <p class="lbl">REFERENCE // DNA SUMMARY, MAPPED TO BROAD REGIONS</p>
+            <div id="ref-bar"></div>
+          </div>
+          <div id="witness-bars" class="witness-bars"></div>
+          <p class="note">Witness bars are interval midpoints. Boundaries are blurred by interval width, so a vague witness paints a vague bar.</p>
+        </li>
+      </ol>
+
+      <div class="matrix-wrap">
+        <div class="panel-h"><span>VERDICT MATRIX // INTERVAL PER REGION vs DNA (TICK)</span><span class="state acc">ILLUSTRATIVE</span></div>
+        <div class="matrix" id="matrix" role="table" aria-label="Verdict matrix, illustrative data"></div>
+        <div class="legend">
+          <span><i class="lg-range"></i>WITNESS INTERVAL</span>
+          <span><i class="lg-ref"></i>DNA SUMMARY</span>
+          <span><i class="lg-miss"></i>DNA OUTSIDE INTERVAL</span>
+          <span>COVERAGE = REGIONS WHERE DNA FALLS INSIDE // SHARPNESS = 1 − MEAN WIDTH</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 WHAT A FACE CAN'T TELL YOU -->
+    <section id="cant" class="section">
+      <header class="section-h">
+        <span class="idx">03</span>
+        <h2>WHAT A FACE CAN'T TELL YOU</h2>
+        <p>Ancestry estimates average over the whole genome. A face shows a small, selected part of it.</p>
+      </header>
+
+      <figure class="karyo">
+        <div id="karyogram"></div>
+        <figcaption>
+          <span class="lbl">FIG. 1 // ILLUSTRATIVE CHROMOSOME PAINTING, 22 AUTOSOMES x 2</span>
+          Each segment is inherited from some ancestor and painted by broad region. The <b class="acc">accent ticks</b>
+          mark a few well-known pigmentation and facial-trait loci (approximate positions). Appearance is polygenic,
+          but it is shaped by a selected slice of the genome, not the genome-wide average that ancestry estimates measure.
+        </figcaption>
+      </figure>
+
+      <div class="cards">
+        <article><h3><span>F-01</span>YOUR GRANDPARENTS</h3><p>A face does not record where anyone was born. Four birthplaces usually say more than a selfie.</p></article>
+        <article><h3><span>F-02</span>COUNTRIES</h3><p>Borders are not in the genome. "Spanish" versus "Italian" is not readable from a face, and vendors struggle with it from DNA.</p></article>
+        <article><h3><span>F-03</span>ADMIXTURE</h3><p>In a mixed population, siblings with the same parents can look different and still share the same expected ancestry.</p></article>
+        <article><h3><span>F-04</span>INDIGENOUS ANCESTRY</h3><p>Often invisible to the eye and to surnames. We only ever report broad Indigenous American ancestry, never a specific people.</p></article>
+        <article><h3><span>F-05</span>WHAT THE MODEL LEARNED</h3><p>The face model was trained on labels that annotators guessed from photos. It learned what people perceive, not ancestry.</p></article>
+        <article><h3><span>F-06</span>WHO YOU ARE</h3><p>Identity, culture, family history. None of it is a percentage, and none of it is in a face.</p></article>
+      </div>
+    </section>
+
+    <!-- 04 METHODS / LIMITATIONS -->
+    <section id="methods" class="section">
+      <header class="section-h">
+        <span class="idx">04</span>
+        <h2>METHODS &amp; LIMITATIONS</h2>
+        <p>Stub. The full model card will be published before the code is.</p>
+      </header>
+
+      <div class="methods">
+        <table class="status-table">
+          <caption class="lbl">STAGE 0 // STATUS</caption>
+          <tr><th>FACE MODEL</th><td>FairFace ResNet34, evaluated for accuracy and calibration (ECE, reliability diagrams) per group</td><td class="warn">IN PROGRESS</td></tr>
+          <tr><th>REGION SCHEMA</th><td>Eight broad regions shared by all witnesses, generated from the lab's Python schema; vendor category mapping drafted, to verify against real reports</td><td class="warn">DRAFT</td></tr>
+          <tr><th>CASES</th><td>Consenting people: photo, surname, grandparents, DNA summary</td><td>PENDING</td></tr>
+          <tr><th>FUSION</th><td>Bayesian combination of face, surname and grandparents</td><td>LATER</td></tr>
+        </table>
+
+        <ol class="limits">
+          <li><span>L-01</span><b>20–30 cases is a demo, not evidence.</b> Intervals on the verdict will be wide, and no claim here generalises.</li>
+          <li><span>L-02</span><b>DNA vendors disagree with each other.</b> Different reference panels and categories give the same person different summaries. The reference is itself an estimate.</li>
+          <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of Argentina, or of anywhere.</li>
+          <li><span>L-04</span><b>Broad regions only.</b> Outputs are broad regions with calibrated intervals, never fine-grained percentages.</li>
+          <li><span>L-05</span><b>Privacy by construction.</b> Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector, the DNA region vector and the surname: no images, no embeddings.</li>
+          <li><span>L-06</span><b>EU.</b> The face module is not offered in the European Union (AI Act, art. 5(1)(g)). Only the surname module is served there.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <p class="lbl">ATTRIBUTION</p>
+      <p>Face model: FairFace, Kärkkäinen, K. &amp; Joo, J. (2021). <i>FairFace: Face Attribute Dataset for Balanced Race, Gender, and Age for Bias Measurement and Mitigation.</i> WACV 2021. Licensed CC BY 4.0. FairFace's categories are perceived labels, used here to measure their limits.</p>
+    </div>
+    <div>
+      <p class="lbl">THIS PAGE</p>
+      <p>No cookies, no analytics, no third-party requests. Portfolio project. Not a genetic test, not medical advice.</p>
+    </div>
+    <div class="foot-mark">
+      <span>CRUCIBLE</span>
+      <span class="dim">CRISOL // A SEVERE TEST // A TRIAL BY APPEARANCES</span>
+    </div>
+  </footer>
+</body>
+</html>
