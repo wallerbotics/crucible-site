@@ -19,7 +19,6 @@ Checked end to end on 2026-12-06 in headless Chrome with a fake camera, on WebGP
 
 - Frames, crops, tensors and embeddings stay in memory and are dropped after use. No network calls carry them. Nothing goes to storage (no localStorage, IndexedDB or cache).
 - Never output a specific Indigenous people. "Indigenous American" is the finest level.
-- Do not load the model at all when `faceModuleAllowed()` in `../geo.js` is false (EU, or jurisdiction unknown). Real enforcement belongs at the edge.
 - Weights (`*.onnx`) are gitignored. Serve them from a static path at deploy time and pin them with a hash (see `WEIGHTS_SHA256` in `crucible/face/fairface.py` for the PyTorch source).
 
 ## Status of the original checklist
