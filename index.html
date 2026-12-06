@@ -11,8 +11,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/1613cac/css/style.css">
-  <script type="module" src="v/1613cac/src/main.js"></script>
+  <link rel="stylesheet" href="v/e192685/css/style.css">
+  <script type="module" src="v/e192685/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -117,22 +117,37 @@
               <text x="100" y="138" class="vf-txt" id="vf-txt">NO CAMERA REQUESTED</text>
             </svg>
           </div>
+          <div class="age-in" id="age-in" hidden>
+            <label class="chk"><input type="checkbox" id="adult"><span>I'M 18 OR OLDER</span></label>
+            <label class="age-field"><span>YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)</span><input type="number" id="my-age" min="18" max="110" inputmode="numeric" autocomplete="off"></label>
+          </div>
           <div class="face-actions" id="face-actions" hidden>
-            <button type="button" class="btn" id="face-start">START CAMERA</button>
+            <button type="button" class="btn" id="face-start" disabled>START CAMERA</button>
             <button type="button" class="btn" id="face-run" hidden>RUN THE MACHINE</button>
             <button type="button" class="btn ghost" id="face-stop" hidden>STOP</button>
           </div>
           <p class="face-msg" id="face-msg" role="status" aria-live="polite"></p>
           <div class="face-result" id="face-result" hidden>
             <p class="lbl"><span>LIVE // WHAT THE MACHINE SAYS ABOUT THIS FRAME</span></p>
-            <div id="face-bar"></div>
-            <table class="face-table" id="face-table"></table>
-            <p class="note" id="face-note">Range = how much the answer moves across 9 crops of the same frame. Not calibrated against DNA: that is what the trial is for. Nothing was stored or sent.</p>
+            <div class="reading" id="read-age">
+              <p class="lbl rd-h"><span>READING 1 // AGE</span><span class="dim">SOMETHING A FACE DOES SHOW</span></p>
+              <p class="age-big" id="age-big"></p>
+              <div id="age-hist"></div>
+              <p class="age-line" id="age-range"></p>
+              <p class="age-line" id="age-verdict"></p>
+            </div>
+            <div class="reading" id="read-origin">
+              <p class="lbl rd-h"><span>READING 2 // ORIGIN</span><span class="dim">WHAT THE APPS SELL</span></p>
+              <div id="face-bar"></div>
+              <table class="face-table" id="face-table"></table>
+              <p class="age-line" id="origin-verdict">No way to check this one without DNA: paste your summary in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.</p>
+            </div>
+            <p class="note" id="face-note">Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.</p>
             <button type="button" class="btn ghost" id="face-discard">DISCARD RESULT</button>
           </div>
           <ul class="rules">
             <li>Runs on your device. Your face never leaves the browser and is never stored.</li>
-            <li>Live selfie only. No uploads, no photos of other people.</li>
+            <li>Live selfie only. No uploads, no photos of other people. Adults only.</li>
             <li id="face-eu-rule">Not offered in the EU: AI Act, art. 5(1)(g).</li>
           </ul>
         </li>
