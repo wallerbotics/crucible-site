@@ -5,6 +5,7 @@
 // Choice, in order: ?lang=es|en  ->  the toggle in the top bar (remembered in this browser)
 // ->  the browser's language (es-* -> Spanish)  ->  English.
 // Switching reloads the page: nothing about the visitor's face or results survives it, by design.
+// Only the reading position survives (sessionStorage, this tab only, removed right after use).
 
 import ES from './es.js';
 
@@ -63,10 +64,33 @@ export function translateTree(root = document.documentElement) {
   }
 }
 
-/** Switch language: remember it, drop any ?lang= from the URL, reload. */
+const POS = 'crucible.pos';
+
+/** The element at the top of the viewport and how far below the top it sits. */
+function readingPosition() {
+  const y = Math.min(window.innerHeight * 0.25, 160);
+  let el = document.elementFromPoint(window.innerWidth / 2, y);
+  while (el && !(el.id && el.offsetParent !== null) && el !== document.body) el = el.parentElement;
+  if (!el || el === document.body) return null;
+  return { id: el.id, top: Math.round(el.getBoundingClientRect().top), y: window.scrollY };
+}
+
+/** After a language switch, scroll back to where the reader was. Call once the page has rendered. */
+export function restoreReadingPosition() {
+  let pos = null;
+  try { pos = JSON.parse(sessionStorage.getItem(POS) || 'null'); sessionStorage.removeItem(POS); } catch { return; }
+  if (!pos) return;
+  const el = pos.id && document.getElementById(pos.id);
+  const target = el && el.offsetParent !== null ? window.scrollY + el.getBoundingClientRect().top - pos.top : pos.y;
+  window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+}
+
+/** Switch language: remember it, keep the reading position, drop any ?lang= from the URL, reload. */
 export function switchLang() {
   const next = lang === 'en' ? 'es' : 'en';
   try { localStorage.setItem(KEY, next); } catch { /* private mode */ }
+  try { sessionStorage.setItem(POS, JSON.stringify(readingPosition())); } catch { /* private mode */ }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const u = new URL(location.href);
   u.searchParams.delete('lang');
   location.replace(u.href);
