@@ -1,56 +1,84 @@
-// Terminal-style reveal for the monospace uppercase labels, once per element.
-// Fast on purpose: ~9 ms per character, staggered, everything on screen done in under a second.
-// Layout never shifts (untyped characters are present but invisible), screen readers get
-// the full text from the start, and nothing runs when motion is reduced.
+// Terminal-style reveal for all the page's text, once per block, as it scrolls into view.
+// Fast on purpose: ~9 ms per character, but no block takes longer than MAX_BLOCK_MS (long
+// paragraphs speed up), and blocks on screen together are staggered. Works through inline
+// markup (<em>, <a>, <strong>…) because it types text nodes, not elements. Layout never shifts:
+// untyped characters are present but invisible. Nothing runs when motion is reduced.
 
 import { reducedMotion } from '../motion.js';
 
-const SELECTOR = [
-  '.nav a', '.status dt', '.status dd', '.kicker', '.lbl', '.panel-h > span', '.section-h .idx',
-  '.section-h h2', '.illus-flag', '.state', '.stamp', '.mock-cap', '.status-table th',
-  '.status-table td.warn', '.legend span', '.foot-mark', '.btn',
-].join(',');
 const MS_PER_CHAR = 9;
+const MAX_BLOCK_MS = 650;
 const STAGGER_MS = 22;
 const MAX_DELAY_MS = 450;
 
-function type(el, delay) {
-  const full = el.textContent;
-  if (!full.trim()) return;
-  const typed = document.createTextNode('');
-  const rest = document.createElement('span');
-  rest.className = 'tw-rest';
-  rest.textContent = full;
-  el.textContent = '';
-  el.append(typed, rest);
-  el.setAttribute('aria-label', full);
-  el.classList.add('tw-on');
+// A "block" is the nearest of these around a piece of text: it is typed as one unit.
+const BLOCK = [
+  'h1', 'h2', 'h3', 'h4', 'p', 'li', 'dt', 'dd', 'th', 'td', 'figcaption', 'caption', 'legend',
+  'label', 'button', 'a', 'blockquote', '.lbl', '.kicker', '.state', '.illus-flag', '.stamp',
+  '.mock-cap', '.foot-mark', '[role="cell"]', '[role="rowheader"]', '[role="columnheader"]',
+  '.panel-h > span', '.adm-labels span',
+].join(',');
+const SKIP = 'script, style, noscript, svg, canvas, textarea, select, option, input, .face-msg, [data-tw-skip]';
 
-  let i = 0;
-  let last = 0;
+function textNodes(el) {
+  const out = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.data.trim() && !n.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  while (walker.nextNode()) out.push(walker.currentNode);
+  return out;
+}
+
+function type(block, delay) {
+  const parts = textNodes(block).map((node) => {
+    const full = node.data;
+    const typed = document.createTextNode('');
+    const rest = document.createElement('span');
+    rest.className = 'tw-rest';
+    rest.textContent = full;
+    node.replaceWith(typed, rest);
+    return { full, typed, rest };
+  });
+  if (!parts.length) return;
+  const total = parts.reduce((n, p) => n + p.full.length, 0);
+  const msPerChar = Math.min(MS_PER_CHAR, MAX_BLOCK_MS / total);
+  block.classList.add('tw-on');
+
   const finish = () => {
-    el.classList.remove('tw-on');
-    el.removeAttribute('aria-label');
-    if (typed.parentNode === el) el.textContent = full;
+    for (const p of parts) {
+      if (p.typed.isConnected) p.typed.data = p.full;
+      if (p.rest.isConnected) p.rest.remove();
+    }
+    block.classList.remove('tw-on');
   };
+  let start = 0;
   const step = (t) => {
-    if (typed.parentNode !== el) return finish(); // someone else rewrote the element: let it be
-    if (!last) last = t;
-    const n = Math.max(1, Math.floor((t - last) / MS_PER_CHAR));
-    if (n >= 1 && t - last >= MS_PER_CHAR) { i = Math.min(full.length, i + n); last = t; }
-    typed.data = full.slice(0, i);
-    rest.textContent = full.slice(i);
-    if (i < full.length) requestAnimationFrame(step); else finish();
+    if (!parts[0].typed.isConnected) return; // someone rewrote the block: leave their text alone
+    if (!start) start = t;
+    let left = Math.floor((t - start) / msPerChar);
+    for (const p of parts) {
+      const n = Math.max(0, Math.min(p.full.length, left));
+      p.typed.data = p.full.slice(0, n);
+      p.rest.textContent = p.full.slice(n);
+      p.rest.classList.toggle('tw-head', n < p.full.length && left >= 0);
+      left -= p.full.length;
+    }
+    if (left < 0) requestAnimationFrame(step); else finish();
   };
   setTimeout(() => requestAnimationFrame(step), delay);
 }
 
-/** Type every matching leaf label under root as it scrolls into view. */
-export function typewriter(root = document) {
+/** Type every block of text under root, as it scrolls into view. Safe to call again. */
+export function typewriter(root = document.body) {
   if (reducedMotion()) return;
-  const els = [...root.querySelectorAll(SELECTOR)].filter(
-    (el) => el.children.length === 0 && !el.dataset.twDone && el.offsetParent !== null);
-  els.forEach((el) => { el.dataset.twDone = '1'; });
+  const blocks = new Set();
+  for (const node of textNodes(root)) {
+    const block = node.parentElement.closest(BLOCK) || node.parentElement;
+    // type the outermost block only (a <a> inside a <p> goes with its <p>)
+    let outer = block;
+    for (let up = block.parentElement?.closest(BLOCK); up && root.contains(up); up = up.parentElement?.closest(BLOCK)) outer = up;
+    if (!outer.dataset.twDone && outer.offsetParent !== null) blocks.add(outer);
+  }
   let batch = 0;
   let batchTimer = 0;
   const io = new IntersectionObserver((entries) => {
@@ -60,7 +88,7 @@ export function typewriter(root = document) {
       type(e.target, Math.min(batch++ * STAGGER_MS, MAX_DELAY_MS));
     }
     clearTimeout(batchTimer);
-    batchTimer = setTimeout(() => { batch = 0; }, 120); // new stagger for each scroll batch
+    batchTimer = setTimeout(() => { batch = 0; }, 120);
   }, { rootMargin: '0px 0px -5% 0px' });
-  els.forEach((el) => io.observe(el));
+  for (const b of blocks) { b.dataset.twDone = '1'; io.observe(b); }
 }
