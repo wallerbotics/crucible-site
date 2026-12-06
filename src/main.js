@@ -1,10 +1,12 @@
 import { startNetwork } from './background/network.js';
 import { resolveJurisdiction, faceModuleAllowed } from './geo.js';
-import { FACE_PIPELINE_STATUS } from './model/face-pipeline.js';
+import { checkFacePipeline, initFacePipeline, inferFaceWitness, FaceRefusal } from './model/face-pipeline.js';
 import { REGIONS } from './regions.js';
 import { ILLUSTRATIVE_CASE as CASE } from './fixtures/illustrative-case.js';
 import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } from './ui/admixture.js';
 import { karyogram } from './ui/karyogram.js';
+import { typewriter } from './ui/typewriter.js';
+import { motionMode, cycleMotionMode } from './motion.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -15,19 +17,100 @@ startNetwork($('#crisol-net'), { accent, stageEl: $('#map-frame') });
 
 
 // --- status + jurisdiction hook --------------------------------------------
-$('#face-state').title = FACE_PIPELINE_STATUS.reason;
-$('#st-face').title = FACE_PIPELINE_STATUS.reason;
-
-resolveJurisdiction().then((j) => {
+resolveJurisdiction().then(async (j) => {
   const jur = $('#st-jur');
   jur.textContent = j.eu === true ? 'EU // SURNAME ONLY' : j.eu === false ? 'NON-EU' : 'UNRESOLVED';
   if (j.source === 'preview') jur.textContent += ' (PREVIEW)';
+  if (j.source === 'timezone') jur.textContent += ' (TIME ZONE, BEST-EFFORT)';
   document.body.dataset.jurisdiction = j.eu === true ? 'eu' : j.eu === false ? 'other' : 'unknown';
   $('#eu-banner').hidden = j.eu !== true;
-  if (j.eu === true) $('#face-state').textContent = 'NOT OFFERED';
-  // When the face pipeline exists, gate its loading on this:
-  void faceModuleAllowed(j);
+  if (!faceModuleAllowed(j)) {
+    setFaceState(j.eu === true ? 'NOT OFFERED' : 'UNAVAILABLE', 'Not offered: jurisdiction is EU or unknown.');
+    return; // never load the model
+  }
+  const avail = await checkFacePipeline();
+  if (!avail.available) { setFaceState('NOT DEPLOYED', avail.reason); return; }
+  setFaceState('READY', '');
+  $('#face-actions').hidden = false;
 });
+
+// --- step 1: live face -------------------------------------------------------
+function setFaceState(text, title) {
+  for (const el of [$('#face-state'), $('#st-face')]) {
+    if (!el) continue;
+    el.textContent = text;
+    el.title = title || '';
+  }
+}
+const faceMsg = (text, isAlert = false) => {
+  const el = $('#face-msg');
+  el.textContent = text;
+  el.classList.toggle('acc', isAlert);
+};
+let stream = null;
+function stopCamera() {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  const v = $('#vf-video');
+  v.pause(); v.srcObject = null; v.hidden = true;
+  $('#vf').classList.remove('live');
+  $('#vf-txt').textContent = 'CAMERA OFF';
+  $('#face-start').hidden = false; $('#face-run').hidden = true; $('#face-stop').hidden = true;
+}
+$('#face-start').addEventListener('click', async () => {
+  $('#face-start').disabled = true;
+  try {
+    await initFacePipeline((step) => faceMsg(`${step}…`));
+    faceMsg('REQUESTING CAMERA…');
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
+    });
+    const v = $('#vf-video');
+    v.srcObject = stream; v.hidden = false;
+    await v.play();
+    $('#vf').classList.add('live');
+    $('#vf-txt').textContent = '';
+    $('#face-start').hidden = true; $('#face-run').hidden = false; $('#face-stop').hidden = false;
+    setFaceState('LIVE', '');
+    faceMsg('FACE THE CAMERA, GOOD LIGHT, NOTHING COVERING YOUR FACE.');
+  } catch (e) {
+    stopCamera();
+    faceMsg(e && e.name === 'NotAllowedError' ? 'CAMERA PERMISSION DENIED.' : `COULD NOT START: ${String(e.message || e).toUpperCase()}`, true);
+  } finally {
+    $('#face-start').disabled = false;
+  }
+});
+$('#face-stop').addEventListener('click', () => { stopCamera(); setFaceState('READY', ''); faceMsg(''); });
+$('#face-run').addEventListener('click', async () => {
+  $('#face-run').disabled = true;
+  faceMsg('RUNNING…');
+  try {
+    const w = await inferFaceWitness($('#vf-video'));
+    stopCamera(); // one frame is all it needs; the camera goes off right away
+    setFaceState('DONE', '');
+    renderFaceResult(w);
+    faceMsg(`DONE // ${w.backend.toUpperCase()} // ${w.modelVersion.toUpperCase()}`);
+  } catch (e) {
+    faceMsg(e instanceof FaceRefusal ? e.message.toUpperCase() : `ERROR: ${String(e.message || e).toUpperCase()}`, true);
+  } finally {
+    $('#face-run').disabled = false;
+  }
+});
+$('#face-discard').addEventListener('click', () => {
+  $('#face-result').hidden = true;
+  $('#face-bar').innerHTML = ''; $('#face-table').innerHTML = '';
+  setFaceState('READY', ''); faceMsg('RESULT DISCARDED.');
+});
+function renderFaceResult(w) {
+  const half = Object.fromEntries(Object.entries(w.intervals).map(([k, [lo, hi]]) => [k, (hi - lo) / 2]));
+  $('#face-bar').innerHTML = stackedBar(w.point, { blur: half });
+  const rows = REGIONS.filter((r) => w.intervals[r.id][1] >= 1);
+  $('#face-table').innerHTML = `<tr><th>REGION</th><th class="num">MACHINE</th><th class="num">RANGE</th></tr>` +
+    rows.map((r) => `<tr><td><i class="sw" data-shade="${r.shade}"></i>${esc(r.label)}</td><td class="num">${w.point[r.id]}</td><td class="num">${w.intervals[r.id][0]}–${w.intervals[r.id][1]}</td></tr>`).join('');
+  document.querySelectorAll('#face-table .sw[data-shade]').forEach((el) => { el.style.background = el.dataset.shade; });
+  placeLabels($('#face-result'));
+  $('#face-result').hidden = false;
+}
 
 // --- step 2: grandparents (mock) ------------------------------------------
 $('#gp-list').innerHTML = CASE.grandparents
@@ -85,3 +168,12 @@ placeLabels(document);
 
 // --- fig. 1 ------------------------------------------------------------------
 $('#karyogram').innerHTML = karyogram();
+
+// --- motion toggle + terminal-style labels -----------------------------------
+const motionBtn = $('#motion-toggle');
+motionBtn.textContent = motionMode().toUpperCase();
+motionBtn.addEventListener('click', () => {
+  motionBtn.textContent = cycleMotionMode().toUpperCase();
+  typewriter(); // if motion was just enabled, type what hasn't been typed yet
+});
+typewriter();

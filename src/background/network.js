@@ -29,11 +29,13 @@ const TARGET = { id: 'RÍO DE LA PLATA', at: [0.28, 0.68], coord: '34.6S 58.4W' 
 const FRAME_MS = 1000 / 30;
 const DPR_CAP = 1.5;
 
+import { motionQuery } from '../motion.js';
+
 export function startNetwork(canvas, { accent = '#ff4a1c', stageEl = null } = {}) {
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return () => {};
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = motionQuery; // OS preference unless overridden by the MOTION toggle
   let W = 0, H = 0, dpr = 1;
   let stage = { x: 0, y: 0, w: 1, h: 1 }; // px, relative to the canvas
   let onScreen = true;
