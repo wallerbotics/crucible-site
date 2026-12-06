@@ -178,7 +178,7 @@ h1 em { font-style: normal; color: var(--mid); display: block; }
 /* ---------- trial ---------- */
 .steps {
   list-style: none; padding: 0; margin: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--line-2); background: var(--panel);
 }
 .step { border-right: 1px solid var(--line); padding-bottom: 14px; display: flex; flex-direction: column; }
@@ -231,9 +231,9 @@ input:disabled { cursor: not-allowed; }
 .matrix-wrap { margin-top: 24px; border: 1px solid var(--line-2); background: var(--panel); }
 .matrix { overflow-x: auto; }
 .mx-row {
-  display: grid; grid-template-columns: minmax(190px, 1.3fr) 56px repeat(4, minmax(150px, 1fr));
+  display: grid; grid-template-columns: minmax(190px, 1.3fr) 56px repeat(var(--wcols, 4), minmax(150px, 1fr));
   align-items: center; gap: 0 16px; padding: 7px 12px; border-top: 1px solid var(--line);
-  font-size: 10.5px; min-width: 860px;
+  font-size: 10.5px; min-width: calc(270px + var(--wcols, 4) * 165px);
 }
 .mx-row:first-child { border-top: 0; }
 .mx-head { color: var(--dim); }
@@ -434,3 +434,8 @@ html[data-motion="reduced"] .map-reg { transition: none; }
 .map-totals { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font: 11px var(--mono); color: var(--mid); }
 .map-totals b { font-weight: 400; color: var(--fg); letter-spacing: 0.04em; }
 @media (max-width: 600px) { .map-world .map-lbl { display: none; } }
+.file-btn { position: relative; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.file-btn:focus-within { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* big type gets a thin bar for a caret, not a block */
+h1 .tw-head::before { width: 0.05em; margin-right: -0.05em; height: 0.82em; vertical-align: -0.04em; }

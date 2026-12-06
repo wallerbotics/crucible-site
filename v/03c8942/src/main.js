@@ -1,4 +1,4 @@
-import { t, translateTree, switchLang, lang } from './i18n/i18n.js';
+import { t, translateTree, switchLang, restoreReadingPosition, lang } from './i18n/i18n.js';
 import { startNetwork } from './background/network.js';
 import { resolveJurisdiction, faceModuleAllowed } from './geo.js';
 import { checkFacePipeline, initFacePipeline, inferFaceWitness, FaceRefusal } from './model/face-pipeline.js';
@@ -8,6 +8,7 @@ import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } f
 import { karyogram } from './ui/karyogram.js';
 import { parseSummary, classify, aggregate, DISPLAY, DISPLAY_LABELS, NOT_A_PLACE } from './dna/summary.js';
 import { renderMap, legend, totals } from './dna/map.js';
+import { readScreenshots } from './dna/ocr.js';
 import { typewriter } from './ui/typewriter.js';
 import { motionMode, cycleMotionMode, reducedMotion } from './motion.js';
 
@@ -23,7 +24,7 @@ startNetwork($('#crisol-net'), { accent });
 // --- status + jurisdiction hook --------------------------------------------
 resolveJurisdiction().then(async (j) => {
   const jur = $('#st-jur');
-  jur.textContent = t(j.eu === true ? 'EU // SURNAME ONLY' : j.eu === false ? 'NON-EU' : 'UNRESOLVED');
+  jur.textContent = t(j.eu === true ? 'EU // DNA MAP ONLY' : j.eu === false ? 'NON-EU' : 'UNRESOLVED');
   if (j.source === 'preview') jur.textContent += t(' (PREVIEW)');
   if (j.source === 'timezone') jur.textContent += t(' (BY TIME ZONE)');
   jur.title = j.source === 'timezone' ? t('Best-effort: guessed from your time zone, not real geolocation.') : '';
@@ -127,11 +128,6 @@ function renderFaceResult(w) {
   typewriter($('#face-result'));
 }
 
-// --- step 2: grandparents (mock) ------------------------------------------
-$('#gp-list').innerHTML = CASE.grandparents
-  .map((g, i) => `<label><span>${g.side === 'P' ? 'PATERNAL' : 'MATERNAL'} ${i % 2 + 1}</span><input disabled placeholder="${esc(g.born)}"></label>`)
-  .join('');
-
 // --- step 3: DNA summary -> map --------------------------------------------
 // The user's own percentages, grouped into broad regions. In memory only, never stored.
 let dnaRows = [];
@@ -147,7 +143,7 @@ function regionOptions(selected) {
 function renderRows() {
   $('#dna-rows').innerHTML = `<tr><th>${t('YOUR REPORT')}</th><th class="num">%</th><th>${t('GROUPED AS')}</th><th class="num">${t('USE')}</th></tr>`
     + dnaRows.map((r, i) => `<tr class="${r.include ? '' : 'off'}${r.code ? '' : ' unk'}">
-        <td>${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}</td>
+        <td>${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
         <td class="num">${r.approx ? '&lt;1' : pctFmt(r.pct)}</td>
         <td><select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select></td>
         <td class="num"><input type="checkbox" data-i="${i}" ${r.include ? 'checked' : ''} aria-label="${esc(t('Use this line'))}"></td>
@@ -173,7 +169,11 @@ function refreshMap() {
     ? t('What the machine said about your face in step 1. It lights Europe as one block: a face cannot split it.')
     : mapMode === 'face'
       ? t('Run the machine in step 1 to see what the face says.')
-      : `${t('Total of the lines in use')}: ${pctFmt(total)}%.${Math.abs(total - 100) > 2 ? ' ' + t('It should be close to 100%: check the lines below.') : ''}`;
+      : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
+        Math.abs(total - 100) > 2 ? t(total > 102 ? 'Over 100%: are these screenshots from two different tests? Map one report at a time.' : 'It should be close to 100%: check the lines below.') : '',
+        dnaRows.duplicates ? `${t('Repeated lines counted once (overlapping screenshots)')}: ${dnaRows.duplicates}.` : '',
+        dnaRows.some((r) => r.auto === 'conflict') ? t('Some lines appear twice with different numbers: the first is used, the other is unticked. Choose which one is right.') : '',
+      ].filter(Boolean).join(' ');
   $('#map-note').classList.toggle('acc', !useFace && Math.abs(total - 100) > 2);
   $('#dna-state').textContent = t('MAPPED');
 }
@@ -192,7 +192,31 @@ $('#dna-form').addEventListener('submit', (e) => {
   typewriter($('#dna-map-wrap'));
   $('#dna-map-wrap').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
 });
+$('#dna-shot').addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  e.target.value = ''; // the files aren't kept around
+  if (!files.length) return;
+  const msg = $('#dna-msg');
+  const setMsg = (text, alert = false) => { msg.textContent = text; msg.classList.toggle('acc', alert); };
+  $('#dna-state').textContent = t('READING');
+  try {
+    const text = await readScreenshots(files, ({ stage, progress, index, count }) => {
+      setMsg(stage === 'loading'
+        ? `${t('LOADING THE TEXT READER')}… ${Math.round(progress * 100)}%`
+        : `${t('READING SCREENSHOT')} ${index + 1}/${count}…`);
+    });
+    if (!text) { setMsg(t('NO TEXT FOUND IN THE SCREENSHOT.'), true); $('#dna-state').textContent = t('EMPTY'); return; }
+    const box = $('#dna-text');
+    box.value = box.value.trim() ? `${box.value.trim()}\n${text}` : text;
+    $('#dna-form').requestSubmit();
+    setMsg(t('READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.'));
+  } catch (err) {
+    setMsg(`${t('COULD NOT READ THE SCREENSHOT: ')}${String(err && err.message || err).toUpperCase()}`, true);
+    $('#dna-state').textContent = t('EMPTY');
+  }
+});
 $('#dna-clear').addEventListener('click', () => {
+  $('#dna-msg').textContent = '';
   $('#dna-text').value = '';
   dnaRows = [];
   ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
@@ -203,7 +227,7 @@ $('#dna-rows').addEventListener('change', (e) => {
   const i = Number(e.target.dataset.i);
   if (!Number.isInteger(i) || !dnaRows[i]) return;
   if (e.target.tagName === 'SELECT') dnaRows[i].code = e.target.value || null;
-  if (e.target.type === 'checkbox') { dnaRows[i].include = e.target.checked; dnaRows[i].auto = ''; }
+  if (e.target.type === 'checkbox') { dnaRows[i].include = e.target.checked; if (dnaRows[i].auto === 'parent') dnaRows[i].auto = ''; }
   renderRows();
   refreshMap();
 });
@@ -236,21 +260,22 @@ for (const r of REGIONS) {
   for (const w of cols) {
     const [lo, hi] = w.intervals[r.id];
     const { svg, hit } = intervalCell([lo, hi], ref);
-    m += `<span role="cell" class="mx-cell${hit ? '' : ' miss'}" data-w="${esc(w.label.toUpperCase())}">${svg}<b>${lo}–${hi}</b></span>`;
+    m += `<span role="cell" class="mx-cell${hit ? '' : ' miss'}" data-w="${esc(t(w.label.toUpperCase()))}">${svg}<b>${lo}–${hi}</b></span>`;
   }
   m += `</div>`;
 }
 const scores = cols.map((w) => score(w.intervals, CASE.dna.regions));
 m += `<div class="mx-row mx-foot" role="row"><span role="rowheader">COVERAGE</span><span></span>${scores
-  .map((s, i) => `<span role="cell" class="${s.hits < s.n ? 'acc' : ''}" data-w="${esc(cols[i].label.toUpperCase())}">${s.hits}/${s.n}</span>`)
+  .map((s, i) => `<span role="cell" class="${s.hits < s.n ? 'acc' : ''}" data-w="${esc(t(cols[i].label.toUpperCase()))}">${s.hits}/${s.n}</span>`)
   .join('')}</div>`;
 m += `<div class="mx-row mx-foot" role="row"><span role="rowheader">SHARPNESS</span><span></span>${scores
-  .map((s, i) => `<span role="cell" data-w="${esc(cols[i].label.toUpperCase())}"><i class="meter"><i data-pct="${(s.sharpness * 100).toFixed(1)}"></i></i>${num2(s.sharpness)}</span>`)
+  .map((s, i) => `<span role="cell" data-w="${esc(t(cols[i].label.toUpperCase()))}"><i class="meter"><i data-pct="${(s.sharpness * 100).toFixed(1)}"></i></i>${num2(s.sharpness)}</span>`)
   .join('')}</div>`;
 m += `<div class="mx-row mx-foot mx-notes" role="row"><span role="rowheader">READING</span><span></span>${cols
-  .map((w) => `<span role="cell" data-w="${esc(w.label.toUpperCase())}">${esc(w.note)}</span>`)
+  .map((w) => `<span role="cell" data-w="${esc(t(w.label.toUpperCase()))}">${esc(w.note)}</span>`)
   .join('')}</div>`;
 $('#matrix').innerHTML = m;
+$('#matrix').style.setProperty('--wcols', String(cols.length)); // one column per witness
 
 document.querySelectorAll('#matrix .sw[data-shade]').forEach((el) => { el.style.background = el.dataset.shade; });
 document.querySelectorAll('.meter [data-pct]').forEach((el) => { el.style.width = `${el.dataset.pct}%`; });
@@ -265,12 +290,21 @@ drawKaryogram();
 // --- motion toggle + terminal-style labels -----------------------------------
 const langBtn = $('#lang-toggle');
 langBtn.textContent = lang === 'es' ? 'ES' : 'EN';
-langBtn.addEventListener('click', switchLang);
+langBtn.addEventListener('click', () => {
+  // results live in memory only, so a reload clears them: ask first
+  if ((lastFace || dnaRows.length) && !window.confirm(t('Switching language reloads the page and clears your result (it is never stored). Continue?'))) return;
+  switchLang();
+});
 translateTree(); // after everything above has rendered, before the typing starts
+// The first screen types slower and in sequence, like a terminal printing a case file;
+// the rest of the page types fast so nobody waits.
+const HERO_PACE = { msPerChar: 26, maxBlockMs: 2600, staggerMs: 420, maxDelayMs: 3200, perBlock: { h1: 85 } };
 const motionBtn = $('#motion-toggle');
 motionBtn.textContent = motionMode().toUpperCase();
 motionBtn.addEventListener('click', () => {
   motionBtn.textContent = cycleMotionMode().toUpperCase();
   typewriter(); // if motion was just enabled, type what hasn't been typed yet
 });
+typewriter($('#thesis'), HERO_PACE);
 typewriter();
+restoreReadingPosition();

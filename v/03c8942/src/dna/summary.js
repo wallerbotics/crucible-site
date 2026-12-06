@@ -61,12 +61,29 @@ export function parseSummary(text) {
   return rows;
 }
 
-/** Classify rows and switch off parent rows when they make the total overshoot. */
+/**
+ * Classify rows. Several screenshots of one report usually overlap, so a row seen twice with the
+ * same number is counted once (`duplicates`). The same row with a different number is a
+ * contradiction: the first one stays, the later one is switched off and flagged. Parent rows are
+ * switched off when they make the total overshoot.
+ * @returns {Array} rows, with a `duplicates` count attached to the array
+ */
 export function classify(rows) {
-  const out = rows.map((r) => ({ ...r, code: toDisplay(mapLabel(r.label)), include: true, auto: '' }));
-  let total = out.reduce((s, r) => s + r.pct, 0);
+  const seen = new Map();
+  const out = [];
+  let duplicates = 0;
+  for (const r of rows) {
+    const key = normLabel(r.label);
+    const prev = seen.get(key);
+    if (prev && Math.abs(prev.pct - r.pct) < 0.05) { duplicates++; continue; }
+    const row = { ...r, code: toDisplay(mapLabel(r.label)), include: true, auto: '' };
+    if (prev) { row.include = false; row.auto = 'conflict'; prev.conflict = true; } else seen.set(key, row);
+    out.push(row);
+  }
+  out.duplicates = duplicates;
+  let total = out.reduce((s, r) => s + (r.include ? r.pct : 0), 0);
   if (total > 102) {
-    const parents = out.filter((r) => PARENT_ROWS.has(normLabel(r.label))).sort((a, b) => b.pct - a.pct);
+    const parents = out.filter((r) => r.include && PARENT_ROWS.has(normLabel(r.label))).sort((a, b) => b.pct - a.pct);
     for (const r of parents) {
       if (total - r.pct >= 97) { r.include = false; r.auto = 'parent'; total -= r.pct; }
     }
