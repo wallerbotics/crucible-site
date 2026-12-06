@@ -42,6 +42,12 @@ export default {
   ' (TIME ZONE, BEST-EFFORT)': ' (ZONA HORARIA, APROXIMADO)',
   'Not offered: jurisdiction is EU or unknown.': 'No ofrecido: la jurisdicción es la UE o es desconocida.',
   'Face model not deployed on this host.': 'El modelo de cara no está instalado en este sitio.',
+  'UNSUPPORTED BROWSER': 'NAVEGADOR NO COMPATIBLE',
+  "This browser has WebAssembly turned off, so the face model can't run here. On an iPhone, Lockdown Mode does this.":
+    'Este navegador tiene WebAssembly desactivado y el modelo de cara no puede correr. En iPhone, eso lo hace el Modo de Aislamiento.',
+  "This browser is too old to run the face model (it lacks WebAssembly SIMD). On an iPhone or iPad, update to iOS 16.4 or later; any browser there uses the same engine. Elsewhere, update the browser.":
+    'Este navegador es demasiado viejo para correr el modelo de cara (no tiene WebAssembly SIMD). En iPhone o iPad, actualizá a iOS 16.4 o posterior: ahí todos los navegadores usan el mismo motor. En otros equipos, actualizá el navegador.',
+  "This browser doesn't let websites use the camera.": 'Este navegador no deja que los sitios web usen la cámara.',
 
   // hero
   'CASE FILE AR-000 // ANCESTRY INFERENCE AUDIT // CASE STUDY: ARGENTINA': 'EXPEDIENTE AR-000 // AUDITORÍA DE INFERENCIA DE ASCENDENCIA // CASO: ARGENTINA',
