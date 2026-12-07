@@ -1,0 +1,149 @@
+// Read a raw genotype file down to the ancestry-SNP allow-list.
+// Every other line is discarded as it is seen. No genotype is kept unless its
+// rsID is on the panel. ClinVar sites are simply not on the panel.
+
+const COMPLEMENT = { A: 'T', T: 'A', C: 'G', G: 'C' };
+const RS = /rs\d+/i;
+const BASE = /[ACGT]/i;
+
+function complement(base) {
+  return COMPLEMENT[base] || '';
+}
+
+// new Response(decompressionStream).text() throws "Failed to fetch" on a large gzip
+// (the FamilyTreeDNA concatenated file). Read the stream directly.
+async function readStream(stream) {
+  const reader = stream.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.byteLength;
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+/** Turn file bytes into text. Gzip and zip stay in this function; the caller drops the buffer. */
+export async function bytesToText(buffer, name = '') {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const raw = await readStream(stream);
+    return new TextDecoder('utf-8', { fatal: false }).decode(raw);
+  }
+  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    const text = await unzipFirstTable(bytes);
+    if (!text) throw new Error('NO GENOTYPE TABLE IN THE ZIP');
+    return text;
+  }
+  const lower = name.toLowerCase();
+  if (lower.endsWith('.zip')) throw new Error('COULD NOT READ THE ZIP');
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+}
+
+function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+async function inflate(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return readStream(stream);
+}
+
+/** First .txt or .csv entry. STORE and DEFLATE only. */
+async function unzipFirstTable(bytes) {
+  // End of central directory, searched from the tail (comment is at most 64KiB).
+  let eocd = -1;
+  const start = Math.max(0, bytes.length - 22 - 65536);
+  for (let i = bytes.length - 22; i >= start; i--) {
+    if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error('COULD NOT READ THE ZIP');
+  const count = u16(bytes, eocd + 10);
+  let ptr = u32(bytes, eocd + 16);
+  const entries = [];
+  for (let n = 0; n < count; n++) {
+    if (u32(bytes, ptr) !== 0x02014b50) break;
+    const method = u16(bytes, ptr + 10);
+    const compSize = u32(bytes, ptr + 20);
+    const nameLen = u16(bytes, ptr + 28);
+    const extraLen = u16(bytes, ptr + 30);
+    const commentLen = u16(bytes, ptr + 32);
+    const localOff = u32(bytes, ptr + 42);
+    const name = new TextDecoder().decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    entries.push({ method, compSize, name, localOff });
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+  const entry = entries.find((e) => /\.(txt|csv)$/i.test(e.name) && !e.name.endsWith('/'));
+  if (!entry) return '';
+  const local = entry.localOff;
+  if (u32(bytes, local) !== 0x04034b50) throw new Error('COULD NOT READ THE ZIP');
+  const nameLen = u16(bytes, local + 26);
+  const extraLen = u16(bytes, local + 28);
+  const dataOff = local + 30 + nameLen + extraLen;
+  const comp = bytes.subarray(dataOff, dataOff + entry.compSize);
+  const raw = entry.method === 0 ? comp : entry.method === 8 ? await inflate(comp) : null;
+  if (!raw) throw new Error('UNSUPPORTED ZIP COMPRESSION');
+  return new TextDecoder('utf-8', { fatal: false }).decode(raw);
+}
+
+function basesOf(token) {
+  const chars = token.toUpperCase().replace(/[^ACGT]/g, '');
+  return chars.length === 2 ? [chars[0], chars[1]] : null;
+}
+
+/**
+ * Keep only allow-listed SNPs. `panel.snps` supplies the two alleles.
+ * @returns {{dosage: Map<string, number>, overlap: number, strandFlips: number, mismatches: number, uncalled: number}}
+ */
+export function parseGenotypeText(text, panel) {
+  const allow = new Map(panel.snps.map((s) => [s.id.toLowerCase(), s]));
+  const dosage = new Map();
+  let strandFlips = 0;
+  let mismatches = 0;
+  let uncalled = 0;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const rsid = (line.match(RS) || [])[0];
+    if (!rsid) continue;
+    const hit = allow.get(rsid.toLowerCase());
+    if (!hit) continue;
+    const parts = line.split(/[\t,; ]+/).map((s) => s.replace(/^"|"$/g, ''));
+    const genoTokens = parts.filter((p) => p !== rsid && p !== rsid.toLowerCase());
+    let bases = null;
+    // AncestryDNA: allele1 allele2 as the last two single-base columns.
+    const singles = genoTokens.filter((p) => /^[ACGT]$/i.test(p));
+    if (singles.length >= 2) bases = [singles[singles.length - 2].toUpperCase(), singles[singles.length - 1].toUpperCase()];
+    if (!bases) {
+      const packed = [...genoTokens].reverse().find((p) => /^[ACGT]{2}$/i.test(p) || /^(--|00|NC|DD|II)$/i.test(p));
+      if (!packed) continue;
+      if (/^(--|00|NC|DD|II)$/i.test(packed)) { uncalled += 1; continue; }
+      bases = basesOf(packed);
+    }
+    if (!bases || !BASE.test(bases[0])) { uncalled += 1; continue; }
+    let [a, b] = bases;
+    const freq = hit.freq;
+    const other = hit.other;
+    const ok = (x) => x === freq || x === other;
+    if (!ok(a) || !ok(b)) {
+      const ca = complement(a);
+      const cb = complement(b);
+      if (ok(ca) && ok(cb)) { a = ca; b = cb; strandFlips += 1; }
+      else { mismatches += 1; continue; }
+    }
+    const copies = (a === freq ? 1 : 0) + (b === freq ? 1 : 0);
+    dosage.set(hit.id, copies);
+  }
+  return { dosage, overlap: dosage.size, strandFlips, mismatches, uncalled };
+}
