@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/6ac80ee/css/style.css">
-  <script type="module" src="v/6ac80ee/src/main.js"></script>
+  <link rel="stylesheet" href="v/5bad183/css/style.css">
+  <script type="module" src="v/5bad183/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -83,8 +83,9 @@
     <section class="claim" aria-label="Claimed versus measured">
       <aside class="specsheet">
         <div class="panel-h"><span>DEVICE SPEC // AS ADVERTISED</span><span class="stamp">UNSUPPORTED</span></div>
-        <div class="mock-app" aria-label="Mock of a typical selfie ethnicity app output, struck through">
-          <p class="mock-cap">TYPICAL SELFIE APP OUTPUT (MOCK)</p>
+        <div class="mock-app" aria-label="Fake example of a selfie ethnicity app. Not a result.">
+          <p class="mock-watermark" aria-hidden="true">MOCK · NOT A RESULT · MOCK · NOT A RESULT · MOCK · NOT A RESULT</p>
+          <p class="mock-cap">FAKE EXAMPLE · NOT A REAL RESULT</p>
           <ul class="struck">
             <li><span>SPANISH</span><b>38.4%</b></li>
             <li><span>ITALIAN</span><b>27.1%</b></li>
@@ -97,7 +98,7 @@
           <tr><th>INPUT</th><td>1 photo of a face</td></tr>
           <tr><th>CLAIMED</th><td>13 countries, 0.1% precision</td></tr>
           <tr><th>VALIDATION</th><td class="acc">NOT PUBLISHED</td></tr>
-          <tr><th>CRUCIBLE REPORTS</th><td>6 broad regions, calibrated intervals, and how often it's wrong</td></tr>
+          <tr><th>CRUCIBLE REPORTS</th><td>8 broad regions, calibrated intervals, and how often it's wrong</td></tr>
         </table>
         <p class="fine">The machine that claimed too much.</p>
       </aside>
@@ -147,7 +148,7 @@
               <p class="lbl rd-h"><span>READING 2 // ORIGIN</span><span class="dim">WHAT THE APPS SELL</span></p>
               <div id="face-bar"></div>
               <table class="face-table" id="face-table"></table>
-              <p class="age-line" id="origin-verdict">No way to check this one without DNA: paste your summary in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.</p>
+              <p class="age-line" id="origin-verdict">No way to check this one without DNA: paste a summary or load a raw file in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.</p>
             </div>
             <p class="note" id="face-note">Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.</p>
             <button type="button" class="btn ghost" id="face-discard">DISCARD RESULT</button>
@@ -159,7 +160,7 @@
         </li>
 
         <li class="step">
-          <div class="panel-h"><span>STEP 2 // DNA SUMMARY (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
+          <div class="panel-h"><span>STEP 2 // DNA REFERENCE (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
           <form class="dna-form" id="dna-form" autocomplete="off">
             <label><span>TEST</span>
               <select id="dna-vendor">
@@ -182,7 +183,17 @@ Indigenous Americas—Andean 22%"></textarea>
             </div>
             <p class="face-msg" id="dna-msg" role="status" aria-live="polite"></p>
           </form>
-          <p class="note">Summary percentages only, never raw genotype files. Screenshots of your report only, one or several. Read in this browser: nothing is stored or sent.</p>
+          <div class="raw-box">
+            <p class="lbl">OR YOUR RAW GENOTYPE FILE</p>
+            <label class="chk"><input type="checkbox" id="raw-ok"><span>I'M 18 OR OLDER. READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.</span></label>
+            <div class="face-actions">
+              <label class="btn ghost file-btn">LOAD RAW FILE<input type="file" id="raw-file" accept=".txt,.csv,.zip,.gz,text/plain,text/csv,application/zip,application/gzip" disabled></label>
+              <button type="button" class="btn ghost" id="raw-discard" hidden>DISCARD FILE</button>
+            </div>
+            <p class="face-msg" id="raw-msg" role="status" aria-live="polite"></p>
+            <div id="raw-haplo" class="raw-haplo" hidden></div>
+          </div>
+          <p class="note">Paste a vendor summary, or load your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv or .zip). Either one is read only in this browser: never uploaded, never stored. Screenshots of a report are read here too, one or several. Nothing is sent.</p>
         </li>
 
         <li class="step verdict">
@@ -247,7 +258,7 @@ Indigenous Americas—Andean 22%"></textarea>
       </figure>
 
       <div class="cards">
-        <article><h3><span>F-01</span>WHERE YOUR FAMILY CAME FROM</h3><p>A face does not record where anyone was born. Within Europe it can't tell south from north; your DNA summary can.</p></article>
+        <article><h3><span>F-01</span>WHERE YOUR FAMILY CAME FROM</h3><p>A face does not record where anyone was born. Within Europe it can't tell south from north; a vendor summary can.</p></article>
         <article><h3><span>F-02</span>COUNTRIES</h3><p>Borders are not in the genome. "Spanish" versus "Italian" is not readable from a face, and vendors struggle with it from DNA.</p></article>
         <article><h3><span>F-03</span>ADMIXTURE</h3><p>In a mixed population, siblings with the same parents can look different and still share the same expected ancestry.</p></article>
         <article><h3><span>F-04</span>INDIGENOUS ANCESTRY</h3><p>Often invisible to the eye. We only ever report broad Indigenous American ancestry, never a specific people.</p></article>
@@ -261,7 +272,7 @@ Indigenous Americas—Andean 22%"></textarea>
       <header class="section-h">
         <span class="idx">04</span>
         <h2>METHODS &amp; LIMITATIONS</h2>
-        <p>Stub. The full model card will be published before the code is.</p>
+        <p>In progress. Not a finished model card: the table is what is running today, and the limits below are the ones already known.</p>
       </header>
 
       <div class="methods">
@@ -271,6 +282,7 @@ Indigenous Americas—Andean 22%"></textarea>
           <tr><th>REGION SCHEMA</th><td>Eight broad regions shared by all witnesses, generated from the lab's Python schema; vendor category mapping drafted, to verify against real reports</td><td class="warn">DRAFT</td></tr>
           <tr><th>CASES</th><td>Consenting people: live face result and DNA summary</td><td>PENDING</td></tr>
           <tr><th>FUSION</th><td>Calibrated face intervals, checked against the DNA cases</td><td>LATER</td></tr>
+          <tr><th>RAW FILE</th><td>Supervised admixture on published ancestry SNPs, using public aggregate frequencies. Computed in the browser from your file.</td><td class="warn">IN PROGRESS</td></tr>
         </table>
 
         <ol class="limits">
@@ -278,7 +290,8 @@ Indigenous Americas—Andean 22%"></textarea>
           <li><span>L-02</span><b>DNA vendors disagree with each other.</b> Different reference panels and categories give the same person different summaries. The reference is itself an estimate.</li>
           <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of any country.</li>
           <li><span>L-04</span><b>Broad regions only.</b> Outputs are broad regions with calibrated intervals, never fine-grained percentages.</li>
-          <li><span>L-05</span><b>Privacy by construction.</b> Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector and the DNA region vector: no images, no embeddings.</li>
+          <li><span>L-05</span><b>Privacy by construction.</b> Faces, report text, screenshots and raw genotype files never leave the browser and are never stored.</li>
+          <li><span>L-06</span><b>The raw-file reading is not a vendor test.</b> It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region, and that reference, like the Oceanian one, is a small public sample.</li>
         </ol>
       </div>
     </section>

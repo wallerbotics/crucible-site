@@ -1,6 +1,5 @@
 import { t, translateTree, switchLang, restoreReadingPosition, lang } from './i18n/i18n.js';
 import { startNetwork } from './background/network.js';
-import { resolveJurisdiction, faceModuleAllowed } from './geo.js';
 import { checkFacePipeline, initFacePipeline, inferFaceWitness, FaceRefusal } from './model/face-pipeline.js';
 import { FACE_CONFIG } from './model/config.js';
 import { REGIONS } from './regions.js';
@@ -8,7 +7,7 @@ import { ILLUSTRATIVE_CASE as CASE } from './fixtures/illustrative-case.js';
 import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } from './ui/admixture.js';
 import { karyogram } from './ui/karyogram.js';
 import { parseSummary, classify, aggregate, DISPLAY, DISPLAY_LABELS, NOT_A_PLACE } from './dna/summary.js';
-import { renderMap, legend, totals } from './dna/map.js';
+import { renderMap, totals, regionColor } from './dna/map.js';
 import { readScreenshots } from './dna/ocr.js';
 import { typewriter } from './ui/typewriter.js';
 import { motionMode, cycleMotionMode, reducedMotion } from './motion.js';
@@ -22,19 +21,8 @@ const accent = getComputedStyle(document.documentElement).getPropertyValue('--ac
 startNetwork($('#crisol-net'), { accent });
 
 
-// --- status + jurisdiction hook --------------------------------------------
-resolveJurisdiction().then(async (j) => {
-  const jur = $('#st-jur');
-  jur.textContent = t(j.eu === true ? 'EU // DNA MAP ONLY' : j.eu === false ? 'NON-EU' : 'UNRESOLVED');
-  if (j.source === 'preview') jur.textContent += t(' (PREVIEW)');
-  if (j.source === 'timezone') jur.textContent += t(' (BY TIME ZONE)');
-  jur.title = j.source === 'timezone' ? t('Best-effort: guessed from your time zone, not real geolocation.') : '';
-  document.body.dataset.jurisdiction = j.eu === true ? 'eu' : j.eu === false ? 'other' : 'unknown';
-  $('#eu-banner').hidden = j.eu !== true;
-  if (!faceModuleAllowed(j)) {
-    setFaceState(j.eu === true ? 'NOT OFFERED' : 'UNAVAILABLE', 'Not offered: jurisdiction is EU or unknown.');
-    return; // never load the model
-  }
+// --- face module availability -----------------------------------------------
+(async () => {
   const avail = await checkFacePipeline();
   if (!avail.available) {
     if (avail.code === 'NOT_DEPLOYED') { setFaceState('NOT DEPLOYED', avail.reason); return; }
@@ -45,7 +33,7 @@ resolveJurisdiction().then(async (j) => {
   setFaceState('READY', '');
   $('#face-actions').hidden = false;
   $('#age-in').hidden = false;
-});
+})();
 
 // --- step 1: live face -------------------------------------------------------
 function setFaceState(text, title) {
@@ -178,8 +166,11 @@ function renderFaceResult(w) {
 // --- step 3: DNA summary -> map --------------------------------------------
 // The user's own percentages, grouped into broad regions. In memory only, never stored.
 let dnaRows = [];
+let dnaSource = 'vendor'; // 'vendor' summary, or 'raw' file computed in the browser
 let mapMode = 'dna';
 let lastFace = null; // the step-1 result, in memory only
+let rawWorker = null;
+let rawPanel = null;
 const pctFmt = (v) => (lang === 'es' ? String(+v.toFixed(1)).replace('.', ',') : String(+v.toFixed(1)));
 
 function regionOptions(selected) {
@@ -188,9 +179,10 @@ function regionOptions(selected) {
 }
 
 function renderRows() {
-  $('#dna-rows').innerHTML = `<tr><th>${t('YOUR REPORT')}</th><th class="num">%</th><th>${t('GROUPED AS')}</th><th class="num">${t('USE')}</th></tr>`
+  const pctHead = dnaSource === 'raw' ? t('MID') : '%';
+  $('#dna-rows').innerHTML = `<tr><th>${t(dnaSource === 'raw' ? 'COMPUTED FROM YOUR RAW FILE' : 'YOUR REPORT')}</th><th class="num">${pctHead}</th><th>${t('GROUPED AS')}</th><th class="num">${t('USE')}</th></tr>`
     + dnaRows.map((r, i) => `<tr class="${r.include ? '' : 'off'}${r.code ? '' : ' unk'}">
-        <td>${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
+        <td>${r.code ? `<i class="reg-dot" style="background:${regionColor(r.code)}"></i>` : ''}${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
         <td class="num">${r.approx ? '&lt;1' : pctFmt(r.pct)}</td>
         <td><select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select></td>
         <td class="num"><input type="checkbox" data-i="${i}" ${r.include ? 'checked' : ''} aria-label="${esc(t('Use this line'))}"></td>
@@ -203,20 +195,26 @@ function refreshMap() {
   const faceOk = Boolean(lastFace);
   const useFace = mapMode === 'face' && faceOk;
   const values = useFace ? lastFace.point : sums;
-  const { world, europe, max } = renderMap(values, useFace ? 'face' : 'dna');
+  const mapKind = useFace ? 'face' : dnaSource === 'raw' ? 'raw' : 'dna';
+  const { world, europe, max } = renderMap(values, mapKind);
   $('#map-world').innerHTML = world;
   $('#map-europe').innerHTML = europe;
-  $('#map-legend').innerHTML = legend(max);
-  $('#map-totals').innerHTML = totals(values, useFace ? 'face' : 'dna');
+  $('#map-legend').innerHTML = '';
+  $('#map-totals').innerHTML = totals(values, mapKind);
+  const mapTitle = $('#dna-map-wrap .panel-h span');
+  if (mapTitle) mapTitle.textContent = t(dnaSource === 'raw' && !useFace ? 'MAP // COMPUTED FROM YOUR RAW FILE' : useFace ? 'MAP // WHAT THE FACE SAID' : 'MAP // YOUR DNA SUMMARY BY BROAD REGION');
   document.querySelectorAll('#map-legend [style-bg]').forEach((el) => { el.style.background = el.getAttribute('style-bg'); });
-  const chips = useFace ? [] : [...NOT_A_PLACE, 'UNK'].filter((k) => sums[k] > 0)
+  const chipKeys = useFace ? [] : [...NOT_A_PLACE, 'UNK'];
+  const chips = chipKeys.filter((k) => sums[k] > 0)
     .map((k) => `<span class="chip"><b>${pctFmt(sums[k])}%</b> ${esc(t(k === 'UNK' ? 'Not recognised: pick a region below' : DISPLAY_LABELS[k]))}</span>`);
   $('#map-chips').innerHTML = chips.length ? `<span class="lbl">${t('NOT A PLACE ON THE MAP')}</span>${chips.join('')}` : '';
   $('#map-note').textContent = useFace
     ? t('What the machine said about your face in step 1. It lights Europe as one block: a face cannot split it.')
     : mapMode === 'face'
       ? t('Run the machine in step 1 to see what the face says.')
-      : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
+      : dnaSource === 'raw'
+        ? t('Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.')
+        : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
         Math.abs(total - 100) > 2 ? t(total > 102 ? 'Over 100%: are these screenshots from two different tests? Map one report at a time.' : 'It should be close to 100%: check the lines below.') : '',
         dnaRows.duplicates ? `${t('Repeated lines counted once (overlapping screenshots)')}: ${dnaRows.duplicates}.` : '',
         dnaRows.some((r) => r.auto === 'conflict') ? t('Some lines appear twice with different numbers: the first is used, the other is unticked. Choose which one is right.') : '',
@@ -227,6 +225,7 @@ function refreshMap() {
 
 $('#dna-form').addEventListener('submit', (e) => {
   e.preventDefault();
+  dnaSource = 'vendor';
   dnaRows = classify(parseSummary($('#dna-text').value));
   if (!dnaRows.length) {
     $('#dna-state').textContent = t('NO LINES FOUND');
@@ -262,13 +261,127 @@ $('#dna-shot').addEventListener('change', async (e) => {
     $('#dna-state').textContent = t('EMPTY');
   }
 });
+function renderHaplo(h) {
+  const box = $('#raw-haplo');
+  if (!box) return;
+  if (!h) { box.hidden = true; box.innerHTML = ''; return; }
+  const line = (title, res) => {
+    if (!res || res.reason === 'NOT IN THIS FILE') {
+      return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t('NOT IN THIS FILE'))}</p>`;
+    }
+    if (!res.haplogroup) {
+      return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t(res.reason || 'NO DERIVED MARKER ON THIS TREE'))}</p>`;
+    }
+    const flag = res.conflict ? ` <span class="acc">${esc(t('CONFLICTING MARKERS'))}</span>` : '';
+    const marker = res.marker ? ` <span class="dim">${esc(res.marker)}</span>` : '';
+    return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> <b>${esc(res.haplogroup)}</b>${marker}${flag}</p>`;
+  };
+  box.hidden = false;
+  box.innerHTML = `${line('PATERNAL LINE (Y)', h.y)}${line('MATERNAL LINE (mtDNA)', h.mt)}<p class="note">${esc(t('Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.'))}</p>`;
+}
+function stopRawWorker() {
+  if (rawWorker) { rawWorker.terminate(); rawWorker = null; }
+}
+function discardRawFile() {
+  stopRawWorker();
+  const input = $('#raw-file');
+  if (input) input.value = '';
+  $('#raw-msg').textContent = '';
+  $('#raw-discard').hidden = true;
+  renderHaplo(null);
+}
 $('#dna-clear').addEventListener('click', () => {
   $('#dna-msg').textContent = '';
   $('#dna-text').value = '';
+  dnaSource = 'vendor';
+  discardRawFile();
   dnaRows = [];
   ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
   $('#dna-map-wrap').hidden = true;
   $('#dna-state').textContent = t('EMPTY');
+});
+const rawLabel = Object.fromEntries(REGIONS.map((r) => [r.id, r.label]));
+async function loadRawPanel() {
+  if (rawPanel) return rawPanel;
+  const [panelRes, treeRes] = await Promise.all([
+    fetch(new URL('./dna/raw/panel.json', import.meta.url)),
+    fetch(new URL('./dna/raw/haplotree.json', import.meta.url)),
+  ]);
+  if (!panelRes.ok || !treeRes.ok) throw new Error('PANEL MISSING');
+  rawPanel = { panel: await panelRes.json(), tree: await treeRes.json() };
+  return rawPanel;
+}
+$('#raw-ok').addEventListener('change', (e) => { $('#raw-file').disabled = !e.target.checked; });
+$('#raw-discard').addEventListener('click', () => {
+  const wasRaw = dnaSource === 'raw';
+  discardRawFile();
+  if (wasRaw) {
+    dnaRows = [];
+    dnaSource = 'vendor';
+    ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
+    $('#dna-map-wrap').hidden = true;
+    $('#dna-state').textContent = t('EMPTY');
+  }
+  $('#raw-msg').textContent = t('FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.');
+});
+$('#raw-file').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file || !$('#raw-ok').checked) return;
+  const msg = $('#raw-msg');
+  const setMsg = (text, alert = false) => { msg.textContent = text; msg.classList.toggle('acc', alert); };
+  stopRawWorker();
+  $('#dna-state').textContent = t('READING');
+  setMsg(t('READING THE FILE IN THIS BROWSER…'));
+  try {
+    const { panel, tree } = await loadRawPanel();
+    const buffer = await file.arrayBuffer();
+    rawWorker = new Worker(new URL('./dna/raw/worker.js', import.meta.url), { type: 'module' });
+    const result = await new Promise((resolve, reject) => {
+      rawWorker.onmessage = (ev) => resolve(ev.data);
+      rawWorker.onerror = () => reject(new Error('WORKER FAILED'));
+      rawWorker.postMessage({ buffer, name: file.name, panel, tree, seed: 0xc0ffee }, [buffer]);
+    });
+    stopRawWorker();
+    if (!result.ok) {
+      setMsg(t(result.reason || 'COULD NOT READ THE FILE.'), true);
+      $('#dna-state').textContent = t('EMPTY');
+      return;
+    }
+    dnaSource = 'raw';
+    dnaRows = result.intervals
+      .filter((r) => r.pct > 0 || r.hi > 0)
+      .map((r) => ({
+        label: `${t(DISPLAY_LABELS[r.id] || rawLabel[r.id] || r.id)} ${r.lo}–${r.hi}%`,
+        pct: r.pct,
+        code: r.id,
+        include: true,
+        source: 'raw',
+      }));
+    dnaRows.duplicates = 0;
+    const order = new Map(DISPLAY.map((id, i) => [id, i]));
+    dnaRows.sort((a, b) => (order.get(a.code) ?? 99) - (order.get(b.code) ?? 99));
+    renderRows();
+    $('#dna-map-wrap').hidden = false;
+    refreshMap();
+    const bits = [
+      `${t('COMPUTED FROM YOUR RAW FILE')}.`,
+      `${t('PANEL SNPS USED')}: ${result.overlap}/${result.panelSize}.`,
+      result.overlap < 40 ? t('FEW PANEL SNPS: THE INTERVAL IS WIDE.') : '',
+      result.strandFlips ? `${t('STRAND FLIPS')}: ${result.strandFlips}.` : '',
+      result.mismatches ? `${t('ALLELES THAT DID NOT MATCH THE PANEL')}: ${result.mismatches}.` : '',
+      t('NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.'),
+    ].filter(Boolean);
+    setMsg(bits.join(' '));
+    renderHaplo(result.haplogroups);
+    $('#raw-discard').hidden = false;
+    $('#dna-state').textContent = t('RAW FILE');
+    $('#dna-map-wrap').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  } catch (err) {
+    stopRawWorker();
+    setMsg(`${t('COULD NOT READ THE FILE: ')}${String(err && err.message || err).toUpperCase()}`, true);
+    $('#dna-state').textContent = t('EMPTY');
+  }
 });
 $('#dna-rows').addEventListener('change', (e) => {
   const i = Number(e.target.dataset.i);
@@ -342,16 +455,12 @@ langBtn.addEventListener('click', () => {
   if ((lastFace || dnaRows.length) && !window.confirm(t('Switching language reloads the page and clears your result (it is never stored). Continue?'))) return;
   switchLang();
 });
-translateTree(); // after everything above has rendered, before the typing starts
-// The first screen types slower and in sequence, like a terminal printing a case file;
-// the rest of the page types fast so nobody waits.
-const HERO_PACE = { msPerChar: 26, maxBlockMs: 2600, staggerMs: 420, maxDelayMs: 3200, perBlock: { h1: 60 } };
+translateTree(); // after everything above has rendered. Text is already visible; the caret is optional.
 const motionBtn = $('#motion-toggle');
 motionBtn.textContent = motionMode().toUpperCase();
 motionBtn.addEventListener('click', () => {
   motionBtn.textContent = cycleMotionMode().toUpperCase();
-  typewriter(); // if motion was just enabled, type what hasn't been typed yet
+  typewriter();
 });
-typewriter($('#thesis'), HERO_PACE);
 typewriter();
 restoreReadingPosition();
