@@ -129,7 +129,7 @@ export const FACE_CONFIG = Object.freeze({
       ]
     },
     "version": "v0-naive",
-    "note": "One class -> one region; Latino_Hispanic spread with the Argentine average admixture prior (crucible/regions/witnesses.py). This is the assumption on trial."
+    "note": "One class -> one region; Latino_Hispanic spread with a population-average admixture prior (crucible/regions/witnesses.py). This is the assumption on trial."
   },
   "align": {
     "landmarks": {
