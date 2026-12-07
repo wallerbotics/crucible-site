@@ -11,6 +11,7 @@ function indexTree(nodes) {
   const y37 = new Map();
   const y38 = new Map();
   const mt = new Map();
+  const name = new Map();
   for (const node of nodes) {
     for (const marker of node.markers) {
       const rec = { marker, node };
@@ -18,9 +19,11 @@ function indexTree(nodes) {
       if (marker.b37) y37.set(marker.b37, rec);
       if (marker.b38) y38.set(marker.b38, rec);
       if (marker.pos) mt.set(marker.pos, rec);
+      // Y exports often name the SNP (M269, +) and omit the rsID.
+      if (marker.name && /[A-Z]/i.test(marker.name) && !/^\d+$/.test(marker.name)) name.set(marker.name.toUpperCase(), rec);
     }
   }
-  return { rs, y37, y38, mt };
+  return { rs, y37, y38, mt, name };
 }
 
 function stateOf(marker, alleles) {
@@ -46,6 +49,7 @@ export function readHaploCalls(text, nodes) {
     const parts = line.split(/[\t,; ]+/).map((s) => s.replace(/^"|"$/g, ''));
     const rsid = (line.match(/rs\d+/i) || [])[0];
     let rec = rsid ? idx.rs.get(rsid.toLowerCase()) : null;
+    if (!rec) rec = parts.map((p) => idx.name.get(p.toUpperCase())).find(Boolean) || null;
     const chrom = parts.find((p) => Y_CHR.has(p.toUpperCase()) || MT_CHR.has(p.toUpperCase()));
     const pos = parts.map((p) => (/^\d{3,9}$/.test(p) ? Number(p) : 0)).find((n) => n > 0);
     if (!rec && chrom && pos) {
@@ -54,9 +58,15 @@ export function readHaploCalls(text, nodes) {
       else rec = idx.mt.get(pos);
     }
     if (!rec) continue;
-    const alleles = parts.filter((p) => /^[ACGTDI]$/i.test(p)).map((p) => p.toUpperCase());
-    if (!alleles.length) continue;
-    const state = stateOf(rec.marker, alleles);
+    const sign = parts.map((p) => p.toUpperCase());
+    let state = null;
+    if (sign.some((p) => p === '+' || p === 'POS' || p === 'POSITIVE' || p === 'DER' || p === 'DERIVED' || p === 'YES')) state = 'derived';
+    else if (sign.some((p) => p === '-' || p === 'NEG' || p === 'NEGATIVE' || p === 'ANC' || p === 'ANCESTRAL' || p === 'NO')) state = 'ancestral';
+    else {
+      const alleles = parts.filter((p) => /^[ACGTDI]$/i.test(p)).map((p) => p.toUpperCase());
+      if (!alleles.length) continue;
+      state = stateOf(rec.marker, alleles);
+    }
     if (!state) continue;
     const key = `${rec.node.line}:${rec.marker.name}`;
     if (!observed.has(key)) {

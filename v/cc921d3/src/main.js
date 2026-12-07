@@ -213,7 +213,7 @@ function refreshMap() {
     : mapMode === 'face'
       ? t('Run the machine in step 1 to see what the face says.')
       : dnaSource === 'raw'
-        ? t('Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.')
+        ? t('Computed from your raw file in this browser. A region is kept only when the genotypes fit worse without it, and a small reference is not treated as exact. Europe is one block. The number is the middle of an 80% bootstrap interval, not a vendor percentage.')
         : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
         Math.abs(total - 100) > 2 ? t(total > 102 ? 'Over 100%: are these screenshots from two different tests? Map one report at a time.' : 'It should be close to 100%: check the lines below.') : '',
         dnaRows.duplicates ? `${t('Repeated lines counted once (overlapping screenshots)')}: ${dnaRows.duplicates}.` : '',
@@ -343,8 +343,18 @@ $('#raw-file').addEventListener('change', async (e) => {
       rawWorker.postMessage({ buffer, name: file.name, panel, tree, seed: 0xc0ffee }, [buffer]);
     });
     stopRawWorker();
+    const haploHit = result.haplogroups && (result.haplogroups.y?.haplogroup || result.haplogroups.mt?.haplogroup);
     if (!result.ok) {
-      setMsg(t(result.reason || 'COULD NOT READ THE FILE.'), true);
+      if (haploHit) {
+        renderHaplo(result.haplogroups);
+        setMsg(t('NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.'));
+        $('#dna-state').textContent = t('HAPLOGROUP ONLY');
+        $('#raw-discard').hidden = false;
+        return;
+      }
+      setMsg(result.reason === 'TOO FEW PANEL SNPS'
+        ? t('NO AUTOSOMAL PANEL SNPS, AND NO COARSE HAPLOGROUP MARKER MATCHED. A Y-ONLY LIST CAN USE SNP NAMES SUCH AS M269. THE REGION MAP NEEDS THE FULL CHIP RAW DATA.')
+        : t(result.reason || 'COULD NOT READ THE FILE.'), true);
       $('#dna-state').textContent = t('EMPTY');
       return;
     }
@@ -370,7 +380,10 @@ $('#raw-file').addEventListener('change', async (e) => {
       result.overlap < 40 ? t('FEW PANEL SNPS: THE INTERVAL IS WIDE.') : '',
       result.strandFlips ? `${t('STRAND FLIPS')}: ${result.strandFlips}.` : '',
       result.mismatches ? `${t('ALLELES THAT DID NOT MATCH THE PANEL')}: ${result.mismatches}.` : '',
-      t('NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.'),
+      t('NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.'),
+      (result.suppressed || []).length
+        ? `${t('LEFT OUT, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => `${t(DISPLAY_LABELS[s.id] || s.id)} ${s.pct}%`).join(', ')}.`
+        : '',
     ].filter(Boolean);
     setMsg(bits.join(' '));
     renderHaplo(result.haplogroups);
