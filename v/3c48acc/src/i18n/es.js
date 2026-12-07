@@ -5,8 +5,8 @@
 export default {
   // <head>
   "Crucible: what a face can and can't tell you about ancestry": 'Crucible: lo que una cara puede y no puede decir sobre tu ascendencia',
-  'Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial, with Argentina as the case study.':
-    'Las apps de "etnia por selfie" venden porcentajes por país a partir de una cara. Crucible pone a esa máquina en el banquillo, con Argentina como caso de estudio.',
+  "Selfie ethnicity apps sell country-level percentages from a face. Crucible puts that machine on trial: it reads your age, which a face does show, and your ancestry, which it mostly doesn't.":
+    'Las apps de "etnia por selfie" venden porcentajes por país a partir de una cara. Crucible pone a esa máquina en el banquillo: lee tu edad, que una cara sí muestra, y tu ascendencia, que casi no muestra.',
 
   // top bar
   'Crucible, home': 'Crucible, inicio',
@@ -39,7 +39,7 @@ export default {
   "This browser doesn't let websites use the camera.": 'Este navegador no deja que los sitios web usen la cámara.',
 
   // hero
-  'CASE FILE AR-000 // ANCESTRY INFERENCE AUDIT // CASE STUDY: ARGENTINA': 'EXPEDIENTE AR-000 // AUDITORÍA DE INFERENCIA DE ASCENDENCIA // CASO: ARGENTINA',
+  'CASE FILE 000 // FACE INFERENCE AUDIT // AGE + ANCESTRY': 'EXPEDIENTE 000 // AUDITORÍA DE INFERENCIA FACIAL // EDAD + ASCENDENCIA',
   'A face is a': 'Una cara es un',
   'weak witness.': 'testigo débil.',
   'Selfie "ethnicity estimator" apps sell country-level percentages from a photo, with a disclaimer that says':
@@ -47,9 +47,8 @@ export default {
   'for entertainment only': 'solo para entretenimiento',
   '. Crucible puts that machine on trial. It measures how much a face actually says about ancestry, compared with a surname and the birthplaces of four grandparents, against a commercial DNA ethnicity summary used as the reference.':
     '. Crucible pone a esa máquina en el banquillo. Mide cuánto dice de verdad una cara sobre la ascendencia, comparada con un apellido y el lugar de nacimiento de los cuatro abuelos, contra un resumen étnico de un test de ADN comercial usado como referencia.',
-  'The case study is Argentina: a heavily admixed': 'El caso de estudio es Argentina: un',
-  'crisol': 'crisol',
-  ', a melting pot, where global classifiers fail.': ' muy mezclado, donde los clasificadores globales fallan.',
+  "Two readings from one selfie: your age, which a face does show (the machine is off by about five years on average), and your ancestry, which it mostly doesn't. Age is the control. Ancestry is on trial.":
+    'Dos lecturas de una sola selfie: tu edad, que una cara sí muestra (la máquina le erra por unos cinco años en promedio), y tu ascendencia, que casi no muestra. La edad es el control. La ascendencia está en el banquillo.',
   'OPEN THE TRIAL': 'ABRIR EL JUICIO',
   'READ THE LIMITS': 'LEER LOS LÍMITES',
 
@@ -72,7 +71,7 @@ export default {
   'VALIDATION': 'VALIDACIÓN',
   'NOT PUBLISHED': 'NO PUBLICADA',
   'CRUCIBLE REPORTS': 'CRUCIBLE INFORMA',
-  "6 broad regions, calibrated intervals, and how often it's wrong": 'Regiones amplias, intervalos calibrados y cuántas veces se equivoca',
+  "8 broad regions, calibrated intervals, and how often it's wrong": '8 regiones amplias, intervalos calibrados y cuántas veces se equivoca',
   'The machine that claimed too much.': 'La máquina que prometió demasiado.',
 
   // the trial
@@ -125,9 +124,7 @@ export default {
   'PATERNAL 2': 'PATERNO 2',
   'MATERNAL 1': 'MATERNO 1',
   'MATERNAL 2': 'MATERNO 2',
-  'Argentina (Buenos Aires)': 'Argentina (Buenos Aires)',
   'Italy': 'Italia',
-  'Argentina (Salta)': 'Argentina (Salta)',
   'Spain': 'España',
   'Birthplaces at country or province level. Nothing is stored unless you give separate consent to the research set.':
     'Lugares de nacimiento a nivel país o provincia. No se guarda nada salvo que des un consentimiento aparte para la investigación.',
@@ -143,8 +140,8 @@ export default {
   'East & Southeast Asian': 'Asiática oriental y del sudeste',
   'Oceanian': 'Oceánica',
   'Unassigned': 'Sin asignar',
-  'Type in the ethnicity summary from your vendor report. Summary percentages only, never raw genotype files.':
-    'Copiá el resumen étnico del informe de tu test. Solo los porcentajes del resumen, nunca archivos de genotipo crudos.',
+  'Type in the ethnicity summary from your vendor report, or load a raw genotype file. Either way it stays in this browser: never uploaded, never stored.':
+    'Copiá el resumen étnico del informe de tu test, o cargá un archivo de genotipo crudo. En los dos casos queda en este navegador: no se sube y no se guarda.',
 
   // age
   "I'M 18 OR OLDER": 'TENGO 18 AÑOS O MÁS',
@@ -153,8 +150,8 @@ export default {
   'SOMETHING A FACE DOES SHOW': 'ALGO QUE UNA CARA SÍ MUESTRA',
   'READING 2 // ORIGIN': 'LECTURA 2 // ORIGEN',
   'WHAT THE APPS SELL': 'LO QUE VENDEN LAS APPS',
-  'No way to check this one without DNA: paste your summary in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.':
-    'Esto no se puede verificar sin ADN: pegá tu resumen en el paso 2. En el laboratorio, cuando este modelo estaba 85% seguro sobre una cara latinoamericana, acertaba solo el 53% de las veces.',
+  'No way to check this one without DNA: paste a summary or load a raw file in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.':
+    'Esto no se puede verificar sin ADN: pegá un resumen o cargá un archivo crudo en el paso 2. En el laboratorio, cuando este modelo estaba 85% seguro sobre una cara latinoamericana, acertaba solo el 53% de las veces.',
   'Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.':
     'Rangos = cuánto cambia la respuesta entre 9 recortes del mismo cuadro (origen) y dónde pone la máquina el 80% de su confianza (edad). No se guardó ni se envió nada.',
   'Live selfie only. No uploads, no photos of other people. Adults only.': 'Solo selfie en vivo. Sin subir archivos, sin fotos de otras personas. Solo mayores de edad.',
@@ -189,11 +186,57 @@ export default {
   'READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.':
     'LISTO. COMPARÁ LOS NÚMEROS CON TU INFORME: EL RECONOCIMIENTO DE TEXTO PUEDE LEER MAL ALGÚN DÍGITO. PODÉS EDITAR EL TEXTO Y VOLVER A MAPEAR.',
   'COULD NOT READ THE SCREENSHOT: ': 'NO SE PUDO LEER LA CAPTURA: ',
-  'Summary percentages only, never raw genotype files. Screenshots of your report only, one or several. Read in this browser: nothing is stored or sent.':
-    'Solo los porcentajes del resumen, nunca archivos de genotipo crudos. Solo capturas de tu informe, una o varias. Se lee en este navegador: no se guarda ni se envía nada.',
+  'Paste a vendor summary, or load your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv or .zip). Either one is read only in this browser: never uploaded, never stored. Screenshots of a report are read here too, one or several. Nothing is sent.':
+    'Pegá un resumen del proveedor, o cargá tu archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv o .zip). Las dos cosas se leen solo en este navegador: no se suben y no se guardan. Las capturas del informe también se leen acá, una o varias. No se envía nada.',
+  'OR YOUR RAW GENOTYPE FILE': 'O TU ARCHIVO DE GENOTIPO CRUDO',
+  "I'M 18 OR OLDER. READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.":
+    'TENGO 18 AÑOS O MÁS. LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
+  'LOAD RAW FILE': 'CARGAR ARCHIVO CRUDO',
+  'DISCARD FILE': 'DESCARTAR ARCHIVO',
+  'FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.': 'ARCHIVO DESCARTADO. YA NO ESTÁ EN ESTA PÁGINA.',
+  'READING THE FILE IN THIS BROWSER…': 'LEYENDO EL ARCHIVO EN ESTE NAVEGADOR…',
+  'TOO FEW PANEL SNPS': 'MUY POCOS SNPS DEL PANEL',
+  'HAPLOGROUP ONLY': 'SOLO HAPLOGRUPO',
+  'NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.':
+    'ESTE ARCHIVO NO TIENE LOS MARCADORES AUTOSÓMICOS DEL PANEL, ASÍ QUE NO HAY PORCENTAJES POR REGIÓN. EL HAPLOGRUPO DE ARRIBA ES LA LECTURA GRUESA DE LOS MARCADORES QUE SÍ TRAE. EL MAPA NECESITA EL ARCHIVO CRUDO COMPLETO DEL CHIP.',
+  'NO AUTOSOMAL PANEL SNPS, AND NO COARSE HAPLOGROUP MARKER MATCHED. A Y-ONLY LIST CAN USE SNP NAMES SUCH AS M269. THE REGION MAP NEEDS THE FULL CHIP RAW DATA.':
+    'NO HAY SNPS AUTOSÓMICOS DEL PANEL, Y NINGÚN MARCADOR GRUESO DE HAPLOGRUPO COINCIDIÓ. UNA LISTA SOLO DEL CROMOSOMA Y PUEDE USAR NOMBRES COMO M269. EL MAPA NECESITA EL ARCHIVO CRUDO COMPLETO DEL CHIP.',
+  'COULD NOT READ THE FILE.': 'NO SE PUDO LEER EL ARCHIVO.',
+  'COULD NOT READ THE FILE: ': 'NO SE PUDO LEER EL ARCHIVO: ',
+  'COMPUTED FROM YOUR RAW FILE': 'CALCULADO DESDE TU ARCHIVO CRUDO',
+  'MID': 'MEDIO',
+  'MAP // COMPUTED FROM YOUR RAW FILE': 'MAPA // CALCULADO DESDE TU ARCHIVO CRUDO',
+  'MAP // WHAT THE FACE SAID': 'MAPA // LO QUE DIJO LA CARA',
+  'Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.':
+    'Calculado desde tu archivo crudo en este navegador. Europa queda en un solo bloque: estos marcadores no la parten. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor. Los haplogrupos son gruesos y se detienen en el marcador que trae este archivo.',
+  'FEW PANEL SNPS: THE INTERVAL IS WIDE.': 'POCOS SNPS DEL PANEL: EL INTERVALO ES ANCHO.',
+  'STRAND FLIPS': 'CAMBIOS DE HEBRA',
+  'ALLELES THAT DID NOT MATCH THE PANEL': 'ALELOS QUE NO COINCIDEN CON EL PANEL',
+  'PANEL SNPS USED': 'SNPS DEL PANEL USADOS',
+  'NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.':
+    'NO ES UN PORCENTAJE DEL PROVEEDOR. EUROPA ES UN SOLO BLOQUE. INDÍGENA AMERICANA ES UNA SOLA REGIÓN AMPLIA. LOS HAPLOGRUPOS SON GRUESOS.',
+  'RAW FILE': 'ARCHIVO CRUDO',
+  'NO GENOTYPE TABLE IN THE ZIP': 'NO HAY UNA TABLA DE GENOTIPOS EN EL ZIP',
+  'COULD NOT READ THE ZIP': 'NO SE PUDO LEER EL ZIP',
+  'UNSUPPORTED ZIP COMPRESSION': 'COMPRESIÓN ZIP NO SOPORTADA',
+  'NO PANEL SNPS IN THIS FILE': 'NO HAY SNPS DEL PANEL EN ESTE ARCHIVO',
+  'PANEL MISSING': 'FALTA EL PANEL',
+  'WORKER FAILED': 'FALLÓ EL CÁLCULO',
+  'PATERNAL LINE (Y)': 'LÍNEA PATERNA (Y)',
+  'MATERNAL LINE (mtDNA)': 'LÍNEA MATERNA (mtDNA)',
+  'NOT IN THIS FILE': 'NO ESTÁ EN ESTE ARCHIVO',
+  'NO DERIVED MARKER ON THIS TREE': 'NINGÚN MARCADOR DEFINIDOR ESTÁ EN ESTADO DERIVADO',
+  'CONFLICTING MARKERS': 'MARCADORES EN CONFLICTO',
+  'Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.':
+    'Haplogrupo grueso, con los marcadores que trae este archivo. Un chip no llega a la rama terminal. No se guardó ni se envió nada.',
+  'The raw-file reading is not a vendor test.': 'La lectura del archivo crudo no es un test de un proveedor.',
+  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region, and that reference, like the Oceanian one, is a small public sample.':
+    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa queda en un solo bloque: estos marcadores no separan el noroeste del sur. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia, y esa referencia, como la oceánica, es una muestra pública chica.',
+  'Supervised admixture on published ancestry SNPs, using public aggregate frequencies. Computed in the browser from your file.':
+    'Mezcla supervisada sobre SNPs de ancestría publicados, con frecuencias agregadas públicas. Se calcula en el navegador a partir de tu archivo.',
   'CLEAR': 'BORRAR',
-  'Summary percentages only, never raw genotype files. Read in this browser: nothing is stored or sent.':
-    'Solo los porcentajes del resumen, nunca archivos de genotipo crudos. Se lee en este navegador: no se guarda ni se envía nada.',
+  'Paste a vendor summary, or load your own raw genotype file. Either one is read only in this browser: never uploaded, never stored.':
+    'Pegá un resumen del proveedor, o cargá tu archivo de genotipo crudo. Las dos cosas se leen solo en este navegador: no se suben y no se guardan.',
   'MAP // YOUR DNA SUMMARY BY BROAD REGION': 'MAPA // TU RESUMEN DE ADN POR REGIÓN AMPLIA',
   'Map source': 'Fuente del mapa',
   'EUROPE, ENLARGED': 'EUROPA, AMPLIADA',
@@ -238,19 +281,20 @@ export default {
   'Europe, enlarged': 'Europa ampliada',
 
   // face + DNA only (surname and grandparents removed from the site)
-  'STEP 2 // DNA SUMMARY (OPTIONAL)': 'PASO 2 // RESUMEN DE ADN (OPCIONAL)',
+  'STEP 2 // DNA REFERENCE (OPTIONAL)': 'PASO 2 // REFERENCIA DE ADN (OPCIONAL)',
   'STEP 3 // VERDICT': 'PASO 3 // VEREDICTO',
-  ". Crucible puts that machine on trial. It measures how much a face actually says about ancestry against a commercial DNA ethnicity summary used as the reference, and whether it beats simply guessing the country's average.": '. Crucible pone a esa máquina en el banquillo. Mide cuánto dice de verdad una cara sobre la ascendencia contra un resumen étnico de un test de ADN comercial usado como referencia, y si le gana a simplemente adivinar el promedio del país.',
-  "Two witnesses, one reference. The face and the country's average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.": 'Dos testigos, una referencia. La cara y el promedio del país dan regiones amplias con intervalos. El veredicto contrasta los dos con el resumen de ADN: una cara solo vale algo si le gana al promedio.',
+  ". Crucible puts that machine on trial. It measures how much a face actually says about ancestry against a commercial DNA ethnicity summary used as the reference, and whether it beats simply guessing a population average.": '. Crucible pone a esa máquina en el banquillo. Mide cuánto dice de verdad una cara sobre la ascendencia contra un resumen étnico de un test de ADN comercial usado como referencia, y si le gana a simplemente adivinar un promedio de población.',
+  "Two witnesses, one reference. The face and a population average each give broad regions with intervals. The verdict checks both against the DNA summary: a face is only worth something if it beats the average.": 'Dos testigos, una referencia. La cara y un promedio de población dan regiones amplias con intervalos. El veredicto contrasta los dos con el resumen de ADN: una cara solo vale algo si le gana al promedio.',
   'WHERE YOUR FAMILY CAME FROM': 'DE DÓNDE VINO TU FAMILIA',
-  "A face does not record where anyone was born. Within Europe it can't tell south from north; your DNA summary can.": 'Una cara no registra dónde nació nadie. Dentro de Europa no distingue el sur del norte; tu resumen de ADN sí.',
+  "A face does not record where anyone was born. Within Europe it can't tell south from north; a vendor summary can.": 'Una cara no registra dónde nació nadie. Dentro de Europa no distingue el sur del norte; un resumen del proveedor sí.',
   'Often invisible to the eye. We only ever report broad Indigenous American ancestry, never a specific people.': 'Muchas veces invisible a la vista. Solo informamos ascendencia indígena americana en general, nunca un pueblo en particular.',
   'Consenting people: live face result and DNA summary': 'Personas que dan su consentimiento: resultado de la cara en vivo y resumen de ADN',
   'Calibrated face intervals, checked against the DNA cases': 'Intervalos de la cara calibrados, contrastados con los casos de ADN',
-  'Faces never leave the browser and are never stored. With separate, explicit consent, research keeps only the predicted vector and the DNA region vector: no images, no embeddings.': 'Las caras nunca salen del navegador y nunca se guardan. Con un consentimiento aparte y explícito, la investigación guarda solo el vector predicho y el vector de regiones del ADN: ni imágenes ni embeddings.',
-  'Country average': 'Promedio del país',
-  'COUNTRY AVERAGE': 'PROMEDIO DEL PAÍS',
-  'Knows nothing about you: just the Argentine average, with its spread. The face has to beat this.': 'No sabe nada de vos: solo el promedio argentino, con su dispersión. La cara tiene que ganarle a esto.',
+  'Faces, report text, screenshots and raw genotype files never leave the browser and are never stored.':
+    'Las caras, el texto del informe, las capturas y los archivos de genotipo crudo nunca salen del navegador y nunca se guardan.',
+  'Population average': 'Promedio de población',
+  'POPULATION AVERAGE': 'PROMEDIO DE POBLACIÓN',
+  'Knows nothing about you: just the average of an admixed population, with its spread. The face has to beat this.': 'No sabe nada de vos: solo el promedio de una población mezclada, con su dispersión. La cara tiene que ganarle a esto.',
 
   // step 4 + matrix
   'STEP 4 // VERDICT': 'PASO 4 // VEREDICTO',
@@ -315,7 +359,8 @@ export default {
 
   // methods
   'METHODS & LIMITATIONS': 'MÉTODOS Y LÍMITES',
-  'Stub. The full model card will be published before the code is.': 'Borrador. La ficha completa del modelo se va a publicar antes que el código.',
+  'In progress. Not a finished model card: the table is what is running today, and the limits below are the ones already known.':
+    'En curso. No es una ficha de modelo terminada: la tabla es lo que está corriendo hoy, y los límites de abajo son los que ya se conocen.',
   'STAGE 0 // STATUS': 'ETAPA 0 // ESTADO',
   'FACE MODEL': 'MODELO DE CARA',
   'FairFace ResNet34, evaluated for accuracy and calibration (ECE, reliability diagrams) per group':
@@ -337,7 +382,7 @@ export default {
   'Different reference panels and categories give the same person different summaries. The reference is itself an estimate.':
     'Distintos paneles de referencia y categorías le dan a la misma persona resúmenes distintos. La referencia también es una estimación.',
   'DNA testers are a biased sample.': 'Quienes se hacen un test de ADN son una muestra sesgada.',
-  'The people who buy a test are not representative of Argentina, or of anywhere.': 'La gente que compra un test no representa a la Argentina, ni a ningún lugar.',
+  'The people who buy a test are not representative of any country.': 'La gente que compra un test no representa a ningún país.',
   'Broad regions only.': 'Solo regiones amplias.',
   'Outputs are broad regions with calibrated intervals, never fine-grained percentages.': 'Los resultados son regiones amplias con intervalos calibrados, nunca porcentajes finos.',
   'Privacy by construction.': 'Privacidad por diseño.',

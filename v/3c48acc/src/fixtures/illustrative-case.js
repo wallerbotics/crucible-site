@@ -6,7 +6,7 @@
 // report, already mapped to the broad schema (see src/regions.js, generated from the Python schema).
 
 export const ILLUSTRATIVE_CASE = {
-  id: 'AR-DEMO-000',
+  id: 'DEMO-000',
   label: 'Illustrative case',
   dna: {
     vendor: '[vendor]',
@@ -21,8 +21,8 @@ export const ILLUSTRATIVE_CASE = {
     },
     {
       id: 'average',
-      label: 'Country average',
-      note: 'Knows nothing about you: just the Argentine average, with its spread. The face has to beat this.',
+      label: 'Population average',
+      note: 'Knows nothing about you: just the average of an admixed population, with its spread. The face has to beat this.',
       intervals: { EUR: [45, 85], MENA: [0, 6], AMR: [12, 50], SSA: [1, 9], EAS: [0, 2], SAS: [0, 2], OCE: [0, 1], UNA: [0, 3] },
     },
   ],
