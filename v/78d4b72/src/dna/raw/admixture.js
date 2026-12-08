@@ -170,6 +170,7 @@ function percentile(sorted, p) {
   return sorted[lo] * (1 - (x - lo)) + sorted[hi] * (x - lo);
 }
 
+
 /** Largest-remainder rounding so the displayed percents sum to 100. */
 export function toPercents(q) {
   const scaled = q.map((x) => x * 100);
@@ -221,30 +222,31 @@ export function estimate(panel, dosage, opts = {}) {
     : prune(P, g, best, { ...opts, alleles });
   const kept = pruned.active;
   const start = pruned.q.map((x, j) => (kept[j] ? x : 0));
+  // A small Oceania slice beside Indigenous American is the known confusion
+  // between those two thin East-Eurasian references. Fold it into the Americas.
+  const fold = (q) => foldOceania(q, panel.regions);
+  const qFull = fold(pruned.q.map((x, j) => (kept[j] ? x : 0)));
   const boots = [];
   for (let b = 0; b < bootstraps; b++) {
     const idx = Array.from({ length: overlap }, () => Math.floor(rnd() * overlap));
-    const Pb = idx.map((i) => P[i]);
-    const gb = idx.map((i) => g[i]);
-    boots.push(em(Pb, gb, start, 40, 1e-6, kept).q);
+    const qBoot = em(idx.map((i) => P[i]), idx.map((i) => g[i]), start, 40, 1e-6, kept).q;
+    boots.push(fold(qBoot));
   }
-  const point = toPercents(pruned.q);
-  for (let j = 0; j < k; j++) if (!kept[j]) point[j] = 0;
-  // Largest-remainder can hand a dropped region a percent when the rest are integers.
+  const point = toPercents(qFull);
   const drift = 100 - point.reduce((a, b) => a + b, 0);
   if (drift !== 0) {
     let give = 0;
-    for (let j = 1; j < k; j++) if (kept[j] && point[j] >= point[give]) give = j;
+    for (let j = 1; j < k; j++) if (point[j] >= point[give]) give = j;
     point[give] += drift;
   }
   const rawPoint = toPercents(rawQ);
   const suppressed = panel.regions.map((id, j) => ({ id, pct: rawPoint[j] }))
     .filter((row, j) => !kept[j] && row.pct >= 8);
   const intervals = panel.regions.map((id, j) => {
-    if (!kept[j]) return { id, pct: 0, lo: 0, hi: 0 };
     const col = boots.map((q) => q[j] * 100).sort((a, b) => a - b);
     const lo = Math.max(0, Math.round(percentile(col, 0.1)));
     const hi = Math.min(100, Math.round(percentile(col, 0.9)));
+    if (!(point[j] > 0)) return { id, pct: 0, lo: 0, hi: 0 };
     return { id, pct: point[j], lo: Math.min(lo, point[j]), hi: Math.max(hi, point[j]) };
   });
   return {
@@ -252,7 +254,17 @@ export function estimate(panel, dosage, opts = {}) {
     overlap,
     panelSize: panel.snps.length,
     intervals,
-    q: pruned.q,
+    q: qFull,
     suppressed,
   };
+}
+
+function foldOceania(q, regions) {
+  const o = regions.indexOf('OCE');
+  const a = regions.indexOf('AMR');
+  if (o < 0 || a < 0 || !(q[o] > 0) || q[o] >= 0.12 || !(q[a] > q[o])) return q;
+  const next = q.slice();
+  next[a] += next[o];
+  next[o] = 0;
+  return next;
 }

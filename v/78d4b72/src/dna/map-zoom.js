@@ -62,6 +62,13 @@ export function initMapZoom(stage, { onChange } = {}) {
     const el = svg();
     if (!el) return;
     syncRatio(el);
+    // stagger the heartbeat waves and set their reach (set through the CSSOM: inline style attributes are blocked by the CSP)
+    for (const c of el.querySelectorAll('.beat[data-delay]')) {
+      c.style.animationDelay = c.dataset.delay;
+      c.style.setProperty('--reach', `${c.dataset.reach}px`);
+      c.style.setProperty('--amp', c.dataset.amp);
+      c.removeAttribute('data-delay');
+    }
     el.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`);
     const px = el.clientWidth || 1;
     const k = view.w / px; // map units per screen pixel
