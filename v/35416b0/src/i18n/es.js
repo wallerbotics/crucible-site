@@ -199,8 +199,8 @@ export default {
   'READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.':
     'LISTO. COMPARÁ LOS NÚMEROS CON TU INFORME: EL RECONOCIMIENTO DE TEXTO PUEDE LEER MAL ALGÚN DÍGITO. PODÉS EDITAR EL TEXTO Y VOLVER A MAPEAR.',
   'COULD NOT READ THE SCREENSHOT: ': 'NO SE PUDO LEER LA CAPTURA: ',
-  'Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.':
-    'Solo tu propio archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip o .gz). Se lee en este navegador: no se sube y no se guarda. No se envía nada.',
+  'Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .vcf, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.':
+    'Solo tu propio archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .vcf, .zip o .gz). Se lee en este navegador: no se sube y no se guarda. No se envía nada.',
   'OR YOUR RAW GENOTYPE FILE': 'O TU ARCHIVO DE GENOTIPO CRUDO',
   'LOAD RAW FILE': 'CARGAR ARCHIVO CRUDO',
   'DISCARD FILE': 'DESCARTAR ARCHIVO',
@@ -208,8 +208,8 @@ export default {
   'READING THE FILE IN THIS BROWSER…': 'LEYENDO EL ARCHIVO EN ESTE NAVEGADOR…',
   'TOO FEW PANEL SNPS': 'MUY POCOS SNPS DEL PANEL',
   'THAT FILE HAS NO DATA LINES TO READ.': 'ESE ARCHIVO NO TIENE RENGLONES DE DATOS PARA LEER.',
-  'THIS IS A VCF (BIG Y AND SIMILAR). THIS PAGE READS THE TABLE FORMATS: .TXT OR .CSV FROM 23ANDME, ANCESTRYDNA, MYHERITAGE OR FAMILYTREEDNA.':
-    'ESTO ES UN VCF (BIG Y Y SIMILARES). ESTA PÁGINA LEE LOS FORMATOS DE TABLA: .TXT O .CSV DE 23ANDME, ANCESTRYDNA, MYHERITAGE O FAMILYTREEDNA.',
+  'THIS VCF HAS NO MARKER THIS COARSE TREE CARRIES. A BIG Y VCF USUALLY DOES: CHECK IT IS THE VARIANT FILE, NOT A REGIONS OR COVERAGE FILE.':
+    'ESTE VCF NO TRAE NINGÚN MARCADOR DE ESTE ÁRBOL GRUESO. UN VCF DE BIG Y SUELE TRAERLOS: FIJATE QUE SEA EL ARCHIVO DE VARIANTES Y NO UNO DE REGIONES O DE COBERTURA.',
   'THIS LOOKS LIKE A Y-STR RESULT (DYS MARKERS, REPEAT COUNTS). A HAPLOGROUP NEEDS SNP RESULTS, NOT STRS. IN FAMILYTREEDNA, EXPORT FROM HAPLOTREE & SNPS, NOT FROM THE Y-STR PAGE.':
     'ESTO PARECE UN RESULTADO Y-STR (MARCADORES DYS, CONTEOS DE REPETICIONES). UN HAPLOGRUPO NECESITA RESULTADOS DE SNP, NO DE STR. EN FAMILYTREEDNA, EXPORTÁ DESDE HAPLOTREE & SNPS, NO DESDE LA PÁGINA DE Y-STR.',
   'YOUR FILE NAMES SNPS IN THE MODERN STYLE (BY, FGC, FT...). THIS COARSE TREE ONLY CARRIES THE CLASSIC NAMES SUCH AS M269, SO NOTHING MATCHED. IT NEEDS THE OLDER NAMES, A CHROMOSOME AND POSITION COLUMN, OR RSIDS.':
@@ -220,6 +220,70 @@ export default {
   'ON THE MTDNA': 'EN EL MTDNA',
   'TESTED AND REJECTED, THE GENOTYPES FIT WITHOUT THEM': 'PROBADAS Y DESCARTADAS, LOS GENOTIPOS AJUSTAN SIN ELLAS',
   'THEIR PERCENTAGES ARE NOT SHOWN: THEY COME FROM THE FIT THAT WAS REJECTED.': 'NO SE MUESTRAN SUS PORCENTAJES: SALEN DEL AJUSTE QUE SE DESCARTÓ.',
+  "Blue or light eyes":
+    "Ojos azules o claros",
+  "Brown eyes":
+    "Ojos marrones",
+  "Coriander / cilantro tasting soapy":
+    "Que el cilantro sepa a jabón",
+  "Dry, flaky, grey earwax; little or no underarm odour":
+    "Cerumen seco, escamoso, gris; poco o nada de olor axilar",
+  "EVIDENCE":
+    "EVIDENCIA",
+  "Earwax type and underarm odour":
+    "Tipo de cerumen y olor axilar",
+  "Eye colour":
+    "Color de ojos",
+  "Intermediate: a little less likely than CC":
+    "Intermedio: algo menos propensa que CC",
+  "Lactase non-persistent: lactase activity usually falls after childhood":
+    "Sin persistencia de lactasa: la actividad suele caer después de la infancia",
+  "Lactase persistence (digesting milk as an adult)":
+    "Persistencia de lactasa (digerir leche de adulta)",
+  "Lactase persistent: can normally digest milk as an adult":
+    "Con persistencia de lactasa: normalmente podés digerir leche de adulta",
+  "Least likely to smell it, though most people with this genotype still can: 43% could not":
+    "La menos propensa a olerlo, aunque la mayoría con este genotipo sí puede: 43% no podía",
+  "MODERATE":
+    "MEDIA",
+  "SOME MARKERS WERE READ ON THE OPPOSITE STRAND AND FLIPPED BACK.":
+    "ALGUNOS MARCADORES VENÍAN EN LA HEBRA OPUESTA Y SE DIERON VUELTA.",
+  "STRONG":
+    "FUERTE",
+  "Slightly less likely than average to say cilantro tastes soapy":
+    "Un poco menos propensa que el promedio a sentir el cilantro jabonoso",
+  "Slightly more likely than average to say cilantro tastes soapy":
+    "Un poco más propensa que el promedio a sentir el cilantro jabonoso",
+  "Smelling asparagus metabolites in urine":
+    "Oler los espárragos en la orina",
+  "TRAIT":
+    "RASGO",
+  "TRAITS // WHAT YOUR DNA DOES PREDICT WELL":
+    "RASGOS // LO QUE TU ADN SÍ PREDICE BIEN",
+  "These are among the handful of human traits where one variant really does predict well. Most traits are polygenic and environmental, and ancestry is not like this at all: no single marker tells you where someone is from.":
+    "Son de los poquísimos rasgos humanos donde una sola variante predice bien. La mayoría son poligénicos y ambientales, y la ascendencia no se parece en nada a esto: ningún marcador solo dice de dónde es alguien.",
+  "Usually able to smell it: 26% could not":
+    "Normalmente podés olerlo: 26% no podía",
+  "Usually able to smell it: 29% could not":
+    "Normalmente podés olerlo: 29% no podía",
+  "Usually brown, often intermediate (green or hazel); the least predictable genotype":
+    "Casi siempre marrones, a veces intermedios (verdes o avellana); el genotipo menos predecible",
+  "WEAK":
+    "DÉBIL",
+  "WHAT IT PREDICTS":
+    "QUÉ PREDICE",
+  "Wet earwax; produces the usual underarm odour":
+    "Cerumen húmedo; olor axilar habitual",
+  "Wet, sticky, yellow-brown earwax; produces the usual underarm odour":
+    "Cerumen húmedo, pegajoso, amarillo-marrón; olor axilar habitual",
+  "YOURS":
+    "LO TUYO",
+  'READ INDIRECTLY': 'LECTURA INDIRECTA',
+  'European': 'Europea', 'East African': 'Africana oriental', 'Middle Eastern': 'Mesoriental',
+  'South Asian': 'Sudasiática', 'African': 'Africana',
+  'WHERE IT IS FREQUENT TODAY': 'DÓNDE ES FRECUENTE HOY',
+  'BRANCH AGE': 'ANTIGÜEDAD DE LA RAMA',
+  'about': 'unos',
   'HAPLOGROUP ONLY': 'SOLO HAPLOGRUPO',
   'NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.':
     'ESTE ARCHIVO NO TIENE LOS MARCADORES AUTOSÓMICOS DEL PANEL, ASÍ QUE NO HAY PORCENTAJES POR REGIÓN. EL HAPLOGRUPO DE ARRIBA ES LA LECTURA GRUESA DE LOS MARCADORES QUE SÍ TRAE. EL MAPA NECESITA EL ARCHIVO CRUDO COMPLETO DEL CHIP.',

@@ -1,4 +1,4 @@
-import { t, translateTree, switchLang, restoreReadingPosition, lang } from './i18n/i18n.js';
+import { t, translateTree, switchLang, restoreReadingPosition, onLangChange, lang } from './i18n/i18n.js';
 import { startNetwork } from './background/network.js';
 import { checkFacePipeline, initFacePipeline, inferFaceWitness, FaceRefusal } from './model/face-pipeline.js';
 import { FACE_CONFIG } from './model/config.js';
@@ -229,6 +229,8 @@ let dnaRows = [];
 let dnaSource = 'vendor'; // 'vendor' summary, or 'raw' file computed in the browser
 // null until a raw file is read; false when the panel cannot tell the European groups apart.
 let rawEuropeSplit = null;
+// the last raw-file result, so a language switch can redraw it without re-reading the file
+let lastRaw = null;
 let mapMode = 'dna';
 let lastFace = null; // the step-1 result, in memory only
 let rawWorker = null;
@@ -247,7 +249,7 @@ function explainUnreadable(shape) {
   const lines = shape ? shape.lines : 0;
   if (!lines) return t('THAT FILE HAS NO DATA LINES TO READ.');
   if (shape.vcf) {
-    return `${t('THIS IS A VCF (BIG Y AND SIMILAR). THIS PAGE READS THE TABLE FORMATS: .TXT OR .CSV FROM 23ANDME, ANCESTRYDNA, MYHERITAGE OR FAMILYTREEDNA.')} ${t('LINES READ')}: ${lines}.`;
+    return `${t('THIS VCF HAS NO MARKER THIS COARSE TREE CARRIES. A BIG Y VCF USUALLY DOES: CHECK IT IS THE VARIANT FILE, NOT A REGIONS OR COVERAGE FILE.')} ${t('LINES READ')}: ${lines}.`;
   }
   if (shape.str > 20 && shape.classicSnp < 5) {
     return `${t('THIS LOOKS LIKE A Y-STR RESULT (DYS MARKERS, REPEAT COUNTS). A HAPLOGROUP NEEDS SNP RESULTS, NOT STRS. IN FAMILYTREEDNA, EXPORT FROM HAPLOTREE & SNPS, NOT FROM THE Y-STR PAGE.')} ${t('LINES READ')}: ${lines}.`;
@@ -323,11 +325,96 @@ function refreshMap() {
   $('#dna-state').textContent = t('MAPPED');
 }
 
+// Benign traits: the other half of the thesis. DNA predicts these well; a face predicts
+// ancestry badly. Shown as text, with the confidence the sources support, never as a verdict.
+function renderTraits(calls) {
+  const box = $('#raw-traits');
+  if (!box) return;
+  const spec = rawPanel && rawPanel.traits;
+  const read = (calls || []).filter((c) => c.state === 'read');
+  if (!spec || !read.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const byId = new Map(spec.traits.map((x) => [x.id, x]));
+  const rows = read.map((c) => {
+    const x = byId.get(c.id) || {};
+    const conf = t(c.confidence === 'high' ? 'STRONG' : c.confidence === 'moderate' ? 'MODERATE' : 'WEAK');
+    // say when the reading came from a neighbour, or from a variant of another population
+    const tags = [
+      c.indirect ? `<span class="tr-tag">${esc(t('READ INDIRECTLY'))}${c.agreement ? ` ${Math.round(c.agreement * 100)}%` : ''}</span>` : '',
+      c.population && c.role === 'alternate' ? `<span class="tr-tag">${esc(t(c.population))}</span>` : '',
+    ].filter(Boolean).join(' ');
+    return `<tr class="tr-${esc(c.confidence)}">
+      <td>${esc(t(x.name || c.id))}</td>
+      <td class="num"><code>${esc(c.genotype)}</code></td>
+      <td>${esc(t(c.result))}${tags ? `<br>${tags}` : ''}</td>
+      <td class="num"><span class="tr-conf">${esc(conf)}</span></td>
+    </tr>`;
+  }).join('');
+  const missing = (calls || []).length - read.length;
+  box.hidden = false;
+  box.innerHTML = `<p class="lbl">${esc(t('TRAITS // WHAT YOUR DNA DOES PREDICT WELL'))}</p>`
+    + `<table class="tr-table"><tr><th>${esc(t('TRAIT'))}</th><th class="num">${esc(t('YOURS'))}</th>`
+    + `<th>${esc(t('WHAT IT PREDICTS'))}</th><th class="num">${esc(t('EVIDENCE'))}</th></tr>${rows}</table>`
+    + `<p class="note">${esc(t(spec.caveat))}`
+    + (missing ? ` ${esc(t('NOT IN THIS FILE'))}: ${missing}.` : '')
+    + (read.some((c) => c.flipped) ? ` ${esc(t('SOME MARKERS WERE READ ON THE OPPOSITE STRAND AND FLIPPED BACK.'))}` : '')
+    + `</p>`;
+}
+
+// A flag is a visual aid for finding the country, not a verdict: these lineages are
+// thousands of years older than any modern country. The caveat below the list says so.
+const flagOf = (iso2) => (/^[A-Z]{2}$/.test(iso2)
+  ? String.fromCodePoint(...[...iso2].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
+  : '');
+
+let regionNames = null;
+/** Country names come from the browser in the page language, so they need no dictionary. */
+function countryName(iso2, fallback) {
+  try {
+    regionNames ??= new Intl.DisplayNames([lang === 'es' ? 'es' : 'en'], { type: 'region' });
+    return regionNames.of(iso2) || fallback;
+  } catch { return fallback; }
+}
+
+/** "Spain (regional samples)" -> the qualifier only, which is what needs translating. */
+const qualifierOf = (place) => (place.match(/\(([^)]*)\)$/) || [])[1] || '';
+
+// Ten labels (N, C, D, R, I, F, H, K, J, T) exist on BOTH the paternal and the maternal
+// tree and mean different things, so the line is part of the key. Matching on the id alone
+// shows the wrong lineage's history.
+// Never show a reader prose in a language they did not ask for: if a sentence has no
+// translation yet, it is left out rather than shown in English. Numbers, flags and country
+// names are language-neutral (the browser localises the names), so those still show.
+const translated = (s) => lang === 'en' || t(s) !== s;
+
+function haploDetail(id, line) {
+  const info = rawPanel && rawPanel.haploInfo;
+  const row = info && info.haplogroups.find((x) => x.id === id && x.line === line);
+  if (!row) return '';
+  const age = row.age && row.age.yearsAgo
+    ? `<p class="hap-age">${esc(t('BRANCH AGE'))} ${esc(t('about'))} ${Number(row.age.yearsAgo).toLocaleString(lang)} ${esc(t('years'))}`
+      + (row.age.range ? ` <span class="dim">(${row.age.range.map((n) => Number(n).toLocaleString(lang)).join('–')})</span>` : '')
+      + `</p>`
+    : '';
+  const places = (row.frequent || []).map((f) => {
+    const q = qualifierOf(f.place);
+    return `<span class="hap-place"><span class="hap-flag">${flagOf(f.iso2)}</span>`
+      + `${esc(countryName(f.iso2, f.place))}`
+      + (q && translated(q) ? ` <span class="dim">(${esc(t(q))})</span>` : '')
+      + ` <b>${f.pct.join('–')}%</b></span>`;
+  }).join('');
+  const sum = translated(row.summary) ? `<p class="hap-sum">${esc(t(row.summary))}</p>` : '';
+  const note = row.note && translated(row.note) ? `<p class="note">${esc(t(row.note))}</p>` : '';
+  if (!sum && !age && !places) return '';
+  return `<div class="hap-detail">${sum}${age}`
+    + (places ? `<p class="lbl">${esc(t('WHERE IT IS FREQUENT TODAY'))}</p><div class="hap-places">${places}</div>` : '')
+    + note + `</div>`;
+}
+
 function renderHaplo(h) {
   const box = $('#raw-haplo');
   if (!box) return;
   if (!h) { box.hidden = true; box.innerHTML = ''; return; }
-  const line = (title, res) => {
+  const row = (title, res, which) => {
     if (!res || res.reason === 'NOT IN THIS FILE') {
       return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t('NOT IN THIS FILE'))}</p>`;
     }
@@ -336,10 +423,15 @@ function renderHaplo(h) {
     }
     const flag = res.conflict ? ` <span class="acc">${esc(t('CONFLICTING MARKERS'))}</span>` : '';
     const marker = res.marker ? ` <span class="dim">${esc(res.marker)}</span>` : '';
-    return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> <b>${esc(res.haplogroup)}</b>${marker}${flag}</p>`;
+    return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> <b>${esc(res.haplogroup)}</b>${marker}${flag}</p>`
+      + haploDetail(res.haplogroup, which);
   };
+  const info = rawPanel && rawPanel.haploInfo;
   box.hidden = false;
-  box.innerHTML = `${line('PATERNAL LINE (Y)', h.y)}${line('MATERNAL LINE (mtDNA)', h.mt)}<p class="note">${esc(t('Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.'))}</p>`;
+  box.innerHTML = `${row('PATERNAL LINE (Y)', h.y, 'y')}${row('MATERNAL LINE (mtDNA)', h.mt, 'mt')}`
+    + `<p class="note">${esc(t('Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.'))}`
+    + (info && translated(info.caveat) ? ` ${esc(t(info.caveat))}` : '')
+    + `</p>`;
 }
 function stopRawWorker() {
   if (rawWorker) { rawWorker.terminate(); rawWorker = null; }
@@ -351,16 +443,26 @@ function discardRawFile() {
   $('#raw-msg').textContent = '';
   $('#raw-discard').hidden = true;
   renderHaplo(null);
+  renderTraits(null);
+  lastRaw = null;
 }
 const rawLabel = Object.fromEntries(REGIONS.map((r) => [r.id, r.label]));
 async function loadRawPanel() {
   if (rawPanel) return rawPanel;
-  const [panelRes, treeRes] = await Promise.all([
+  const [panelRes, treeRes, traitRes, haploRes] = await Promise.all([
     fetch(new URL('./dna/raw/panel.json', import.meta.url)),
     fetch(new URL('./dna/raw/haplotree.json', import.meta.url)),
+    fetch(new URL('./dna/raw/traits.json', import.meta.url)),
+    fetch(new URL('./dna/raw/haplo-info.json', import.meta.url)),
   ]);
   if (!panelRes.ok || !treeRes.ok) throw new Error('PANEL MISSING');
-  rawPanel = { panel: await panelRes.json(), tree: await treeRes.json() };
+  rawPanel = {
+    panel: await panelRes.json(),
+    tree: await treeRes.json(),
+    // optional: a missing traits file must not stop the ancestry reading
+    traits: traitRes.ok ? await traitRes.json() : null,
+    haploInfo: haploRes.ok ? await haploRes.json() : null,
+  };
   return rawPanel;
 }
 $('#raw-discard').addEventListener('click', () => {
@@ -385,19 +487,21 @@ $('#raw-file').addEventListener('change', async (e) => {
   $('#dna-state').textContent = t('READING');
   setMsg(t('READING THE FILE IN THIS BROWSER…'));
   try {
-    const { panel, tree } = await loadRawPanel();
+    const { panel, tree, traits } = await loadRawPanel();
     const buffer = await file.arrayBuffer();
     rawWorker = new Worker(new URL('./dna/raw/worker.js', import.meta.url), { type: 'module' });
     const result = await new Promise((resolve, reject) => {
       rawWorker.onmessage = (ev) => resolve(ev.data);
       rawWorker.onerror = () => reject(new Error('WORKER FAILED'));
-      rawWorker.postMessage({ buffer, name: file.name, panel, tree, seed: 0xc0ffee }, [buffer]);
+      rawWorker.postMessage({ buffer, name: file.name, panel, tree, traits, seed: 0xc0ffee }, [buffer]);
     });
     stopRawWorker();
     const haploHit = result.haplogroups && (result.haplogroups.y?.haplogroup || result.haplogroups.mt?.haplogroup);
     if (!result.ok) {
       if (haploHit) {
+        lastRaw = result;
         renderHaplo(result.haplogroups);
+        renderTraits(result.traits);
         setMsg(t('NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.'));
         $('#dna-state').textContent = t('HAPLOGROUP ONLY');
         $('#raw-discard').hidden = false;
@@ -438,7 +542,9 @@ $('#raw-file').addEventListener('change', async (e) => {
         : '',
     ].filter(Boolean);
     setMsg(bits.join(' '));
+    lastRaw = result;
     renderHaplo(result.haplogroups);
+    renderTraits(result.traits);
     $('#raw-discard').hidden = false;
     $('#dna-state').textContent = t('RAW FILE');
     $('#dna-map-wrap').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -515,10 +621,29 @@ drawKaryogram();
 // --- motion toggle + terminal-style labels -----------------------------------
 const langBtn = $('#lang-toggle');
 langBtn.textContent = lang === 'es' ? 'ES' : 'EN';
+// Switching is in place now: no reload, so nothing is lost and nothing has to be asked.
+// The page blurs out, swaps language underneath, and types itself back in.
 langBtn.addEventListener('click', () => {
-  // results live in memory only, so a reload clears them: ask first
-  if ((lastFace || dnaRows.length) && !window.confirm(t('Switching language reloads the page and clears your result (it is never stored). Continue?'))) return;
-  switchLang();
+  if (langBtn.disabled) return;
+  const erase = !reducedMotion();
+  const run = () => {
+    const next = switchLang();
+    langBtn.textContent = next === 'es' ? 'ES' : 'EN';
+    document.body.classList.remove('lang-erase');
+    if (erase) typewriter(document.body, { again: true, msPerChar: 6, maxBlockMs: 420, staggerMs: 12, maxDelayMs: 260 });
+    langBtn.disabled = false;
+  };
+  if (!erase) { run(); return; }
+  langBtn.disabled = true;
+  document.body.classList.add('lang-erase');
+  setTimeout(run, 220);
+});
+
+// Anything rendered from a result has to come back in the new language.
+onLangChange(() => {
+  if (lastFace) renderFaceResult(lastFace);
+  if (dnaRows.length) { renderRows(); refreshMap(); }
+  if (lastRaw) { renderHaplo(lastRaw.haplogroups); renderTraits(lastRaw.traits); }
 });
 translateTree(); // after everything above has rendered, before the typing starts
 // The first screen types slower and in sequence, like a terminal printing a case file;
