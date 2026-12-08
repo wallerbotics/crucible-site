@@ -146,7 +146,16 @@ export default {
   // age
   "I'M 18 OR OLDER": 'TENGO 18 AÑOS O MÁS',
   'YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)': 'TU EDAD, PARA PUNTUAR A LA MÁQUINA (OPCIONAL, NO SE GUARDA)',
-  'READING 1 // AGE': 'LECTURA 1 // EDAD',
+  'READING 1 // APPARENT AGE': 'LECTURA 1 // EDAD APARENTE',
+  'LOOKS ABOUT': 'APARENTÁS UNOS',
+  'The model learned from people guessing ages in photos, not from documents. It predicts how old you look to a stranger, not how old you are.':
+    'El modelo aprendió de personas adivinando edades en fotos, no de documentos. Predice los años que aparentás para un desconocido, no los que tenés.',
+  'years against what the annotators guessed, the same for every group.':
+    'años respecto de lo que adivinaron los anotadores, igual para todos los grupos.',
+  'It': '', 'reads you': 'te lee',
+  'younger than you are': 'más joven de lo que sos',
+  'older than you are': 'más grande de lo que sos',
+  'reads your age exactly': 'te lee la edad exacta',
   'SOMETHING A FACE DOES SHOW': 'ALGO QUE UNA CARA SÍ MUESTRA',
   'READING 2 // ORIGIN': 'LECTURA 2 // ORIGEN',
   'WHAT THE APPS SELL': 'LO QUE VENDEN LAS APPS',
@@ -744,6 +753,21 @@ export default {
     "Esto no le permite a nadie reconstruir ni identificar una cara. No hay publicado efecto por marcador ni varianza explicada para este rasgo, así que las únicas cifras honestas son las del modelo completo, y la dirección de acá se lee del signo de un coeficiente de forest plot junto con la escala baja-media-alta del trabajo, y no de ninguna frase. El rasgo se puntuó en una escala de tres puntos a partir de fotos, y solo en varones, porque la mayoría de las mujeres entrevistadas se habían modificado las cejas: o sea que en mujeres esto directamente no se midió. El alelo está casi fijado en europeos (99,5%), lo que significa que no distingue a casi nadie de ascendencia europea.",
   "This does not let anyone reconstruct or identify a face. The gap between a heritability of 0.74 and a model that reaches 10.45% is the widest in the study, which is a plain statement that almost all of this trait is unaccounted for. No per-SNP figure is published and the direction is read off the sign of a forest-plot coefficient, not from a sentence. The trait was scored none/medium/high from photographs in men only. One caution about the marker itself: the paper's text names rs2395845 as the strongest signal in this region while its tables and figures use rs2218065 throughout, and rs2395845 appears nowhere in the tables with a P-value, so rs2218065 is used here as the only version of the association that is actually reported in full.":
     "Esto no le permite a nadie reconstruir ni identificar una cara. La brecha entre una heredabilidad de 0,74 y un modelo que llega al 10,45% es la más grande del estudio, lo que dice lisa y llanamente que casi todo este rasgo queda sin explicar. No hay cifra publicada por marcador y la dirección se lee del signo de un coeficiente de forest plot, no de una frase. El rasgo se puntuó como nada/media/alta a partir de fotos, solo en varones. Una advertencia sobre el marcador mismo: el texto del trabajo nombra rs2395845 como la señal más fuerte de esa región, mientras que sus tablas y figuras usan rs2218065 en todo, y rs2395845 no aparece en ninguna tabla con un valor P; por eso acá se usa rs2218065, que es la única versión de la asociación que está reportada completa.",
+  'NO MARKER THIS TREE CARRIES': 'NINGÚN MARCADOR DE ESTE ÁRBOL',
+  'rows read': 'renglones leídos',
+  'LOCAL': 'LOCAL', 'KEPT': 'GUARDADA',
+  'KEEP THIS READING IN THIS BROWSER': 'GUARDAR ESTA LECTURA EN ESTE NAVEGADOR',
+  'DELETE WHAT IS KEPT': 'BORRAR LO GUARDADO',
+  'KEPT IN THIS BROWSER. IT IS NOT UPLOADED, BUT ANYONE WHO CAN OPEN THIS BROWSER CAN READ IT. THE FILE ITSELF WAS NOT KEPT.':
+    'GUARDADA EN ESTE NAVEGADOR. NO SE SUBE A NINGÚN LADO, PERO CUALQUIERA QUE PUEDA ABRIR ESTE NAVEGADOR LA PUEDE LEER. EL ARCHIVO EN SÍ NO SE GUARDÓ.',
+  'THIS BROWSER WOULD NOT STORE IT (PRIVATE MODE, OR NO ROOM).': 'ESTE NAVEGADOR NO LA QUISO GUARDAR (MODO PRIVADO, O SIN ESPACIO).',
+  'DELETED FROM THIS BROWSER.': 'BORRADA DE ESTE NAVEGADOR.',
+  'A READING KEPT IN THIS BROWSER, PUT BACK ON SCREEN.': 'UNA LECTURA GUARDADA EN ESTE NAVEGADOR, PUESTA DE NUEVO EN PANTALLA.',
+  'THE FILE WAS NOT KEPT: LOAD IT AGAIN TO RECOMPUTE.': 'EL ARCHIVO NO SE GUARDÓ: VOLVÉ A CARGARLO PARA RECALCULAR.',
+  'NO Y CHROMOSOME IN THIS FILE': 'ESTE ARCHIVO NO TRAE CROMOSOMA Y',
+  "The paternal line is read from a father's or a brother's file.": 'La línea paterna se lee del archivo de tu papá o de un hermano.',
+  "This browser can't use the graphics acceleration the face detector needs. Turn on hardware acceleration in the browser's settings and reload, or try another browser.":
+    'Este navegador no puede usar la aceleración gráfica que necesita el detector de caras. Activá la aceleración por hardware en la configuración del navegador y recargá, o probá con otro navegador.',
   'HAPLOGROUP ONLY': 'SOLO HAPLOGRUPO',
   'NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.':
     'ESTE ARCHIVO NO TIENE LOS MARCADORES AUTOSÓMICOS DEL PANEL, ASÍ QUE NO HAY PORCENTAJES POR REGIÓN. EL HAPLOGRUPO DE ARRIBA ES LA LECTURA GRUESA DE LOS MARCADORES QUE SÍ TRAE. EL MAPA NECESITA EL ARCHIVO CRUDO COMPLETO DEL CHIP.',
