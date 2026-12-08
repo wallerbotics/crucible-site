@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/cc921d3/css/style.css">
-  <script type="module" src="v/cc921d3/src/main.js"></script>
+  <link rel="stylesheet" href="v/336c0d7/css/style.css">
+  <script type="module" src="v/336c0d7/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -215,9 +215,16 @@ Indigenous Americas—Andean 22%"></textarea>
             <button type="button" class="seg-btn" data-mode="face" aria-pressed="false">FACE</button>
           </span>
         </div>
-        <div class="dna-map">
+        <div class="map-stage">
           <figure class="map-world" id="map-world"></figure>
-          <figure class="map-europe"><figcaption class="lbl">EUROPE, ENLARGED</figcaption><div id="map-europe"></div></figure>
+          <div class="map-ctl" role="group" aria-label="Map zoom">
+            <button type="button" class="map-btn" id="map-zin" aria-label="Zoom in">+</button>
+            <button type="button" class="map-btn" id="map-zout" aria-label="Zoom out">−</button>
+            <button type="button" class="map-btn" data-view="world">WORLD</button>
+            <button type="button" class="map-btn" data-view="europe">EUROPE</button>
+          </div>
+          <p class="map-read" id="map-zoom-read" aria-hidden="true">ZOOM 1.0×</p>
+          <p class="map-hint">SCROLL OR PINCH TO ZOOM · DRAG TO MOVE</p>
         </div>
         <div class="map-legend" id="map-legend"></div>
         <p class="map-totals" id="map-totals"></p>
@@ -291,7 +298,7 @@ Indigenous Americas—Andean 22%"></textarea>
           <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of any country.</li>
           <li><span>L-04</span><b>Broad regions only.</b> Outputs are broad regions with calibrated intervals, never fine-grained percentages.</li>
           <li><span>L-05</span><b>Privacy by construction.</b> Faces, report text, screenshots and raw genotype files never leave the browser and are never stored.</li>
-          <li><span>L-06</span><b>The raw-file reading is not a vendor test.</b> It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region. That reference and the Oceanian one are small public samples, so their frequencies are shrunk off 0 and 1, and a region is kept only when the genotypes fit worse without it. A shared East-Eurasian signal is not reported as Oceania unless the markers that distinguish Oceania support it.</li>
+          <li><span>L-06</span><b>The raw-file reading is not a vendor test.</b> It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region, and that reference, like the Oceanian one, is a small public sample.</li>
         </ol>
       </div>
     </section>

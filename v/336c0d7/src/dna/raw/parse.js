@@ -2,6 +2,8 @@
 // Every other line is discarded as it is seen. No genotype is kept unless its
 // rsID is on the panel. ClinVar sites are simply not on the panel.
 
+import { Gunzip } from './fflate.js';
+
 const COMPLEMENT = { A: 'T', T: 'A', C: 'G', G: 'C' };
 const RS = /rs\d+/i;
 const BASE = /[ACGT]/i;
@@ -10,12 +12,46 @@ function complement(base) {
   return COMPLEMENT[base] || '';
 }
 
+// new Response(decompressionStream).text() throws "Failed to fetch" on a large gzip
+// (the FamilyTreeDNA concatenated file). Read the stream directly.
+async function readStream(stream) {
+  const reader = stream.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.byteLength;
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
 /** Turn file bytes into text. Gzip and zip stay in this function; the caller drops the buffer. */
 export async function bytesToText(buffer, name = '') {
   const bytes = new Uint8Array(buffer);
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
+    // FamilyTreeDNA appends bytes after the gzip member. Reading the size from the
+    // end of the file yields 0 and the CSV comes out empty. Stream the member instead.
+    const chunks = [];
+    const gunzip = new Gunzip();
+    gunzip.ondata = (data) => { if (data && data.length) chunks.push(data); };
+    gunzip.push(bytes, true);
+    let total = 0;
+    for (const chunk of chunks) total += chunk.length;
+    const raw = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      raw.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return new TextDecoder('utf-8', { fatal: false }).decode(raw);
   }
   if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b) {
     const text = await unzipFirstTable(bytes);
@@ -32,7 +68,7 @@ function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 
 
 async function inflate(bytes) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  return readStream(stream);
 }
 
 /** First .txt or .csv entry. STORE and DEFLATE only. */
