@@ -224,19 +224,46 @@ export function fileShape(text) {
 }
 
 /**
- * Read the benign trait markers (web/src/dna/raw/traits.json) out of a raw file.
+ * Read the benign trait markers out of a raw file.
  *
  * Separate from the ancestry panel on purpose: these are not ancestry markers and must not
  * reach the estimator. Everything not on this short allow-list is discarded as it is read,
- * exactly as for the panel, and nothing clinical is on it.
+ * and nothing clinical is on it.
  *
- * Consumer files are written on the reference plus strand, which is the orientation
- * traits.json uses, but some exports flip. A genotype that matches no call is retried
- * complemented and the flip is reported, rather than guessed at silently.
+ * A trait carries several markers, because chips differ and because some traits have more
+ * than one cause:
+ *   primary   - the variant the trait is usually read from
+ *   alternate - a different causal variant, in another population. Lactase persistence
+ *               arose several times over; shipping only the European one answers
+ *               "non-persistent" to everyone else, which is a biased wrong answer.
+ *   proxy     - a neighbour inherited with the primary. Read indirectly, so its confidence
+ *               is capped and the page says the reading was indirect.
+ *
+ * combine "any-positive": the trait is present if ANY marker says so (lactase).
+ * combine "single" (default): the first marker that can be read wins, primary first.
+ *
+ * Files are usually written on the reference plus strand, which is what the table uses,
+ * but some exports flip. A genotype matching no call is retried complemented, and the flip
+ * is reported rather than guessed at.
  */
 export function readTraits(text, traits) {
-  const want = new Map();
-  for (const trait of traits.traits) for (const rs of trait.snps) want.set(rs.toLowerCase(), trait);
+  const spec = traits && (traits.traits || []);
+  const wanted = new Map();
+  for (const trait of spec) {
+    for (const m of markersOf(trait)) wanted.set(m.rsid.toLowerCase(), true);
+  }
+  const seen = readGenotypes(text, wanted);
+  return spec.map((trait) => resolveTrait(trait, seen));
+}
+
+/** Both schemas: v2 traits carry `markers`, v1 carried `snps` plus one set of `calls`. */
+function markersOf(trait) {
+  if (Array.isArray(trait.markers)) return trait.markers;
+  return (trait.snps || []).map((rsid) => ({ rsid, role: 'primary', strand: trait.strand, calls: trait.calls || [] }));
+}
+
+/** Genotypes for the wanted rsIDs only; every other line is dropped as it is read. */
+function readGenotypes(text, wanted) {
   const seen = new Map();
   const vcf = isVcfText(text);
   for (const rawLine of text.split(/\r?\n/)) {
@@ -245,7 +272,7 @@ export function readTraits(text, traits) {
     const rsid = (line.match(RS) || [])[0];
     if (!rsid) continue;
     const key = rsid.toLowerCase();
-    if (!want.has(key) || seen.has(key)) continue;
+    if (!wanted.has(key) || seen.has(key)) continue;
     const parts = line.split(/[\t,; ]+/).map((s) => s.replace(/^"|"$/g, ''));
     let bases = null;
     if (vcf) {
@@ -263,19 +290,72 @@ export function readTraits(text, traits) {
     }
     if (bases) seen.set(key, bases);
   }
+  return seen;
+}
 
-  const norm = (g) => [...g.toUpperCase()].sort().join('');
-  return traits.traits.map((trait) => {
-    const bases = trait.snps.length === 1 ? seen.get(trait.snps[0].toLowerCase()) : null;
-    if (!bases) return { id: trait.id, state: 'missing' };
-    let call = trait.calls.find((c) => norm(c.genotype) === norm(bases.join('')));
-    let flipped = false;
-    if (!call) {
-      const comp = bases.map((b) => COMPLEMENT[b] || b).join('');
-      call = trait.calls.find((c) => norm(c.genotype) === norm(comp));
-      flipped = Boolean(call);
-    }
-    if (!call) return { id: trait.id, state: 'unreadable' };
-    return { id: trait.id, state: 'read', genotype: call.genotype, result: call.result, confidence: call.confidence, flipped };
-  });
+const normGeno = (g) => [...String(g).toUpperCase()].sort().join('');
+
+/** Match one marker's genotype to its calls, trying the other strand before giving up. */
+function callFor(marker, bases) {
+  const hit = (g) => (marker.calls || []).find((c) => normGeno(c.genotype) === normGeno(g));
+  const direct = hit(bases.join(''));
+  if (direct) return { call: direct, flipped: false };
+  const comp = bases.map((b) => COMPLEMENT[b] || b).join('');
+  const other = hit(comp);
+  return other ? { call: other, flipped: true } : null;
+}
+
+const WEAKER = { high: 'moderate', moderate: 'low', low: 'low' };
+
+/**
+ * A proxy's confidence. The table already hedges its proxy calls, so stepping every proxy
+ * down again punished twice and showed "read indirectly, agreement 100%" beside "weak",
+ * which contradicts itself. Step down only when the measured agreement is not good enough
+ * to stand in for the real marker.
+ */
+function proxyConfidence(call, agreement) {
+  if (typeof agreement !== 'number') return WEAKER[call.confidence] || 'low';
+  if (agreement >= 0.95) return call.confidence;
+  if (agreement >= 0.8) return WEAKER[call.confidence] || 'low';
+  return 'low';
+}
+
+function resolveTrait(trait, seen) {
+  const markers = markersOf(trait);
+  const read = [];
+  for (const m of markers) {
+    const bases = seen.get(m.rsid.toLowerCase());
+    if (!bases) continue;
+    const got = callFor(m, bases);
+    if (!got) continue;
+    read.push({ marker: m, ...got });
+  }
+  if (!read.length) {
+    return { id: trait.id, state: markers.some((m) => seen.has(m.rsid.toLowerCase())) ? 'unreadable' : 'missing' };
+  }
+
+  const order = { primary: 0, alternate: 1, proxy: 2 };
+  read.sort((a, b) => (order[a.marker.role] ?? 3) - (order[b.marker.role] ?? 3));
+
+  let chosen = read[0];
+  if (trait.combine === 'any-positive') {
+    // the trait is present if any variant says so: a second cause must not be masked
+    chosen = read.find((r) => r.call.positive) || read[0];
+  }
+  const indirect = chosen.marker.role === 'proxy';
+  return {
+    id: trait.id,
+    state: 'read',
+    rsid: chosen.marker.rsid,
+    role: chosen.marker.role || 'primary',
+    population: chosen.marker.population || '',
+    genotype: chosen.call.genotype,
+    result: chosen.call.result,
+    // a neighbour is not the variant itself, so it cannot carry the variant's confidence
+    confidence: indirect ? proxyConfidence(chosen.call, chosen.marker.agreement) : chosen.call.confidence,
+    indirect,
+    agreement: indirect ? chosen.marker.agreement ?? null : null,
+    flipped: read.some((r) => r.flipped),
+    markersRead: read.length,
+  };
 }

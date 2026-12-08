@@ -76,6 +76,8 @@ function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX
  * @param {{msPerChar?: number, maxBlockMs?: number, staggerMs?: number, maxDelayMs?: number, perBlock?: Record<string, number>}} [pace]
  */
 export function typewriter(root = document.body, pace = {}) {
+  // pace.again: type blocks that were already typed once (used after a language switch).
+  if (pace.again) for (const el of root.querySelectorAll('[data-tw-done]')) delete el.dataset.twDone;
   const staggerMs = pace.staggerMs ?? STAGGER_MS;
   const maxDelayMs = pace.maxDelayMs ?? MAX_DELAY_MS;
   if (reducedMotion()) return;
