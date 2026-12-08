@@ -1,14 +1,14 @@
-// Region map: a world view plus a Europe inset (the same paths through a smaller viewBox).
+// Region map: one zoomable world map (Europe at true size, no inset; see map-zoom.js).
 // Each broad region has its own colour. Share still darkens the colour, so a small
 // slice stays dim without turning into the same orange as everything else.
-// In "face" and "raw" mode the three European regions are lit together: neither
-// a face nor this SNP panel can split Europe.
+// A face still lights Europe as one block. A raw file can split it into
+// northwest, south and east when the estimate carries those three shares.
 
 import { WORLD } from './world.js';
 import { DISPLAY_LABELS } from './summary.js';
 import { t, lang } from '../i18n/i18n.js';
 
-const EMPTY = '#15171a';
+const EMPTY = '#1f2226'; // land with no share: lighter than the sea, darker than any region
 const EUROPE = ['EUR_S', 'EUR_NW', 'EUR_E'];
 /** Distinct on near-black. Europe's three groups stay in one family. */
 export const REGION_COLOR = {
@@ -45,6 +45,13 @@ function fill(code, v, max) {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+function collapseEurope(mode, values) {
+  if (mode === 'face') return true;
+  if (mode !== 'raw') return false;
+  const split = (values.EUR_S || 0) + (values.EUR_NW || 0) + (values.EUR_E || 0);
+  return split < 1;
+}
+
 function paths(values, max, faceMode) {
   let out = `<path class="map-rest" d="${WORLD.rest}"/>`;
   for (const [code, { d }] of Object.entries(WORLD.regions)) {
@@ -56,56 +63,53 @@ function paths(values, max, faceMode) {
   return out;
 }
 
-function label(x, y, text, size, anchor = 'middle') {
-  return `<g class="map-lbl"><circle cx="${x}" cy="${y}" r="${size * 0.18}"/>`
-    + `<text x="${x}" y="${y - size * 0.55}" font-size="${size}" text-anchor="${anchor}">${esc(text)}</text></g>`;
+// Labels live in screen pixels: map-zoom.js moves and scales them on every zoom, so they
+// keep their size. data-tier: "eu-all" shows when zoomed out, "eu-part" when zoomed in on Europe.
+function label(x, y, text, tier = '') {
+  return `<g class="map-lbl" data-x="${x}" data-y="${y}"${tier ? ` data-tier="${tier}"` : ''}>`
+    + `<circle r="2.6"/><text y="-8" text-anchor="middle">${esc(text)}</text></g>`;
 }
 
 /**
+ * One map, zoomable (see map-zoom.js): graticule, globe outline, region fills, land borders
+ * as hairlines, then labels. Europe is drawn at its true size, no inset.
  * @param {Record<string, number>} values  display-region shares, in percent
- * @param {'dna'|'face'} mode
- * @returns {{ world: string, europe: string, max: number }}
+ * @param {'dna'|'face'|'raw'} mode
+ * @returns {{ svg: string, max: number }}
  */
 export function renderMap(values, mode = 'dna') {
-  const face = mode === 'face' || mode === 'raw';
+  const face = collapseEurope(mode, values);
   const keys = Object.keys(WORLD.regions);
   const max = Math.max(1, ...keys.map((k) => (face && EUROPE.includes(k) ? values.EUR || 0 : values[k] || 0)));
   const [, , W, H] = WORLD.viewBox;
 
-  // world: label every non-European region with a share; Europe gets one combined label
-  let wl = '';
+  let lbl = '';
   for (const k of keys) {
     if (EUROPE.includes(k)) continue;
     const v = values[k] || 0;
-    if (v >= 1) wl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`, 22);
+    if (v >= 1) lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`);
   }
+  const [ex, ey, ew, eh] = WORLD.europeViewBox;
   const eur = face ? values.EUR || 0 : EUROPE.reduce((s, k) => s + (values[k] || 0), 0);
-  if (eur >= 1) {
-    const [ex, ey, ew, eh] = WORLD.europeViewBox;
-    wl += label(ex + ew * 0.42, ey + eh * 0.55, `${t('EUROPE')} ${fmt(eur)}%`, 22);
-  }
-  const world = `<svg class="map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('World map of the DNA summary by broad region'))}">${paths(values, max, face)}${wl}</svg>`;
-
-  // Europe inset
-  const [x0, y0, w0, h0] = WORLD.europeViewBox;
-  const fs = w0 / 22;
-  let el = '';
-  const clampPt = ([x, y]) => [Math.min(x0 + w0 * 0.85, Math.max(x0 + w0 * 0.15, x)), Math.min(y0 + h0 * 0.9, Math.max(y0 + h0 * 0.12, y))];
   if (face) {
-    if ((values.EUR || 0) >= 1) el += label(x0 + w0 * 0.5, y0 + h0 * 0.5, `${t('EUROPE, NOT SPLIT')} ${fmt(values.EUR)}%`, fs);
+    if (eur >= 1) lbl += label(ex + ew * 0.5, ey + eh * 0.55, `${t('EUROPE, NOT SPLIT')} ${fmt(eur)}%`);
   } else {
+    if (eur >= 1) lbl += label(ex + ew * 0.42, ey + eh * 0.55, `${t('EUROPE')} ${fmt(eur)}%`, 'eu-all');
     for (const k of EUROPE) {
       const v = values[k] || 0;
-      if (v >= 1) el += label(...clampPt(WORLD.regions[k].anchor), `${t(SHORT[k])} ${fmt(v)}%`, fs);
+      if (v >= 1) lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`, 'eu-part');
     }
   }
-  const europe = `<svg class="map-svg" viewBox="${x0} ${y0} ${w0} ${h0}" role="img" aria-label="${esc(t('Europe, enlarged'))}">${paths(values, max, face)}${el}</svg>`;
-  return { world, europe, max };
+  const svg = `<svg class="map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('World map of the DNA summary by broad region'))}">`
+    + `<path class="map-grat" d="${WORLD.graticule}"/><path class="map-outline" d="${WORLD.outline}"/>`
+    + `${paths(values, max, face)}<path class="map-borders" d="${WORLD.borders}"/>`
+    + `<g class="map-labels">${lbl}</g></svg>`;
+  return { svg, max };
 }
 
 /** Totals per map region, largest first: the text version of the map. */
 export function totals(values, mode = 'dna') {
-  const face = mode === 'face' || mode === 'raw';
+  const face = collapseEurope(mode, values);
   const items = face
     ? [['EUR', 'EUROPE, NOT SPLIT', values.EUR || 0], ...['MENA', 'SSA', 'AMR', 'SAS', 'EAS', 'OCE'].map((k) => [k, SHORT[k], values[k] || 0])]
     : Object.keys(WORLD.regions).map((k) => [k, SHORT[k], values[k] || 0]);
@@ -115,7 +119,7 @@ export function totals(values, mode = 'dna') {
 
 /** Colour key for the regions that are actually on this map. */
 export function legend(values, mode = 'dna') {
-  const face = mode === 'face' || mode === 'raw';
+  const face = collapseEurope(mode, values);
   const items = face
     ? [['EUR', 'EUROPE']]
     : EUROPE.map((k) => [k, SHORT[k]]);
