@@ -207,6 +207,17 @@ export default {
   'FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.': 'ARCHIVO DESCARTADO. YA NO ESTÁ EN ESTA PÁGINA.',
   'READING THE FILE IN THIS BROWSER…': 'LEYENDO EL ARCHIVO EN ESTE NAVEGADOR…',
   'TOO FEW PANEL SNPS': 'MUY POCOS SNPS DEL PANEL',
+  'THAT FILE HAS NO DATA LINES TO READ.': 'ESE ARCHIVO NO TIENE RENGLONES DE DATOS PARA LEER.',
+  'THIS IS A VCF (BIG Y AND SIMILAR). THIS PAGE READS THE TABLE FORMATS: .TXT OR .CSV FROM 23ANDME, ANCESTRYDNA, MYHERITAGE OR FAMILYTREEDNA.':
+    'ESTO ES UN VCF (BIG Y Y SIMILARES). ESTA PÁGINA LEE LOS FORMATOS DE TABLA: .TXT O .CSV DE 23ANDME, ANCESTRYDNA, MYHERITAGE O FAMILYTREEDNA.',
+  'THIS LOOKS LIKE A Y-STR RESULT (DYS MARKERS, REPEAT COUNTS). A HAPLOGROUP NEEDS SNP RESULTS, NOT STRS. IN FAMILYTREEDNA, EXPORT FROM HAPLOTREE & SNPS, NOT FROM THE Y-STR PAGE.':
+    'ESTO PARECE UN RESULTADO Y-STR (MARCADORES DYS, CONTEOS DE REPETICIONES). UN HAPLOGRUPO NECESITA RESULTADOS DE SNP, NO DE STR. EN FAMILYTREEDNA, EXPORTÁ DESDE HAPLOTREE & SNPS, NO DESDE LA PÁGINA DE Y-STR.',
+  'YOUR FILE NAMES SNPS IN THE MODERN STYLE (BY, FGC, FT...). THIS COARSE TREE ONLY CARRIES THE CLASSIC NAMES SUCH AS M269, SO NOTHING MATCHED. IT NEEDS THE OLDER NAMES, A CHROMOSOME AND POSITION COLUMN, OR RSIDS.':
+    'TU ARCHIVO NOMBRA LOS SNP AL ESTILO MODERNO (BY, FGC, FT...). ESTE ÁRBOL GRUESO SOLO TRAE LOS NOMBRES CLÁSICOS COMO M269, ASÍ QUE NO COINCIDIÓ NADA. NECESITA LOS NOMBRES VIEJOS, UNA COLUMNA DE CROMOSOMA Y POSICIÓN, O RSIDS.',
+  'LINES READ': 'RENGLONES LEÍDOS',
+  'OF THOSE, WITH AN RSID': 'DE ESOS, CON RSID',
+  'ON THE Y': 'EN EL Y',
+  'ON THE MTDNA': 'EN EL MTDNA',
   'HAPLOGROUP ONLY': 'SOLO HAPLOGRUPO',
   'NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.':
     'ESTE ARCHIVO NO TIENE LOS MARCADORES AUTOSÓMICOS DEL PANEL, ASÍ QUE NO HAY PORCENTAJES POR REGIÓN. EL HAPLOGRUPO DE ARRIBA ES LA LECTURA GRUESA DE LOS MARCADORES QUE SÍ TRAE. EL MAPA NECESITA EL ARCHIVO CRUDO COMPLETO DEL CHIP.',
@@ -346,6 +357,15 @@ export default {
   'COVERAGE = REGIONS WHERE DNA FALLS INSIDE // SHARPNESS = 1 − MEAN WIDTH': 'COBERTURA = REGIONES DONDE EL ADN CAE ADENTRO // NITIDEZ = 1 − ANCHO MEDIO',
 
   // what a face can't tell you
+  'Two different things. An ancestry estimate reads the': 'Dos cosas distintas. Una estimación de ascendencia lee el',
+  'genotype': 'genotipo',
+  ', averaged over the whole genome. A face is a': ', promediado sobre todo el genoma. Una cara es un',
+  'phenotype': 'fenotipo',
+  ': the outcome of a small, selected slice of that genome, plus age, sun, weight, health and chance. Selling one as the other is the trick.':
+    ': el resultado de una porción chica y seleccionada de ese genoma, más la edad, el sol, el peso, la salud y el azar. Vender uno como si fuera el otro es el truco.',
+  'WHAT ELSE SHAPES A FACE': 'QUÉ MÁS MOLDEA UNA CARA',
+  'A phenotype is not only genetic. Age, sun, weight, illness, surgery, light and the camera all move it. The machine reads them too, and calls the result ancestry.':
+    'Un fenotipo no es solo genético. La edad, el sol, el peso, una enfermedad, una cirugía, la luz y la cámara lo mueven. La máquina también lee eso, y al resultado le dice ascendencia.',
   "WHAT A FACE CAN'T TELL YOU": 'LO QUE UNA CARA NO DICE',
   'Ancestry estimates average over the whole genome. A face shows a small, selected part of it.':
     'La ascendencia se estima promediando todo el genoma. Una cara muestra una parte chica y seleccionada.',
