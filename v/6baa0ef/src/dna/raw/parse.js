@@ -161,3 +161,29 @@ export function parseGenotypeText(text, panel) {
   }
   return { dosage, overlap: dosage.size, strandFlips, mismatches, uncalled };
 }
+
+/**
+ * What kind of file is this? Counts of shapes only: no genotype, no marker name and no
+ * line is kept or returned, so the answer can be shown without anything leaving the page.
+ * Used to explain a file the haplogroup tree could not read.
+ */
+export function fileShape(text) {
+  const shape = { lines: 0, vcf: /^##fileformat=VCF/i.test(text.slice(0, 200)), str: 0, modernSnp: 0, classicSnp: 0, rsids: 0, yPos: 0, mtPos: 0 };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    shape.lines += 1;
+    if (shape.lines > 200000) break;
+    // Y-STR results (Y-37, Y-111): repeat counts at DYS markers, not SNPs.
+    if (/\bDYS\s*\d+/i.test(line) || /\bY[-\s]?GATA/i.test(line)) shape.str += 1;
+    // Modern Y-SNP names (BY, FGC, FT, ZS, CTS, PF...). The coarse tree does not carry them.
+    if (/\b(?:BY|FGC|FT|ZS|ZP|CTS|PF|YP|YSC)\d{2,6}\b/i.test(line)) shape.modernSnp += 1;
+    // Classic names the tree does carry.
+    if (/\b[MPLUV]\d{1,4}\b/.test(line)) shape.classicSnp += 1;
+    if (/rs\d+/i.test(line)) shape.rsids += 1;
+    const parts = line.split(/[\t,; ]+/).map((s) => s.replace(/^"|"$/g, '').toUpperCase());
+    if (parts.some((p) => p === 'Y' || p === 'CHRY' || p === '24')) shape.yPos += 1;
+    else if (parts.some((p) => p === 'MT' || p === 'CHRM' || p === 'M' || p === '26')) shape.mtPos += 1;
+  }
+  return shape;
+}
