@@ -420,16 +420,13 @@ html[data-motion="reduced"] .map-reg { transition: none; }
 .map-reg:hover { stroke: rgba(216, 219, 222, 0.5); stroke-width: 0.9; }
 .map-borders { fill: none; stroke: rgba(8, 9, 10, 0.75); stroke-width: 0.7; vector-effect: non-scaling-stroke; pointer-events: none; }
 .map-labels { pointer-events: none; }
-/* heartbeat: a thin contour leaves each region's outline and fades; reach and brightness
-   follow the share. The wave is the shape's growing stroke with its inner part masked away
-   (.beat-cut grows just behind it), so a fine line is all that shows. Screen pixels. */
+/* heartbeat: a soft halo leaves each region's silhouette and fades; reach and brightness
+   follow the share. Drawn under the fills, so only the outward half shows. One growing
+   stroke per region on a coarse outline: masks and full-detail paths stalled the map. */
 .map-beats { pointer-events: none; }
-.beat, .beat-cut { stroke-linejoin: round; vector-effect: non-scaling-stroke;
-  animation-duration: 3.4s; animation-timing-function: cubic-bezier(0.2, 0.55, 0.35, 1); animation-iteration-count: infinite; }
-.beat { fill: none; stroke-width: 0; opacity: 0; animation-name: map-beat; }
-.beat-cut { fill: #000; stroke: #000; stroke-width: 0; animation-name: map-beat-cut; }
-@keyframes map-beat { 0% { stroke-width: 0; opacity: var(--amp, 0.6); } 100% { stroke-width: calc(var(--reach, 10px) * 2); opacity: 0; } }
-@keyframes map-beat-cut { 0% { stroke-width: 0; } 100% { stroke-width: calc(var(--reach, 10px) * 2 - 4px); } }
+.beat { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: 0; opacity: 0;
+  animation: map-beat 3.4s cubic-bezier(0.2, 0.55, 0.35, 1) infinite; }
+@keyframes map-beat { 0% { stroke-width: 0; opacity: var(--amp, 0.5); } 100% { stroke-width: calc(var(--reach, 10px) * 2); opacity: 0; } }
 html[data-motion="reduced"] .beat { animation: none; opacity: 0; }
 .map-lbl text { font-size: 13px; fill: var(--fg); font-family: var(--mono); letter-spacing: 0.04em; paint-order: stroke; stroke: #08090a; stroke-width: 3px; stroke-linejoin: round; }
 .map-ctl { position: absolute; top: 10px; right: 10px; display: flex; border: 1px solid var(--line-2); background: rgba(8, 9, 10, 0.88); }
@@ -462,6 +459,23 @@ html[data-motion="reduced"] .beat { animation: none; opacity: 0; }
 .dna-rows .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
 .dna-rows tr.off td:not(:last-child) { opacity: 0.4; text-decoration: line-through; }
 .dna-rows tr.unk select { border-color: var(--accent); }
+.raw-traits { margin-top: 14px; border: 1px solid var(--line); padding: 12px; }
+.raw-traits[hidden] { display: none; }
+.tr-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; table-layout: fixed; }
+.tr-table th:nth-child(1), .tr-table td:nth-child(1) { width: 24%; }
+.tr-table th:nth-child(2), .tr-table td:nth-child(2) { width: 9%; }
+.tr-table th:nth-child(4), .tr-table td:nth-child(4) { width: 13%; }
+.tr-table th { text-align: left; font: 13px var(--mono); letter-spacing: 0.06em; color: var(--mid); font-weight: 400; padding: 4px 8px 6px 0; }
+.tr-table td { border-top: 1px solid var(--line); padding: 7px 8px 7px 0; vertical-align: top; }
+.tr-table .num { text-align: right; white-space: nowrap; }
+.tr-table code { font: 14px var(--mono); color: var(--fg); letter-spacing: 0.08em; }
+.tr-conf { font: 11px var(--mono); letter-spacing: 0.08em; color: var(--dim); border: 1px solid var(--line-2); padding: 2px 6px; }
+.tr-high .tr-conf { color: var(--fg); border-color: var(--line-2); }
+.tr-low td { color: var(--mid); }
+@media (max-width: 760px) { .tr-table, .tr-table tr, .tr-table td, .tr-table th { display: block; width: auto; }
+  .tr-table th { display: none; }
+  .tr-table tr { border-top: 1px solid var(--line); padding: 8px 0; }
+  .tr-table td { border: 0; padding: 1px 0; text-align: left; } }
 .dna-rows select { width: 100%; max-width: 320px; padding: 6px 8px; font-size: 15px; }
 .dna-rows .fixed-reg { color: var(--mid); font-family: var(--mono); font-size: 14px; letter-spacing: 0.04em; }
 .dna-rows input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }

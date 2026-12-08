@@ -3,6 +3,8 @@
 // whose defining marker is actually in the file. Missing markers do not block a
 // deeper call. An ancestral call on an ancestor does.
 
+import { isVcfText, vcfCall } from './parse.js';
+
 const Y_CHR = new Set(['Y', 'CHRY', '24']);
 const MT_CHR = new Set(['MT', 'M', 'CHRM', '26']);
 
@@ -40,6 +42,7 @@ export function readHaploCalls(text, nodes) {
   const idx = indexTree(nodes);
   const head = text.slice(0, 2500);
   const build38 = /GRCh38|hg38|build 38/i.test(head);
+  const vcf = isVcfText(text);
   const observed = new Map();
   let yTested = 0;
   let mtTested = 0;
@@ -66,7 +69,11 @@ export function readHaploCalls(text, nodes) {
       // MyHeritage and FamilyTreeDNA write the pair doubled ("CC") even on the Y, which
       // has one copy. 23andMe writes one letter there. Accept both, and let a no-call
       // ("--", "00") fall through as nothing to read.
-      const alleles = parts.flatMap((p) => (/^[ACGTDI]{1,2}$/i.test(p) ? [...p.toUpperCase()] : []));
+      // A VCF keeps REF and ALT in their own columns, so the letters on the line are not
+      // the sample's call: that comes from GT.
+      const alleles = vcf
+        ? (vcfCall(parts) || {}).bases || []
+        : parts.flatMap((p) => (/^[ACGTDI]{1,2}$/i.test(p) ? [...p.toUpperCase()] : []));
       if (!alleles.length) continue;
       state = stateOf(rec.marker, alleles);
     }
