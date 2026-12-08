@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/b6921d1/css/style.css">
-  <script type="module" src="v/b6921d1/src/main.js"></script>
+  <link rel="stylesheet" href="v/d1e0ed5/css/style.css">
+  <script type="module" src="v/d1e0ed5/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -119,6 +119,7 @@
           <div class="viewfinder" id="vf">
             <video id="vf-video" class="vf-video" playsinline muted hidden aria-label="Your camera, live preview"></video>
             <canvas id="vf-still" class="vf-still" hidden aria-label="The photo you chose"></canvas>
+            <div id="vf-faces" class="vf-faces" hidden role="group" aria-label="Choose which face to read"></div>
             <svg viewBox="0 0 200 150" aria-hidden="true">
               <path class="vf-corner" d="M10 30 V10 H30 M170 10 H190 V30 M190 120 V140 H170 M30 140 H10 V120" />
               <ellipse class="vf-oval" cx="100" cy="72" rx="34" ry="44" />
