@@ -2,7 +2,7 @@
 // Every other line is discarded as it is seen. No genotype is kept unless its
 // rsID is on the panel. ClinVar sites are simply not on the panel.
 
-import { gunzipSync } from './fflate.js';
+import { Gunzip } from './fflate.js';
 
 const COMPLEMENT = { A: 'T', T: 'A', C: 'G', G: 'C' };
 const RS = /rs\d+/i;
@@ -37,9 +37,20 @@ async function readStream(stream) {
 export async function bytesToText(buffer, name = '') {
   const bytes = new Uint8Array(buffer);
   if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-    // FamilyTreeDNA's gzip has trailing bytes. The browser's decompressor throws
-    // "Junk found after end of compressed data." fflate stops at the end of the member.
-    const raw = gunzipSync(bytes);
+    // FamilyTreeDNA appends bytes after the gzip member. Reading the size from the
+    // end of the file yields 0 and the CSV comes out empty. Stream the member instead.
+    const chunks = [];
+    const gunzip = new Gunzip();
+    gunzip.ondata = (data) => { if (data && data.length) chunks.push(data); };
+    gunzip.push(bytes, true);
+    let total = 0;
+    for (const chunk of chunks) total += chunk.length;
+    const raw = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      raw.set(chunk, offset);
+      offset += chunk.length;
+    }
     return new TextDecoder('utf-8', { fatal: false }).decode(raw);
   }
   if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b) {

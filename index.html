@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/884f631/css/style.css">
-  <script type="module" src="v/884f631/src/main.js"></script>
+  <link rel="stylesheet" href="v/8de5843/css/style.css">
+  <script type="module" src="v/8de5843/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -127,12 +127,11 @@
             </svg>
           </div>
           <div class="age-in" id="age-in" hidden>
-            <label class="chk"><input type="checkbox" id="adult"><span>I'M 18 OR OLDER</span></label>
-            <label class="age-field"><span>YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)</span><input type="number" id="my-age" min="18" max="110" inputmode="numeric" autocomplete="off"></label>
+            <label class="age-field"><span>YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)</span><input type="number" id="my-age" min="1" max="110" inputmode="numeric" autocomplete="off"></label>
           </div>
           <div class="face-actions" id="face-actions" hidden>
-            <button type="button" class="btn" id="face-start" disabled>START CAMERA</button>
-            <label class="btn ghost file-btn">UPLOAD A PHOTO<input type="file" id="face-photo" accept="image/png,image/jpeg,image/webp" disabled></label>
+            <button type="button" class="btn" id="face-start">START CAMERA</button>
+            <label class="btn ghost file-btn">UPLOAD A PHOTO<input type="file" id="face-photo" accept="image/png,image/jpeg,image/webp"></label>
             <button type="button" class="btn" id="face-run" hidden>RUN THE MACHINE</button>
             <button type="button" class="btn ghost" id="face-stop" hidden>STOP</button>
           </div>
@@ -157,7 +156,7 @@
           </div>
           <ul class="rules">
             <li>Runs on your device. Your face never leaves the browser and is never stored.</li>
-            <li>A live selfie, or one photo of your own face. Not someone else's. Adults only.</li>
+            <li>A live selfie, or one photo of your own face. Not someone else's.</li>
           </ul>
         </li>
 
@@ -165,7 +164,7 @@
           <div class="panel-h"><span>STEP 2 // RAW GENOTYPE FILE (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
           <div class="raw-box">
             <p class="lbl">YOUR RAW GENOTYPE FILE</p>
-            <label class="chk"><input type="checkbox" id="raw-ok"><span>I'M 18 OR OLDER. READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.</span></label>
+            <label class="chk"><input type="checkbox" id="raw-ok"><span>READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.</span></label>
             <div class="face-actions">
               <label class="btn ghost file-btn">LOAD RAW FILE<input type="file" id="raw-file" accept=".txt,.csv,.zip,.gz,text/plain,text/csv,application/zip,application/gzip" disabled></label>
               <button type="button" class="btn ghost" id="raw-discard" hidden>DISCARD FILE</button>
