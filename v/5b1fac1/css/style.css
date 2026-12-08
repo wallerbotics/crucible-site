@@ -420,16 +420,13 @@ html[data-motion="reduced"] .map-reg { transition: none; }
 .map-reg:hover { stroke: rgba(216, 219, 222, 0.5); stroke-width: 0.9; }
 .map-borders { fill: none; stroke: rgba(8, 9, 10, 0.75); stroke-width: 0.7; vector-effect: non-scaling-stroke; pointer-events: none; }
 .map-labels { pointer-events: none; }
-/* heartbeat: a thin contour leaves each region's outline and fades; reach and brightness
-   follow the share. The wave is the shape's growing stroke with its inner part masked away
-   (.beat-cut grows just behind it), so a fine line is all that shows. Screen pixels. */
+/* heartbeat: a soft halo leaves each region's silhouette and fades; reach and brightness
+   follow the share. Drawn under the fills, so only the outward half shows. One growing
+   stroke per region on a coarse outline: masks and full-detail paths stalled the map. */
 .map-beats { pointer-events: none; }
-.beat, .beat-cut { stroke-linejoin: round; vector-effect: non-scaling-stroke;
-  animation-duration: 3.4s; animation-timing-function: cubic-bezier(0.2, 0.55, 0.35, 1); animation-iteration-count: infinite; }
-.beat { fill: none; stroke-width: 0; opacity: 0; animation-name: map-beat; }
-.beat-cut { fill: #000; stroke: #000; stroke-width: 0; animation-name: map-beat-cut; }
-@keyframes map-beat { 0% { stroke-width: 0; opacity: var(--amp, 0.6); } 100% { stroke-width: calc(var(--reach, 10px) * 2); opacity: 0; } }
-@keyframes map-beat-cut { 0% { stroke-width: 0; } 100% { stroke-width: calc(var(--reach, 10px) * 2 - 4px); } }
+.beat { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: 0; opacity: 0;
+  animation: map-beat 3.4s cubic-bezier(0.2, 0.55, 0.35, 1) infinite; }
+@keyframes map-beat { 0% { stroke-width: 0; opacity: var(--amp, 0.5); } 100% { stroke-width: calc(var(--reach, 10px) * 2); opacity: 0; } }
 html[data-motion="reduced"] .beat { animation: none; opacity: 0; }
 .map-lbl text { font-size: 13px; fill: var(--fg); font-family: var(--mono); letter-spacing: 0.04em; paint-order: stroke; stroke: #08090a; stroke-width: 3px; stroke-linejoin: round; }
 .map-ctl { position: absolute; top: 10px; right: 10px; display: flex; border: 1px solid var(--line-2); background: rgba(8, 9, 10, 0.88); }
