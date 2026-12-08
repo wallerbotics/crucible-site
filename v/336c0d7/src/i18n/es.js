@@ -239,7 +239,11 @@ export default {
     'Pegá un resumen del proveedor, o cargá tu archivo de genotipo crudo. Las dos cosas se leen solo en este navegador: no se suben y no se guardan.',
   'MAP // YOUR DNA SUMMARY BY BROAD REGION': 'MAPA // TU RESUMEN DE ADN POR REGIÓN AMPLIA',
   'Map source': 'Fuente del mapa',
-  'EUROPE, ENLARGED': 'EUROPA, AMPLIADA',
+  'Map zoom': 'Zoom del mapa',
+  'Zoom in': 'Acercar',
+  'Zoom out': 'Alejar',
+  'WORLD': 'MUNDO',
+  'SCROLL OR PINCH TO ZOOM · DRAG TO MOVE': 'RUEDA O PELLIZCO PARA HACER ZOOM · ARRASTRÁ PARA MOVER',
   "Each line of your report and the region it was grouped into. Change the region or untick a line if it's wrong; the map follows. Map data: Natural Earth (public domain).":
     'Cada renglón de tu informe y la región donde quedó. Si algo está mal, cambiá la región o destildá el renglón: el mapa se actualiza. Datos del mapa: Natural Earth (dominio público).',
   'Southern European': 'Europea del sur',
@@ -278,7 +282,6 @@ export default {
   'EUROPE': 'EUROPA',
   'EUROPE, NOT SPLIT': 'EUROPA, SIN DESGLOSE',
   'World map of the DNA summary by broad region': 'Mapa mundial del resumen de ADN por región amplia',
-  'Europe, enlarged': 'Europa ampliada',
 
   // face + DNA only (surname and grandparents removed from the site)
   'STEP 2 // DNA REFERENCE (OPTIONAL)': 'PASO 2 // REFERENCIA DE ADN (OPCIONAL)',

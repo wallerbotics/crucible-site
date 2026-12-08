@@ -8,6 +8,7 @@ import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } f
 import { karyogram } from './ui/karyogram.js';
 import { parseSummary, classify, aggregate, DISPLAY, DISPLAY_LABELS, NOT_A_PLACE } from './dna/summary.js';
 import { renderMap, totals, regionColor } from './dna/map.js';
+import { initMapZoom } from './dna/map-zoom.js';
 import { readScreenshots } from './dna/ocr.js';
 import { typewriter } from './ui/typewriter.js';
 import { motionMode, cycleMotionMode, reducedMotion } from './motion.js';
@@ -189,6 +190,13 @@ function renderRows() {
       </tr>`).join('');
 }
 
+const mapZoom = initMapZoom($('#map-world'), {
+  onChange: (z) => { $('#map-zoom-read').textContent = `ZOOM ${z.toFixed(1).replace('.', lang === 'es' ? ',' : '.')}×`; },
+});
+$('#map-zin').addEventListener('click', () => mapZoom.zoomIn());
+$('#map-zout').addEventListener('click', () => mapZoom.zoomOut());
+document.querySelectorAll('.map-btn[data-view]').forEach((b) => b.addEventListener('click', () => mapZoom.show(b.dataset.view)));
+
 function refreshMap() {
   if (!dnaRows.length) return;
   const { sums, total } = aggregate(dnaRows);
@@ -196,9 +204,9 @@ function refreshMap() {
   const useFace = mapMode === 'face' && faceOk;
   const values = useFace ? lastFace.point : sums;
   const mapKind = useFace ? 'face' : dnaSource === 'raw' ? 'raw' : 'dna';
-  const { world, europe, max } = renderMap(values, mapKind);
-  $('#map-world').innerHTML = world;
-  $('#map-europe').innerHTML = europe;
+  const { svg } = renderMap(values, mapKind);
+  $('#map-world').innerHTML = svg;
+  mapZoom.apply();
   $('#map-legend').innerHTML = '';
   $('#map-totals').innerHTML = totals(values, mapKind);
   const mapTitle = $('#dna-map-wrap .panel-h span');
@@ -296,7 +304,7 @@ $('#dna-clear').addEventListener('click', () => {
   dnaSource = 'vendor';
   discardRawFile();
   dnaRows = [];
-  ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
+  ['#dna-rows', '#map-world', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
   $('#dna-map-wrap').hidden = true;
   $('#dna-state').textContent = t('EMPTY');
 });
@@ -318,7 +326,7 @@ $('#raw-discard').addEventListener('click', () => {
   if (wasRaw) {
     dnaRows = [];
     dnaSource = 'vendor';
-    ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
+    ['#dna-rows', '#map-world', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
     $('#dna-map-wrap').hidden = true;
     $('#dna-state').textContent = t('EMPTY');
   }

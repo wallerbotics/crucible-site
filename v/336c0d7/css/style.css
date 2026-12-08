@@ -406,17 +406,37 @@ html[data-motion="reduced"] h1.tw-caret em::after { content: none; animation: no
 .seg-btn { background: none; border: 0; color: var(--mid); font: 13px var(--mono); letter-spacing: 0.08em; padding: 6px 12px; cursor: pointer; }
 .seg-btn.on { background: var(--fg); color: #000; }
 .seg-btn:focus-visible { outline: 1px solid var(--accent); }
-.dna-map { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 16px; margin-top: 14px; align-items: start; }
-.dna-map figure { margin: 0; border: 1px solid var(--line); background: #0a0b0d; }
-.map-europe figcaption { padding: 8px 10px 0; color: var(--mid); font-size: 13px; }
-.map-svg { display: block; width: 100%; height: auto; }
-.map-rest { fill: #101215; }
-.map-reg { stroke: #08090a; stroke-width: 0.5; vector-effect: non-scaling-stroke; transition: fill 0.4s; }
+.map-stage { position: relative; margin-top: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, #0e1013 0%, #090a0c 70%); overflow: hidden; }
+.map-stage figure { margin: 0; }
+.map-stage::before, .map-stage::after { content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; border: 0 solid var(--line-2); }
+.map-stage::before { left: 6px; top: 6px; border-left-width: 1px; border-top-width: 1px; }
+.map-stage::after { right: 6px; bottom: 6px; border-right-width: 1px; border-bottom-width: 1px; }
+.map-svg { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 437.8; cursor: grab; user-select: none; -webkit-user-select: none; }
+.map-world.dragging .map-svg { cursor: grabbing; }
+.map-grat { fill: none; stroke: rgba(200, 205, 210, 0.08); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.map-outline { fill: rgba(200, 205, 210, 0.015); stroke: rgba(200, 205, 210, 0.22); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map-rest { fill: #1f2226; }
+.map-reg { stroke: transparent; stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: fill 0.4s; }
 html[data-motion="reduced"] .map-reg { transition: none; }
 .map-reg:hover { stroke: var(--fg); }
+.map-borders { fill: none; stroke: rgba(8, 9, 10, 0.75); stroke-width: 0.7; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map-labels { pointer-events: none; }
 .map-lbl circle { fill: var(--fg); }
-.map-lbl text { fill: var(--fg); font-family: var(--mono); letter-spacing: 0.04em; paint-order: stroke; stroke: #08090a; stroke-width: 3px; stroke-linejoin: round; }
-.map-europe .map-lbl text { stroke-width: 0.9px; }
+.map-lbl text { font-size: 13px; fill: var(--fg); font-family: var(--mono); letter-spacing: 0.04em; paint-order: stroke; stroke: #08090a; stroke-width: 3px; stroke-linejoin: round; }
+.map-ctl { position: absolute; top: 10px; right: 10px; display: flex; border: 1px solid var(--line-2); background: rgba(8, 9, 10, 0.88); }
+.map-btn { background: none; border: 0; border-left: 1px solid var(--line-2); color: var(--mid); font: 13px var(--mono); letter-spacing: 0.08em; padding: 6px 10px; min-width: 34px; min-height: 32px; cursor: pointer; }
+.map-btn:first-child { border-left: 0; }
+.map-btn:hover { color: var(--fg); }
+.map-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.map-read, .map-hint { position: absolute; bottom: 8px; margin: 0; font: 12px var(--mono); letter-spacing: 0.08em; color: var(--mid); pointer-events: none; }
+.map-read { left: 12px; }
+.map-hint { right: 12px; }
+@media (max-width: 600px) {
+  .map-svg { aspect-ratio: 3 / 2; }
+  .map-lbl text { font-size: 11px; }
+  .map-hint { display: none; }
+  .map-btn { padding: 6px 8px; font-size: 12px; }
+}
 .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font: 14px var(--mono); color: var(--mid); }
 .map-legend:empty { display: none; }
 .leg-item { display: inline-flex; align-items: center; gap: 8px; }
@@ -436,12 +456,10 @@ html[data-motion="reduced"] .map-reg { transition: none; }
 .dna-rows select { width: 100%; max-width: 320px; padding: 6px 8px; font-size: 15px; }
 .dna-rows input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
 @media (max-width: 820px) {
-  .dna-map { grid-template-columns: minmax(0, 1fr); }
   .dna-rows th:nth-child(3), .dna-rows td:nth-child(3) { width: 45%; }
 }
 .map-totals { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; font: 16px var(--mono); color: var(--mid); }
 .map-totals b { font-weight: 400; color: var(--fg); letter-spacing: 0.04em; }
-@media (max-width: 600px) { .map-world .map-lbl { display: none; } }
 .file-btn { position: relative; cursor: pointer; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .file-btn:has(input:disabled) { opacity: 0.4; pointer-events: none; }
