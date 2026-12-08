@@ -1,0 +1,169 @@
+{
+  "schema": "crucible-traits-1",
+  "built": "2026-12-08",
+  "caveat": "These are among the handful of human traits where one variant really does predict well. Most traits are polygenic and environmental, and ancestry is not like this at all: no single marker tells you where someone is from.",
+  "traits": [
+    {
+      "id": "eye-colour",
+      "name": "Eye colour",
+      "gene": "HERC2 (intron 86 enhancer controlling OCA2)",
+      "snps": ["rs12913832"],
+      "calls": [
+        {
+          "genotype": "AA",
+          "result": "Brown eyes",
+          "confidence": "high"
+        },
+        {
+          "genotype": "AG",
+          "result": "Usually brown, often intermediate (green or hazel); the least predictable genotype",
+          "confidence": "low"
+        },
+        {
+          "genotype": "GG",
+          "result": "Blue or light eyes",
+          "confidence": "high"
+        }
+      ],
+      "strand": "GRCh38 plus strand (chr15:28120472, A>G). HERC2 lies on the minus strand, so plus-strand G is the allele written C in papers that use the gene's orientation, and C/C there means the same as GG here.",
+      "accuracy": "About 97% of Europeans with GG have non-brown eyes (only ~3% are brown), and blue-versus-brown prediction from this locus is correct roughly 94% of the time in Europeans, while heterozygotes and intermediate colours are predicted far worse.",
+      "note": "Eye colour is polygenic: this single variant dominates blue-versus-brown in Europeans but explains much less elsewhere, and green and hazel eyes depend on other genes it cannot see.",
+      "clinvar_checked": "rs12913832: ClinVar VCV000004745 (HERC2 c.13272+874T>C), germline classification 'association' for blue/non-blue eye pigmentation, no assertion criteria provided; not pathogenic, not likely pathogenic, not drug response. Verified via ClinVar E-utilities esummary and the dbSNP page, 2026-12-08. The related OCA2 variant rs1800407 was deliberately left out: its ClinVar record is annotated to oculocutaneous albinism.",
+      "sources": [
+        "Eiberg et al. 2008, Human Genetics",
+        "Sturm et al. 2008, American Journal of Human Genetics",
+        "Walsh et al. 2011 (IrisPlex), Forensic Science International: Genetics",
+        "dbSNP / ClinVar rs12913832"
+      ]
+    },
+    {
+      "id": "lactase-persistence",
+      "name": "Lactase persistence (digesting milk as an adult)",
+      "gene": "MCM6 (enhancer for LCT), the -13910 European variant",
+      "snps": ["rs4988235"],
+      "calls": [
+        {
+          "genotype": "GG",
+          "result": "Lactase non-persistent: lactase activity usually falls after childhood",
+          "confidence": "high"
+        },
+        {
+          "genotype": "AG",
+          "result": "Lactase persistent: can normally digest milk as an adult",
+          "confidence": "high"
+        },
+        {
+          "genotype": "AA",
+          "result": "Lactase persistent: can normally digest milk as an adult",
+          "confidence": "high"
+        }
+      ],
+      "strand": "GRCh38 plus strand (chr2:135851076, G>A). MCM6 lies on the minus strand, so plus-strand A is the allele written T in the classic -13910C>T notation, and the persistence allele is A here.",
+      "accuracy": "In the cohort that identified the variant, all 99 people with low intestinal lactase activity were GG and all 137 lactase-persistent people carried at least one A; a later biopsy study of 329 children put the GG call at about 100% specificity and 93% sensitivity.",
+      "note": "This is the European variant only: lactase persistence across much of Africa and the Middle East comes from different nearby enhancer variants this SNP cannot detect, so GG there does not mean milk intolerance, and felt symptoms also depend on dose, gut flora and habit.",
+      "clinvar_checked": "rs4988235: ClinVar VCV000007685 (LCT c.-13907C>T), germline classification 'association' for Lactase persistence, no assertion criteria provided; the only ClinVar record for this rsID. Not pathogenic, not likely pathogenic, not drug response. Verified via ClinVar E-utilities esummary and the dbSNP page, 2026-12-08.",
+      "sources": [
+        "Enattah et al. 2002, Nature Genetics",
+        "Bersaglieri et al. 2004, American Journal of Human Genetics",
+        "Segurel & Bon 2017, Annual Review of Genomics and Human Genetics",
+        "dbSNP / ClinVar rs4988235"
+      ]
+    },
+    {
+      "id": "earwax-and-underarm-odour",
+      "name": "Earwax type and underarm odour",
+      "gene": "ABCC11 (p.Gly180Arg)",
+      "snps": ["rs17822931"],
+      "calls": [
+        {
+          "genotype": "CC",
+          "result": "Wet, sticky, yellow-brown earwax; produces the usual underarm odour",
+          "confidence": "high"
+        },
+        {
+          "genotype": "CT",
+          "result": "Wet earwax; produces the usual underarm odour",
+          "confidence": "high"
+        },
+        {
+          "genotype": "TT",
+          "result": "Dry, flaky, grey earwax; little or no underarm odour",
+          "confidence": "high"
+        }
+      ],
+      "strand": "GRCh38 plus strand (chr16:48224287, C>T). ABCC11 lies on the minus strand, so plus-strand T is the coding 538A allele (Arg180) and plus-strand TT is the genotype written AA in papers using the 538G>A notation.",
+      "accuracy": "Yoshiura et al. described this SNP as the determinant of earwax type, with plus-strand TT giving dry wax and the other two genotypes wet; the odour half is a weaker guide to behaviour, since 77.8% of genotypically non-odorous white Europeans still used deodorant.",
+      "note": "A separate rare 27-bp deletion in ABCC11 also produces dry earwax, so a CC or CT result is not an absolute guarantee, and allele frequencies differ enormously by ancestry (the T allele is about 97% in Han Chinese and effectively absent in Yoruba).",
+      "clinvar_checked": "rs17822931: ClinVar VCV000003558 (ABCC11 c.538G>A, p.Gly180Arg), germline classification 'Benign' with criteria provided, single submitter; dbSNP lists its records as benign for apocrine gland secretion, axillary odor and colostrum secretion. Not pathogenic, not likely pathogenic, not drug response. Verified via ClinVar E-utilities esummary and the dbSNP page, 2026-12-08.",
+      "sources": [
+        "Yoshiura et al. 2006, Nature Genetics",
+        "Rodriguez et al. 2013, Journal of Investigative Dermatology",
+        "dbSNP / ClinVar rs17822931"
+      ]
+    },
+    {
+      "id": "cilantro-soapy",
+      "name": "Coriander / cilantro tasting soapy",
+      "gene": "Olfactory receptor cluster at chromosome 11p15, candidate OR6A2",
+      "snps": ["rs72921001"],
+      "calls": [
+        {
+          "genotype": "CC",
+          "result": "Slightly more likely than average to say cilantro tastes soapy",
+          "confidence": "low"
+        },
+        {
+          "genotype": "AC",
+          "result": "Intermediate: a little less likely than CC",
+          "confidence": "low"
+        },
+        {
+          "genotype": "AA",
+          "result": "Slightly less likely than average to say cilantro tastes soapy",
+          "confidence": "low"
+        }
+      ],
+      "strand": "GRCh38 plus strand (chr11:6868417, C>A). C, the plus-strand reference and the major allele, is the soapy-associated allele; the paper reports its effect as an odds ratio per copy of A.",
+      "accuracy": "About 12-14% of a largely European cohort of 14,604 said cilantro tastes soapy, and each copy of the A allele lowered the odds by a factor of about 0.81, but the variant explains only around 0.5% of the variation in that perception.",
+      "note": "This is a population-level nudge and not a personal verdict: liking cilantro is mostly cultural and experiential, the authors warned the signal could be a false positive, and the SNP sits in a cluster of eight olfactory receptor genes so the causal gene is unproven.",
+      "clinvar_checked": "rs72921001: not in ClinVar at all. A ClinVar E-utilities esearch returned zero records and the dbSNP page reads 'Not Reported in ClinVar'. Checked 2026-12-08.",
+      "sources": [
+        "Eriksson et al. 2012, Flavour 1:22",
+        "dbSNP rs72921001",
+        "Ensembl / 1000 Genomes allele frequencies"
+      ]
+    },
+    {
+      "id": "asparagus-smell",
+      "name": "Smelling asparagus metabolites in urine",
+      "gene": "Olfactory receptor cluster at chromosome 1q44, nearest gene OR2M7",
+      "snps": ["rs4481887"],
+      "calls": [
+        {
+          "genotype": "GG",
+          "result": "Least likely to smell it, though most people with this genotype still can: 43% could not",
+          "confidence": "low"
+        },
+        {
+          "genotype": "AG",
+          "result": "Usually able to smell it: 29% could not",
+          "confidence": "low"
+        },
+        {
+          "genotype": "AA",
+          "result": "Usually able to smell it: 26% could not",
+          "confidence": "low"
+        }
+      ],
+      "strand": "GRCh38 plus strand (chr1:248333561, A>G). A is both the plus-strand reference and the minor allele; A is the allele associated with being able to smell the odour.",
+      "accuracy": "In a 23andMe cohort the share who could not smell the odour was 43.3% of GG, 29.1% of AG and 26.0% of AA people (odds ratio 0.60 per A allele, 0.48 under a dominant model), so the genotype shifts the odds without deciding the outcome.",
+      "note": "The trait was self-reported from one survey question, so 'cannot smell' may partly mean 'never noticed', and prevalence varies wildly between studies: a later survey of 6,909 people found 58% of men and 62% of women could not smell it.",
+      "clinvar_checked": "rs4481887: not in ClinVar at all. A ClinVar E-utilities esearch returned zero records and the dbSNP page reads 'Not Reported in ClinVar'. Checked 2026-12-08.",
+      "sources": [
+        "Eriksson et al. 2010, PLoS Genetics 6:e1000993",
+        "Markt et al. 2016, BMJ 355:i6071",
+        "dbSNP rs4481887"
+      ]
+    }
+  ]
+}

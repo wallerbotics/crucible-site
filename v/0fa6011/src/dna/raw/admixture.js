@@ -283,6 +283,10 @@ export function estimate(panel, dosage, opts = {}) {
     point[give] += drift;
   }
   const rawPoint = toPercents(rawQ);
+  // pct is for tests and diagnostics; the page must not print it. It comes from the
+  // unpruned fit, which is the fit that was rejected, and a thin reference can carry a
+  // large share there (Oceania is 28 alleles, 14 people, and shares East-Eurasian markers
+  // with Indigenous American ancestry). Printing it hands a rejected number credibility.
   const suppressed = panel.regions.map((id, j) => ({ id, pct: rawPoint[j] }))
     .filter((row, j) => !kept[j] && row.pct >= 8);
   const intervals = panel.regions.map((id, j) => {
