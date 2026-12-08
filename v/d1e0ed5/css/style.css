@@ -190,7 +190,7 @@ h1 em { font-style: normal; color: var(--mid); display: block; }
 .step:last-child { border-right: 0; }
 .step > :not(.panel-h) { margin-left: 12px; margin-right: 12px; }
 
-.viewfinder { margin-top: 12px; border: 1px solid var(--line); background:
+.viewfinder { position: relative; margin-top: 12px; border: 1px solid var(--line); background:
   repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,0.015) 3px 4px), #050606; }
 .viewfinder svg { display: block; width: 100%; height: auto; }
 .vf-corner { fill: none; stroke: var(--mid); stroke-width: 1; }
@@ -472,6 +472,22 @@ html[data-motion="reduced"] body.lang-erase .section, html[data-motion="reduced"
 .hap-place b { color: var(--fg); font: 400 14px var(--mono); }
 .hap-flag { margin-right: 5px; font-size: 15px; }
 @media (max-width: 600px) { .hap-place { white-space: normal; } }
+
+.viewfinder.still > svg { visibility: hidden; }
+/* a still is shown whole, not cropped: a face cropped out of view cannot be chosen */
+.viewfinder.still .vf-still { object-fit: contain; }
+
+/* choosing which face in a photo with several */
+.vf-faces { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.vf-faces[hidden] { display: none; }
+.vf-face { position: absolute; margin: 0; padding: 0; pointer-events: auto; cursor: pointer;
+  background: none; border: 1px solid var(--line-2); box-shadow: 0 0 0 1px rgba(8, 9, 10, 0.6); }
+.vf-face span { position: absolute; top: -1px; left: -1px; padding: 1px 5px; font: 11px var(--mono);
+  background: rgba(8, 9, 10, 0.8); color: var(--mid); }
+.vf-face:hover, .vf-face:focus-visible { border-color: var(--fg); outline: none; }
+.vf-face:hover span, .vf-face:focus-visible span { color: var(--fg); }
+.vf-face.on { border-color: var(--accent); border-width: 2px; }
+.vf-face.on span { background: var(--accent); color: #000; }
 
 .raw-traits { margin-top: 14px; border: 1px solid var(--line); padding: 12px; }
 .raw-traits[hidden] { display: none; }

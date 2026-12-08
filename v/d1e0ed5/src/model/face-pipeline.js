@@ -38,7 +38,27 @@ export const UNSUPPORTED_REASONS = {
   NO_WASM: "This browser has WebAssembly turned off, so the face model can't run here. On an iPhone, Lockdown Mode does this.",
   NO_SIMD: "This browser is too old to run the face model (it lacks WebAssembly SIMD). On an iPhone or iPad, update to iOS 16.4 or later; any browser there uses the same engine. Elsewhere, update the browser.",
   NO_CAMERA_API: "This browser doesn't let websites use the camera.",
+  NO_WEBGL: "This browser can't use the graphics acceleration the face detector needs. Turn on hardware acceleration in the browser's settings and reload, or try another browser.",
 };
+
+/**
+ * The face detector builds a graphics context even on its CPU path, and fails deep inside
+ * itself when the browser cannot give it one ("cannot read properties of undefined
+ * (reading 'activeTexture')"). Probing first turns that into a sentence a reader can act on.
+ */
+function hasWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch { return false; }
+}
+
+/** A graphics failure from inside the detector, whatever wording the browser used. */
+export const looksLikeGraphicsFailure = (err) => /activetexture|webgl|getcontext|gl_|graphics|gpu process/i
+  .test(String((err && err.message) || err || ''));
 
 /** Can this browser run the pipeline at all? Checked before offering the camera. */
 export function browserSupport() {
@@ -49,6 +69,7 @@ export function browserSupport() {
     return { ok: false, code: 'NO_SIMD' };
   }
   if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') return { ok: false, code: 'NO_CAMERA_API' };
+  if (!hasWebGL()) return { ok: false, code: 'NO_WEBGL' };
   return { ok: true, code: '' };
 }
 
@@ -104,10 +125,19 @@ export async function initFacePipeline(onProgress = () => {}) {
   onProgress('LOADING FACE DETECTOR');
   const { FaceLandmarker, FilesetResolver } = await import(base('vendor/mediapipe/vision_bundle.mjs'));
   const fileset = await FilesetResolver.forVisionTasks(base('vendor/mediapipe/wasm'));
-  const landmarker = await FaceLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: base(C.files.landmarker.path), delegate: 'CPU' },
-    runningMode: 'IMAGE', numFaces: 2,
-  });
+  let landmarker;
+  try {
+    landmarker = await FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: base(C.files.landmarker.path), delegate: 'CPU' },
+      // more than one is allowed so a photo with several faces can be offered as a choice;
+      // the page still asks for your own face, and refuses the camera with more than one
+      runningMode: 'IMAGE', numFaces: 8,
+    });
+  } catch (err) {
+    // the probe can pass and the real context still fail: a blocked GPU, a lost context
+    if (looksLikeGraphicsFailure(err)) throw new Error(UNSUPPORTED_REASONS.NO_WEBGL);
+    throw err;
+  }
   state = { ort, session, backend, landmarker };
   return state;
 }
@@ -203,7 +233,42 @@ function readAge(logits, N, K) {
  * @param {HTMLVideoElement|HTMLImageElement|HTMLCanvasElement} source
  * @returns {Promise<FaceWitness>}
  */
-export async function inferFaceWitness(source) {
+/**
+ * Where the faces are in this frame, in source pixels, for a page that needs to offer a
+ * choice. Returns boxes only: no landmarks leave this module and nothing is kept.
+ * @returns {Promise<{x: number, y: number, w: number, h: number}[]>}
+ */
+export async function detectFaces(source) {
+  const { landmarker } = await initFacePipeline();
+  const W = source.videoWidth || source.naturalWidth || source.width;
+  const H = source.videoHeight || source.naturalHeight || source.height;
+  if (!(W > 0 && H > 0)) return [];
+  const frame = document.createElement('canvas');
+  frame.width = W; frame.height = H;
+  frame.getContext('2d').drawImage(source, 0, 0, W, H);
+  let faces = [];
+  try {
+    faces = landmarker.detect(frame).faceLandmarks || [];
+  } catch (err) {
+    frame.width = frame.height = 0;
+    if (looksLikeGraphicsFailure(err)) throw new Error(UNSUPPORTED_REASONS.NO_WEBGL);
+    throw err;
+  }
+  const boxes = faces.map((pts) => {
+    const xs = pts.map((p) => p.x * W);
+    const ys = pts.map((p) => p.y * H);
+    const x = Math.min(...xs); const y = Math.min(...ys);
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  });
+  frame.width = frame.height = 0; // drop the copy of the picture straight away
+  return boxes;
+}
+
+/**
+ * @param {HTMLVideoElement|HTMLImageElement|HTMLCanvasElement} source
+ * @param {{faceIndex?: number}} [opts] which face, when the page has offered a choice
+ */
+export async function inferFaceWitness(source, opts = {}) {
   const { ort, session, backend, landmarker } = await initFacePipeline();
   const W = source.videoWidth || source.naturalWidth || source.width;
   const H = source.videoHeight || source.naturalHeight || source.height;
@@ -220,8 +285,14 @@ export async function inferFaceWitness(source) {
   try {
     const faces = landmarker.detect(frame).faceLandmarks;
     if (faces.length === 0) throw new FaceRefusal('NO_FACE', 'No face found. Face the camera, in good light.');
-    if (faces.length > 1) throw new FaceRefusal('MULTIPLE_FACES', 'One face at a time: only yours.');
-    const pts = faces[0].map((p) => [p.x * W, p.y * H]);
+    // The page offers a choice for a still photo; a live frame still takes one face only,
+    // because there is no way to be sure whose the others are.
+    const pick = Number.isInteger(opts.faceIndex) ? opts.faceIndex : 0;
+    if (faces.length > 1 && !Number.isInteger(opts.faceIndex)) {
+      throw new FaceRefusal('MULTIPLE_FACES', 'One face at a time: only yours.');
+    }
+    if (!faces[pick]) throw new FaceRefusal('NO_FACE', 'No face found. Face the camera, in good light.');
+    const pts = faces[pick].map((p) => [p.x * W, p.y * H]);
     const q = quality(pts);
 
     const M = similarity(IDX.map((i) => pts[i]), TEMPLATE.map(([x, y]) => [x * S, y * S]));
