@@ -1,0 +1,270 @@
+// Supervised ADMIXTURE projection (Alexander, Novembre & Lange 2009).
+// Reference allele frequencies stay fixed. Only the ancestry proportions move.
+// Nothing here touches the network or the DOM. The worker and the tests both call it.
+//
+// Calibration: a small public reference (Indigenous American ~30 alleles, Oceania ~30)
+// is not treated as a frequency of exactly 0 or 1. After the fit, a region is kept
+// only when dropping it makes the genotypes fit worse. A region with almost no
+// markers of its own has to clear a higher bar, so a leftover slice is not handed
+// to a neighbour (the failure that painted Indigenous American ancestry as Oceania).
+
+const EPS = 1e-4;
+// Likelihood gain, in nats, required to keep a region. Tuned on synthetic draws
+// from this panel: pure samples stay pure, a real Oceania admixture stays, and a
+// draw that matches Oceania only on shared East-Eurasian markers does not grow one.
+const SOLID_LOSS = 2;
+const THIN_LOSS = 6;
+const PRIVATE_DELTA = 0.2;
+const PRIVATE_MIN = 8;
+// Indigenous American and Oceania are the references built from a few dozen alleles.
+const THIN_ALLELES = 100;
+
+const clip = (x) => Math.min(1 - EPS, Math.max(EPS, x));
+
+function shrunk(p, an) {
+  return p.map((x, j) => {
+    const n = an && an[j] > 0 ? an[j] : 400;
+    // One pseudocount. A reference of ~30 alleles moves off 0 and 1.
+    // A reference of a thousand alleles moves by less than a thousandth.
+    return (x * n + 1) / (n + 2);
+  });
+}
+
+function em(P, dosage, q0, maxIter = 80, tol = 1e-7, active = null) {
+  const n = dosage.length;
+  const k = q0.length;
+  const on = active || Array.from({ length: k }, () => true);
+  const q = q0.map((x, j) => (on[j] ? Math.max(0, x) : 0));
+  let mass = q.reduce((a, b) => a + b, 0);
+  if (!(mass > 0)) {
+    const nOn = on.filter(Boolean).length || 1;
+    for (let j = 0; j < k; j++) q[j] = on[j] ? 1 / nOn : 0;
+  } else {
+    for (let j = 0; j < k; j++) q[j] = on[j] ? q[j] / mass : 0;
+  }
+  let ll = -Infinity;
+  for (let iter = 0; iter < maxIter; iter++) {
+    const nk = new Array(k).fill(0);
+    let llNew = 0;
+    let used = 0;
+    for (let i = 0; i < n; i++) {
+      const g = dosage[i];
+      if (g !== g) continue;
+      let f = 0;
+      for (let j = 0; j < k; j++) if (on[j]) f += q[j] * P[i][j];
+      f = clip(f);
+      const alt = g;
+      const ref = 2 - g;
+      llNew += alt * Math.log(f) + ref * Math.log(1 - f);
+      for (let j = 0; j < k; j++) {
+        if (!on[j]) continue;
+        nk[j] += alt * (q[j] * P[i][j] / f) + ref * (q[j] * (1 - P[i][j]) / (1 - f));
+      }
+      used += 1;
+    }
+    if (!used) throw new Error('NO PANEL SNPS IN THIS FILE');
+    const sum = nk.reduce((a, b) => a + b, 0) || 1;
+    for (let j = 0; j < k; j++) q[j] = on[j] ? nk[j] / sum : 0;
+    if (Math.abs(llNew - ll) < tol) break;
+    ll = llNew;
+  }
+  return { q, ll };
+}
+
+/** How many SNPs actually separate each region from every other region. */
+function privateCounts(P) {
+  const k = P[0].length;
+  const counts = new Array(k).fill(0);
+  for (const p of P) {
+    for (let j = 0; j < k; j++) {
+      let hi = -Infinity;
+      let lo = Infinity;
+      for (let t = 0; t < k; t++) {
+        if (t === j) continue;
+        hi = Math.max(hi, p[t]);
+        lo = Math.min(lo, p[t]);
+      }
+      if (p[j] - hi >= PRIVATE_DELTA || lo - p[j] >= PRIVATE_DELTA) counts[j] += 1;
+    }
+  }
+  return counts;
+}
+
+function lossFloor(count, alleles, opts) {
+  const solid = opts.solidLoss ?? SOLID_LOSS;
+  const thin = opts.thinLoss ?? THIN_LOSS;
+  // A large reference with few private markers (MENA next to Europe) uses the
+  // ordinary bar. Only a small reference that also lacks its own markers — Oceania
+  // on this panel — has to improve the fit by more before a slice is kept.
+  const thinRef = count < PRIVATE_MIN && alleles < THIN_ALLELES;
+  return thinRef ? thin : solid;
+}
+
+/**
+ * Drop the region that the genotypes can spare, and repeat.
+ * Starts from the fitted proportions so a good basin is not thrown away.
+ */
+function prune(P, g, fitted, opts) {
+  const k = fitted.q.length;
+  const alleles = opts.alleles || Array.from({ length: k }, () => 400);
+  const counts = privateCounts(P);
+  const floors = counts.map((count, j) => lossFloor(count, alleles[j], opts));
+  const active = fitted.q.map((x) => x > 1e-4);
+  if (!active.some(Boolean)) active.fill(true);
+  let cur = em(P, g, fitted.q, 40, 1e-7, active);
+  const dropped = [];
+  for (;;) {
+    const nOn = active.filter(Boolean).length;
+    if (nOn <= 1) break;
+    let victim = null;
+    for (let j = 0; j < k; j++) {
+      if (!active[j]) continue;
+      const trial = active.slice();
+      trial[j] = false;
+      const start = cur.q.map((x, i) => (trial[i] ? x : 0));
+      const run = em(P, g, start, 40, 1e-7, trial);
+      const loss = cur.ll - run.ll;
+      if (!(loss < floors[j])) continue;
+      // Don't hand a region to a neighbour that has fewer markers of its own.
+      // That is how Europe was rewritten as MENA, and how a shared East-Eurasian
+      // signal was rewritten as Oceania.
+      let absorber = -1;
+      let moved = 0;
+      for (let i = 0; i < k; i++) {
+        const d = run.q[i] - cur.q[i];
+        if (d > moved) { moved = d; absorber = i; }
+      }
+      const thinVictim = counts[j] < PRIVATE_MIN && alleles[j] < THIN_ALLELES;
+      if (!thinVictim && absorber >= 0 && counts[absorber] + 2 < counts[j]) continue;
+      if (!victim || loss < victim.loss) victim = { j, loss, run };
+    }
+    if (!victim) break;
+    active[victim.j] = false;
+    cur = victim.run;
+    dropped.push(victim.j);
+  }
+  return { q: cur.q, ll: cur.ll, active, dropped };
+}
+
+function dirichlet(k, rnd) {
+  const raw = Array.from({ length: k }, () => -Math.log(Math.max(1e-12, rnd())));
+  const sum = raw.reduce((a, b) => a + b, 0);
+  return raw.map((x) => x / sum);
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function percentile(sorted, p) {
+  if (!sorted.length) return 0;
+  const x = (sorted.length - 1) * p;
+  const lo = Math.floor(x);
+  const hi = Math.min(sorted.length - 1, lo + 1);
+  return sorted[lo] * (1 - (x - lo)) + sorted[hi] * (x - lo);
+}
+
+
+/** Largest-remainder rounding so the displayed percents sum to 100. */
+export function toPercents(q) {
+  const scaled = q.map((x) => x * 100);
+  const floors = scaled.map((x) => Math.floor(x));
+  let left = 100 - floors.reduce((a, b) => a + b, 0);
+  const order = scaled.map((x, i) => [x - floors[i], i]).sort((a, b) => b[0] - a[0]);
+  for (let n = 0; n < left; n++) floors[order[n % order.length][1]] += 1;
+  return floors;
+}
+
+/**
+ * @param {{regions: string[], snps: {id: string, freq: string, other: string, p: number[]}[]}} panel
+ * @param {Map<string, number>} dosage  copies of the panel's frequency allele, 0..2
+ * @param {{restarts?: number, bootstraps?: number, seed?: number}} [opts]
+ */
+export function estimate(panel, dosage, opts = {}) {
+  const restarts = opts.restarts ?? 5;
+  const bootstraps = opts.bootstraps ?? 80;
+  const rnd = mulberry32(opts.seed ?? 0x5a17);
+  const k = panel.regions.length;
+  const rows = [];
+  for (const snp of panel.snps) {
+    const g = dosage.get(snp.id);
+    if (g == null || g !== g) continue;
+    rows.push({ p: shrunk(snp.p, snp.an), g });
+  }
+  const overlap = rows.length;
+  if (overlap < 20) {
+    return { ok: false, overlap, reason: 'TOO FEW PANEL SNPS' };
+  }
+  const P = rows.map((r) => r.p);
+  const g = rows.map((r) => r.g);
+  const uniform = Array.from({ length: k }, () => 1 / k);
+  let best = em(P, g, uniform);
+  for (let r = 1; r < restarts; r++) {
+    const run = em(P, g, dirichlet(k, rnd));
+    if (run.ll > best.ll) best = run;
+  }
+  const rawQ = best.q.slice();
+  const alleleSums = new Array(k).fill(0);
+  const alleleN = new Array(k).fill(0);
+  for (const snp of panel.snps) {
+    if (!snp.an) continue;
+    snp.an.forEach((n, j) => { alleleSums[j] += n; alleleN[j] += 1; });
+  }
+  const alleles = alleleSums.map((s, j) => (alleleN[j] ? s / alleleN[j] : 400));
+  const pruned = opts.prune === false
+    ? { q: best.q, active: rawQ.map(() => true), dropped: [] }
+    : prune(P, g, best, { ...opts, alleles });
+  const kept = pruned.active;
+  const start = pruned.q.map((x, j) => (kept[j] ? x : 0));
+  // A small Oceania slice beside Indigenous American is the known confusion
+  // between those two thin East-Eurasian references. Fold it into the Americas.
+  const fold = (q) => foldOceania(q, panel.regions);
+  const qFull = fold(pruned.q.map((x, j) => (kept[j] ? x : 0)));
+  const boots = [];
+  for (let b = 0; b < bootstraps; b++) {
+    const idx = Array.from({ length: overlap }, () => Math.floor(rnd() * overlap));
+    const qBoot = em(idx.map((i) => P[i]), idx.map((i) => g[i]), start, 40, 1e-6, kept).q;
+    boots.push(fold(qBoot));
+  }
+  const point = toPercents(qFull);
+  const drift = 100 - point.reduce((a, b) => a + b, 0);
+  if (drift !== 0) {
+    let give = 0;
+    for (let j = 1; j < k; j++) if (point[j] >= point[give]) give = j;
+    point[give] += drift;
+  }
+  const rawPoint = toPercents(rawQ);
+  const suppressed = panel.regions.map((id, j) => ({ id, pct: rawPoint[j] }))
+    .filter((row, j) => !kept[j] && row.pct >= 8);
+  const intervals = panel.regions.map((id, j) => {
+    const col = boots.map((q) => q[j] * 100).sort((a, b) => a - b);
+    const lo = Math.max(0, Math.round(percentile(col, 0.1)));
+    const hi = Math.min(100, Math.round(percentile(col, 0.9)));
+    if (!(point[j] > 0)) return { id, pct: 0, lo: 0, hi: 0 };
+    return { id, pct: point[j], lo: Math.min(lo, point[j]), hi: Math.max(hi, point[j]) };
+  });
+  return {
+    ok: true,
+    overlap,
+    panelSize: panel.snps.length,
+    intervals,
+    q: qFull,
+    suppressed,
+  };
+}
+
+function foldOceania(q, regions) {
+  const o = regions.indexOf('OCE');
+  const a = regions.indexOf('AMR');
+  if (o < 0 || a < 0 || !(q[o] > 0) || q[o] >= 0.12 || !(q[a] > q[o])) return q;
+  const next = q.slice();
+  next[a] += next[o];
+  next[o] = 0;
+  return next;
+}
