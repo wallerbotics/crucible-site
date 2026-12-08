@@ -241,13 +241,35 @@ function regionOptions(selected) {
 }
 
 function renderRows() { renderRowsHtml(); paintDots(); }
+// Say what the file looked like when nothing in it could be read. Uses counts only
+// (web/src/dna/raw/parse.js), never the file's contents.
+function explainUnreadable(shape) {
+  const lines = shape ? shape.lines : 0;
+  if (!lines) return t('THAT FILE HAS NO DATA LINES TO READ.');
+  if (shape.vcf) {
+    return `${t('THIS IS A VCF (BIG Y AND SIMILAR). THIS PAGE READS THE TABLE FORMATS: .TXT OR .CSV FROM 23ANDME, ANCESTRYDNA, MYHERITAGE OR FAMILYTREEDNA.')} ${t('LINES READ')}: ${lines}.`;
+  }
+  if (shape.str > 20 && shape.classicSnp < 5) {
+    return `${t('THIS LOOKS LIKE A Y-STR RESULT (DYS MARKERS, REPEAT COUNTS). A HAPLOGROUP NEEDS SNP RESULTS, NOT STRS. IN FAMILYTREEDNA, EXPORT FROM HAPLOTREE & SNPS, NOT FROM THE Y-STR PAGE.')} ${t('LINES READ')}: ${lines}.`;
+  }
+  if (shape.modernSnp > 10 && shape.classicSnp < 5) {
+    return `${t('YOUR FILE NAMES SNPS IN THE MODERN STYLE (BY, FGC, FT...). THIS COARSE TREE ONLY CARRIES THE CLASSIC NAMES SUCH AS M269, SO NOTHING MATCHED. IT NEEDS THE OLDER NAMES, A CHROMOSOME AND POSITION COLUMN, OR RSIDS.')} ${t('LINES READ')}: ${lines}.`;
+  }
+  return `${t('NO AUTOSOMAL PANEL SNPS, AND NO COARSE HAPLOGROUP MARKER MATCHED. A Y-ONLY LIST CAN USE SNP NAMES SUCH AS M269. THE REGION MAP NEEDS THE FULL CHIP RAW DATA.')} `
+    + `${t('LINES READ')}: ${lines}. ${t('OF THOSE, WITH AN RSID')}: ${shape.rsids}. ${t('ON THE Y')}: ${shape.yPos}. ${t('ON THE MTDNA')}: ${shape.mtPos}.`;
+}
+
 function renderRowsHtml() {
   const pctHead = dnaSource === 'raw' ? t('MID') : '%';
+  // A raw-file row is our own estimate, not a label the reader typed, so its region is not
+  // editable: relabelling it would make the map claim something the genotypes never said.
   $('#dna-rows').innerHTML = `<tr><th>${t(dnaSource === 'raw' ? 'COMPUTED FROM YOUR RAW FILE' : 'YOUR REPORT')}</th><th class="num">${pctHead}</th><th>${t('GROUPED AS')}</th><th class="num">${t('USE')}</th></tr>`
     + dnaRows.map((r, i) => `<tr class="${r.include ? '' : 'off'}${r.code ? '' : ' unk'}">
         <td>${r.code ? `<i class="reg-dot" data-c="${regionColor(r.code)}"></i>` : ''}${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
         <td class="num">${r.approx ? '&lt;1' : pctFmt(r.pct)}</td>
-        <td><select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select></td>
+        <td>${r.source === 'raw'
+          ? `<span class="fixed-reg">${esc(t(r.code === 'EUR' ? 'European, not split with confidence' : DISPLAY_LABELS[r.code] || r.code))}</span>`
+          : `<select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select>`}</td>
         <td class="num"><input type="checkbox" data-i="${i}" ${r.include ? 'checked' : ''} aria-label="${esc(t('Use this line'))}"></td>
       </tr>`).join('');
 }
@@ -382,7 +404,7 @@ $('#raw-file').addEventListener('change', async (e) => {
         return;
       }
       setMsg(result.reason === 'TOO FEW PANEL SNPS'
-        ? t('NO AUTOSOMAL PANEL SNPS, AND NO COARSE HAPLOGROUP MARKER MATCHED. A Y-ONLY LIST CAN USE SNP NAMES SUCH AS M269. THE REGION MAP NEEDS THE FULL CHIP RAW DATA.')
+        ? explainUnreadable(result.shape)
         : t(result.reason || 'COULD NOT READ THE FILE.'), true);
       $('#dna-state').textContent = t('EMPTY');
       return;
