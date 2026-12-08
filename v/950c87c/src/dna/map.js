@@ -59,10 +59,46 @@ function collapseEurope(mode, values) {
 // a wave that leaves the region's whole outline and fades out over the sea. No centre
 // point: a region is not a place of origin. A larger share sends a wider, brighter wave.
 // Stroke colour is an attribute and the reach is data: the CSP blocks inline style.
+// Small islands (Canaries, Azores…) send a shorter wave: in open sea a full one looks like
+// a pin on the map. Split once per region, by the size of each subpath, in map units.
+const ISLAND = 3.5;
+const PARTS = {};
+function parts(code, d) {
+  if (PARTS[code]) return PARTS[code];
+  const main = [];
+  const small = [];
+  for (const sub of d.split(/(?=M)/)) {
+    const n = sub.match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let j = 0; j + 1 < n.length; j += 2) {
+      x0 = Math.min(x0, n[j]); x1 = Math.max(x1, n[j]); y0 = Math.min(y0, n[j + 1]); y1 = Math.max(y1, n[j + 1]);
+    }
+    (Math.max(x1 - x0, y1 - y0) < ISLAND ? small : main).push(sub);
+  }
+  return (PARTS[code] = { main: main.join(''), small: small.join('') });
+}
+
+// One wave: a thin contour that travels out from the shape and fades. It is the shape's
+// stroke, growing, with its inner part cut away by a mask, so only a fine line is left;
+// the region's fill (drawn on top) hides the inward half. Screen pixels at any zoom.
+// Colour is an attribute and timing is data: the CSP blocks inline style.
+let maskSeq = 0;
+function wave(d, c, reach, amp, delay) {
+  const id = `bm${maskSeq++}`;
+  const data = `data-reach="${reach}" data-amp="${amp}" data-delay="${delay}"`;
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="1500">`
+    + `<rect x="-500" y="-500" width="2000" height="1500" fill="#fff"/><path d="${d}" class="beat-cut" ${data}/></mask>`
+    + `<path d="${d}" class="beat" stroke="${c}" mask="url(#${id})" ${data}/>`;
+}
+
+// Each region is drawn as a fill and, under it, as a heartbeat: waves that leave the
+// region's whole outline. No centre point: a region is not a place of origin. A larger
+// share sends a wave that travels further and starts brighter.
 function paths(values, max, faceMode) {
-  let fills = `<path class="map-rest" d="${WORLD.rest}"/>`;
+  let fills = '';
   let beats = '';
   let i = 0;
+  maskSeq = 0;
   for (const [code, { d }] of Object.entries(WORLD.regions)) {
     const v = faceMode && EUROPE.includes(code) ? values.EUR || 0 : values[code] || 0;
     const colorCode = faceMode && EUROPE.includes(code) ? 'EUR' : code;
@@ -70,19 +106,19 @@ function paths(values, max, faceMode) {
     fills += `<path class="map-reg" d="${d}" fill="${fill(colorCode, v, max)}"><title>${esc(name)}: ${fmt(v)}%</title></path>`;
     if (v >= 1) {
       const share = Math.sqrt(Math.min(1, v / max));
-      const reach = (3 + 11 * share).toFixed(1); // px the wave travels out
-      const amp = (0.3 + 0.45 * share).toFixed(2); // how bright it starts
+      const reach = 5 + 13 * share; // px the wave travels out
+      const amp = (0.45 + 0.45 * share).toFixed(2); // how bright it starts
       const c = regionColor(colorCode);
       const off = (i++ * 0.61) % 3.4;
+      const { main, small } = parts(code, d);
       for (const k of [0, 1]) {
-        // a real path, not a <use>: vector-effect doesn't reach <use> clones in Chrome
-        beats += `<path d="${d}" class="beat" stroke="${c}" data-reach="${reach}" data-amp="${amp}" data-delay="-${(off + k * 1.7).toFixed(2)}s"/>`;
+        const delay = `-${(off + k * 1.7).toFixed(2)}s`;
+        if (main) beats += wave(main, c, reach.toFixed(1), amp, delay);
+        if (small && k === 0) beats += wave(small, c, Math.max(3, reach * 0.3).toFixed(1), (amp * 0.7).toFixed(2), delay);
       }
     }
   }
-  // waves under the fills: each fill hides the inner half, so only the outward halo shows
-  const rest = `<path class="map-rest" d="${WORLD.rest}"/>`;
-  return `<g class="map-beats" aria-hidden="true">${beats}</g>${rest}${fills.slice(rest.length)}`;
+  return `<g class="map-beats" aria-hidden="true">${beats}</g><path class="map-rest" d="${WORLD.rest}"/>${fills}`;
 }
 
 // Labels live in screen pixels: map-zoom.js moves and scales them on every zoom, so they

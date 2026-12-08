@@ -18,6 +18,19 @@ const PRIVATE_DELTA = 0.2;
 const PRIVATE_MIN = 8;
 // Indigenous American and Oceania are the references built from a few dozen alleles.
 const THIN_ALLELES = 100;
+// The three European groups. On this panel they are nearly collinear: many splits of the
+// European total explain the genotypes about equally well, so the fit picks one and commits.
+// Pruning freezes that choice before the bootstrap, which is why the intervals looked tight.
+const EUROPE_IDS = ['EUR_NW', 'EUR_S', 'EUR_E'];
+// Log-likelihood, in nats, by which the best European group must beat the runner-up before
+// the split is reported. Bootstrapping is the wrong test here: resampling markers measures
+// sampling noise, and the failure is identifiability. Two different splits of the European
+// total explain the same genotypes about equally well, so the fit lands confidently in the
+// wrong place. This asks the question directly: if all of Europe were northwest instead of
+// south, would the genotypes be much less likely? Measured 2026-12-08: on this panel they
+// are not, so Europe is reported as one block. The test is on the evidence, not a ban: a
+// panel that can tell the groups apart unlocks the split by itself.
+const EUROPE_MARGIN = 6;
 
 const clip = (x) => Math.min(1 - EPS, Math.max(EPS, x));
 
@@ -232,6 +245,36 @@ export function estimate(panel, dosage, opts = {}) {
     const qBoot = em(idx.map((i) => P[i]), idx.map((i) => g[i]), start, 40, 1e-6, kept).q;
     boots.push(fold(qBoot));
   }
+  // Can this panel tell the European groups apart for this person? Put the whole European
+  // total on one group at a time and compare the fits. If the runner-up is nearly as good,
+  // the split is a coin toss and naming a group would be a false claim.
+  const euroIdx = EUROPE_IDS.map((id) => panel.regions.indexOf(id)).filter((j) => j >= 0);
+  const euroSum = euroIdx.reduce((a, j) => a + qFull[j], 0);
+  let europeSplit = true;
+  let europeBoots = null;
+  if (euroIdx.length > 1 && euroSum > 0.01) {
+    const lls = euroIdx.map((only) => {
+      const act = kept.slice();
+      for (const j of euroIdx) act[j] = j === only;
+      const startOne = qFull.map((x, j) => (euroIdx.includes(j) ? (j === only ? euroSum : 0) : x));
+      return em(P, g, startOne, 60, 1e-7, act).ll;
+    }).sort((a, b) => b - a);
+    europeSplit = lls[0] - lls[1] >= EUROPE_MARGIN;
+    if (!europeSplit) {
+      // Europe's total is well determined even when its split is not: bootstrap that.
+      const euroActive = kept.slice();
+      for (const j of euroIdx) euroActive[j] = true;
+      const even = qFull.slice();
+      for (const j of euroIdx) even[j] = euroSum / euroIdx.length;
+      europeBoots = [];
+      for (let b = 0; b < bootstraps; b++) {
+        const idx = Array.from({ length: overlap }, () => Math.floor(rnd() * overlap));
+        const qb = em(idx.map((i) => P[i]), idx.map((i) => g[i]), even, 40, 1e-6, euroActive).q;
+        europeBoots.push(euroIdx.reduce((a, j) => a + qb[j], 0) * 100);
+      }
+    }
+  }
+
   const point = toPercents(qFull);
   const drift = 100 - point.reduce((a, b) => a + b, 0);
   if (drift !== 0) {
@@ -249,11 +292,23 @@ export function estimate(panel, dosage, opts = {}) {
     if (!(point[j] > 0)) return { id, pct: 0, lo: 0, hi: 0 };
     return { id, pct: point[j], lo: Math.min(lo, point[j]), hi: Math.max(hi, point[j]) };
   });
+  // Not determined: report one European block with the total's interval, rather than
+  // naming a group the data does not support.
+  let shown = intervals;
+  if (!europeSplit && europeBoots) {
+    const pct = euroIdx.reduce((a, j) => a + point[j], 0);
+    const col = europeBoots.slice().sort((a, b) => a - b);
+    const lo = Math.max(0, Math.round(percentile(col, 0.1)));
+    const hi = Math.min(100, Math.round(percentile(col, 0.9)));
+    shown = intervals.filter((row) => !EUROPE_IDS.includes(row.id));
+    shown.push({ id: 'EUR', pct, lo: Math.min(lo, pct), hi: Math.max(hi, pct) });
+  }
   return {
     ok: true,
     overlap,
     panelSize: panel.snps.length,
-    intervals,
+    intervals: shown,
+    europeSplit,
     q: qFull,
     suppressed,
   };
