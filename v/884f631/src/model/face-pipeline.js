@@ -197,18 +197,21 @@ function readAge(logits, N, K) {
 // --- inference ---------------------------------------------------------------
 
 /**
- * Run one live frame through the pipeline. The frame is copied to a canvas that is
- * cleared before returning; nothing outlives the call except the returned numbers.
- * @param {HTMLVideoElement} video
+ * Run one frame through the pipeline. The frame is a live video or a still photo.
+ * It is copied to a canvas that is cleared before returning; nothing outlives the
+ * call except the returned numbers.
+ * @param {HTMLVideoElement|HTMLImageElement|HTMLCanvasElement} source
  * @returns {Promise<FaceWitness>}
  */
-export async function inferFaceWitness(video) {
+export async function inferFaceWitness(source) {
   const { ort, session, backend, landmarker } = await initFacePipeline();
-  const W = video.videoWidth; const H = video.videoHeight;
+  const W = source.videoWidth || source.naturalWidth || source.width;
+  const H = source.videoHeight || source.naturalHeight || source.height;
+  if (!(W > 0 && H > 0)) throw new FaceRefusal('NO_FACE', 'No face found. Face the camera, in good light.');
   const frame = document.createElement('canvas');
   frame.width = W; frame.height = H;
   const fctx = frame.getContext('2d', { willReadFrequently: false });
-  fctx.drawImage(video, 0, 0, W, H);
+  fctx.drawImage(source, 0, 0, W, H);
 
   const chip = document.createElement('canvas');
   const S = C.input.size;
