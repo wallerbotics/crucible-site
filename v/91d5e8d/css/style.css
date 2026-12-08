@@ -190,7 +190,7 @@ h1 em { font-style: normal; color: var(--mid); display: block; }
 .step:last-child { border-right: 0; }
 .step > :not(.panel-h) { margin-left: 12px; margin-right: 12px; }
 
-.viewfinder { margin-top: 12px; border: 1px solid var(--line); background:
+.viewfinder { position: relative; margin-top: 12px; border: 1px solid var(--line); background:
   repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,0.015) 3px 4px), #050606; }
 .viewfinder svg { display: block; width: 100%; height: auto; }
 .vf-corner { fill: none; stroke: var(--mid); stroke-width: 1; }
@@ -473,6 +473,22 @@ html[data-motion="reduced"] body.lang-erase .section, html[data-motion="reduced"
 .hap-flag { margin-right: 5px; font-size: 15px; }
 @media (max-width: 600px) { .hap-place { white-space: normal; } }
 
+.viewfinder.still > svg { visibility: hidden; }
+/* a still is shown whole, not cropped: a face cropped out of view cannot be chosen */
+.viewfinder.still .vf-still { object-fit: contain; }
+
+/* choosing which face in a photo with several */
+.vf-faces { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.vf-faces[hidden] { display: none; }
+.vf-face { position: absolute; margin: 0; padding: 0; pointer-events: auto; cursor: pointer;
+  background: none; border: 1px solid var(--line-2); box-shadow: 0 0 0 1px rgba(8, 9, 10, 0.6); }
+.vf-face span { position: absolute; top: -1px; left: -1px; padding: 1px 5px; font: 11px var(--mono);
+  background: rgba(8, 9, 10, 0.8); color: var(--mid); }
+.vf-face:hover, .vf-face:focus-visible { border-color: var(--fg); outline: none; }
+.vf-face:hover span, .vf-face:focus-visible span { color: var(--fg); }
+.vf-face.on { border-color: var(--accent); border-width: 2px; }
+.vf-face.on span { background: var(--accent); color: #000; }
+
 .raw-traits { margin-top: 14px; border: 1px solid var(--line); padding: 12px; }
 .raw-traits[hidden] { display: none; }
 .tr-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; table-layout: fixed; }
@@ -535,3 +551,38 @@ html[data-motion="reduced"] body.lang-erase .section, html[data-motion="reduced"
 .age-hist .lbl-t { fill: var(--dim); font: 7px var(--mono); text-anchor: middle; }
 .age-hist .you { stroke: var(--fg); stroke-width: 1.5; }
 .age-hist .you-t { fill: var(--fg); font: 7.5px var(--mono); text-anchor: middle; }
+
+/* ---------- "distance to": the proximity table, with the tie band as the figure ---------- */
+/* The band is the headline. Tied cohorts are the same size, in alphabetical order, and
+   nothing in here highlights a winner: that is the whole argument of the exhibit. */
+.near-wrap { margin-top: 24px; border: 1px solid var(--line-2); background: var(--panel); }
+.near-wrap[hidden] { display: none; }
+#near-body { padding: 14px 16px 16px; }
+.near-big {
+  margin: 2px 0 6px; font: 400 clamp(22px, 3.4vw, 34px)/1.1 var(--mono);
+  letter-spacing: 0.02em; text-transform: uppercase;
+}
+.near-big.acc { color: var(--accent); }
+.near-warn { margin: 0 0 14px; max-width: 70ch; color: var(--mid); font-size: 14px; }
+.near-band { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; }
+.near-chip {
+  flex: 1 1 200px; min-width: 180px; border: 1px solid var(--line-2);
+  padding: 9px 11px; background: rgba(255, 255, 255, 0.02);
+}
+.near-chip b { display: block; font: 15px var(--mono); letter-spacing: 0.08em; }
+.near-name { display: block; margin-top: 2px; font-size: 14px; color: var(--mid); }
+.near-hold { display: block; margin-top: 5px; font: 11px var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+.near-rest { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+.near-rest th {
+  text-align: left; font: 12px var(--mono); letter-spacing: 0.06em;
+  color: var(--mid); font-weight: 400; padding: 4px 0 6px;
+}
+.near-rest th.num, .near-rest td.num { text-align: right; white-space: nowrap; }
+.near-rest td { border-top: 1px solid var(--line); padding: 5px 0; color: var(--dim); }
+.near-rest td b { font: 13px var(--mono); letter-spacing: 0.06em; color: var(--mid); }
+.near-bar {
+  display: inline-block; width: clamp(60px, 18vw, 160px); height: 6px; margin-right: 8px;
+  vertical-align: middle; background: rgba(200, 205, 210, 0.08);
+}
+.near-bar i { display: block; height: 100%; background: rgba(200, 205, 210, 0.28); }
+@media (max-width: 560px) { .near-bar { display: none; } }

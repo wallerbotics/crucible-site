@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/d1e0ed5/css/style.css">
-  <script type="module" src="v/d1e0ed5/src/main.js"></script>
+  <link rel="stylesheet" href="v/91d5e8d/css/style.css">
+  <script type="module" src="v/91d5e8d/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -215,6 +215,11 @@
         <table class="dna-rows" id="dna-rows"></table>
         <p class="note">Each region from the raw file. Untick one to take it off the map. Map data: Natural Earth (public domain).</p>
         <div id="raw-traits" class="raw-traits" hidden></div>
+      </div>
+
+      <div class="near-wrap" id="raw-nearest" hidden>
+        <div class="panel-h"><span>DISTANCE TO // REFERENCE COHORTS</span><span class="state" id="near-state">EMPTY</span></div>
+        <div id="near-body"></div>
       </div>
 
       <div class="matrix-wrap">
