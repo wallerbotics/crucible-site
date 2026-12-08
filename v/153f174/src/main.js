@@ -11,6 +11,7 @@ import { renderMap, totals, regionColor } from './dna/map.js';
 import { initMapZoom } from './dna/map-zoom.js';
 import { typewriter } from './ui/typewriter.js';
 import { motionMode, cycleMotionMode, reducedMotion } from './motion.js';
+import * as store from './store.js';
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -336,16 +337,22 @@ function renderTraits(calls) {
   const byId = new Map(spec.traits.map((x) => [x.id, x]));
   const rows = read.map((c) => {
     const x = byId.get(c.id) || {};
-    const conf = t(c.confidence === 'high' ? 'STRONG' : c.confidence === 'moderate' ? 'MODERATE' : 'WEAK');
+    const blind = /carries no information|says nothing about|^Uninformative$/i.test(c.result);
+    const conf = blind ? '—' : t(c.confidence === 'high' ? 'STRONG' : c.confidence === 'moderate' ? 'MODERATE' : 'WEAK');
     // say when the reading came from a neighbour, or from a variant of another population
     const tags = [
-      c.indirect ? `<span class="tr-tag">${esc(t('READ INDIRECTLY'))}${c.agreement ? ` ${Math.round(c.agreement * 100)}%` : ''}</span>` : '',
+      c.indirect ? `<span class="tr-tag">${esc(t('READ INDIRECTLY'))}</span>` : '',
       c.population && c.role === 'alternate' ? `<span class="tr-tag">${esc(t(c.population))}</span>` : '',
     ].filter(Boolean).join(' ');
+    // the first sentence of the note: for the facial traits that is the line saying this
+    // does not let anyone reconstruct a face, which has to travel with the number
+    const full = x.note ? t(x.note) : '';
+    let lead = full ? (full.match(/^.*?\.(?=\s|$)/) || [full])[0] : '';
+    if (lead.length > 220) lead = `${lead.slice(0, 200).replace(/[\s,;:]+\S*$/, '')}…`;
     return `<tr class="tr-${esc(c.confidence)}">
       <td>${esc(t(x.name || c.id))}</td>
       <td class="num"><code>${esc(c.genotype)}</code></td>
-      <td>${esc(t(c.result))}${tags ? `<br>${tags}` : ''}</td>
+      <td>${esc(t(c.result))}${tags ? `<br>${tags}` : ''}${lead ? `<p class="tr-note" title="${esc(full)}">${esc(lead)}</p>` : ''}</td>
       <td class="num"><span class="tr-conf">${esc(conf)}</span></td>
     </tr>`;
   }).join('');
@@ -366,12 +373,15 @@ const flagOf = (iso2) => (/^[A-Z]{2}$/.test(iso2)
   ? String.fromCodePoint(...[...iso2].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
   : '');
 
-let regionNames = null;
+// Keyed by language: caching one formatter and keeping it left country names in the old
+// language after a switch, so the page read "Reino Unido (Wales)".
+const regionNames = new Map();
 /** Country names come from the browser in the page language, so they need no dictionary. */
 function countryName(iso2, fallback) {
   try {
-    regionNames ??= new Intl.DisplayNames([lang === 'es' ? 'es' : 'en'], { type: 'region' });
-    return regionNames.of(iso2) || fallback;
+    const key = lang === 'es' ? 'es' : 'en';
+    if (!regionNames.has(key)) regionNames.set(key, new Intl.DisplayNames([key], { type: 'region' }));
+    return regionNames.get(key).of(iso2) || fallback;
   } catch { return fallback; }
 }
 
@@ -414,9 +424,22 @@ function renderHaplo(h) {
   const box = $('#raw-haplo');
   if (!box) return;
   if (!h) { box.hidden = true; box.innerHTML = ''; return; }
+  // "not in this file" is two different situations, and the reader deserves to know which:
+  // the file has no rows for that chromosome at all, or it has them and none is a marker
+  // this coarse tree carries. Counts come from parse.js fileShape, so nothing leaves the page.
+  const shape = lastRaw && lastRaw.shape;
+  const rowsFor = (which) => (shape ? (which === 'y' ? shape.yPos : shape.mtPos) : 0);
   const row = (title, res, which) => {
     if (!res || res.reason === 'NOT IN THIS FILE') {
-      return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t('NOT IN THIS FILE'))}</p>`;
+      const had = rowsFor(which);
+      const why = had
+        ? `${t('NO MARKER THIS TREE CARRIES')} <span class="dim">(${had.toLocaleString(lang)} ${t('rows read')})</span>`
+        // no Y at all is the ordinary case for about half of humanity, and saying only
+        // "not in this file" leaves the reader to work out why
+        : which === 'y' && shape
+          ? `${esc(t('NO Y CHROMOSOME IN THIS FILE'))} <span class="dim">${esc(t('The paternal line is read from a father\'s or a brother\'s file.'))}</span>`
+          : esc(t('NOT IN THIS FILE'));
+      return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${why}</p>`;
     }
     if (!res.haplogroup) {
       return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t(res.reason || 'NO DERIVED MARKER ON THIS TREE'))}</p>`;
@@ -465,6 +488,66 @@ async function loadRawPanel() {
   };
   return rawPanel;
 }
+// --- keeping a reading in this browser (off by default, see src/store.js) ------------
+/** The step 2 status line. The file handler has its own local copy while it is working. */
+function rawMsg(text, alert = false) {
+  const el = $('#raw-msg');
+  el.textContent = text;
+  el.classList.toggle('acc', alert);
+}
+
+function refreshStorageState() {
+  const kept = store.hasSaved();
+  $('#st-storage').textContent = t(kept ? 'LOCAL' : 'NONE');
+  $('#st-storage').classList.toggle('acc', kept);
+  $('#raw-forget').hidden = !kept;
+  $('#raw-save').hidden = !lastRaw || kept;
+}
+
+$('#raw-save').addEventListener('click', () => {
+  if (!lastRaw) return;
+  const ok = store.save({
+    rows: dnaRows.map((r) => ({ label: r.label, pct: r.pct, code: r.code, include: r.include, source: r.source })),
+    haplogroups: lastRaw.haplogroups,
+    traits: lastRaw.traits,
+    shape: lastRaw.shape,
+    europeSplit: lastRaw.europeSplit,
+  });
+  rawMsg(ok
+    ? t('KEPT IN THIS BROWSER. IT IS NOT UPLOADED, BUT ANYONE WHO CAN OPEN THIS BROWSER CAN READ IT. THE FILE ITSELF WAS NOT KEPT.')
+    : t('THIS BROWSER WOULD NOT STORE IT (PRIVATE MODE, OR NO ROOM).'), !ok);
+  refreshStorageState();
+});
+
+$('#raw-forget').addEventListener('click', () => {
+  store.clear();
+  refreshStorageState();
+  rawMsg(t('DELETED FROM THIS BROWSER.'));
+});
+
+/** Put a kept reading back on screen at startup. The file is gone; only the reading was kept. */
+async function restoreSaved() {
+  const saved = store.readSaved();
+  refreshStorageState();
+  if (!saved || !saved.rows || !saved.rows.length) return;
+  // the trait table and the haplogroup histories live in the panel files, which are only
+  // fetched when a file is read; a kept reading needs them too
+  try { await loadRawPanel(); } catch { /* the rows and the map still work without them */ }
+  dnaSource = 'raw';
+  rawEuropeSplit = saved.europeSplit !== false;
+  dnaRows = saved.rows.map((r) => ({ ...r }));
+  dnaRows.duplicates = 0;
+  lastRaw = { haplogroups: saved.haplogroups, traits: saved.traits, shape: saved.shape, europeSplit: saved.europeSplit };
+  renderRows();
+  $('#dna-map-wrap').hidden = false;
+  refreshMap();
+  renderHaplo(saved.haplogroups);
+  renderTraits(saved.traits);
+  $('#dna-state').textContent = t('KEPT');
+  rawMsg(`${t('A READING KEPT IN THIS BROWSER, PUT BACK ON SCREEN.')} ${t('THE FILE WAS NOT KEPT: LOAD IT AGAIN TO RECOMPUTE.')}`);
+  refreshStorageState();
+}
+
 $('#raw-discard').addEventListener('click', () => {
   const wasRaw = dnaSource === 'raw';
   discardRawFile();
@@ -476,6 +559,7 @@ $('#raw-discard').addEventListener('click', () => {
     $('#dna-state').textContent = t('EMPTY');
   }
   $('#raw-msg').textContent = t('FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.');
+  refreshStorageState();
 });
 $('#raw-file').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
@@ -502,6 +586,7 @@ $('#raw-file').addEventListener('change', async (e) => {
         lastRaw = result;
         renderHaplo(result.haplogroups);
         renderTraits(result.traits);
+        refreshStorageState();
         setMsg(t('NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.'));
         $('#dna-state').textContent = t('HAPLOGROUP ONLY');
         $('#raw-discard').hidden = false;
@@ -546,6 +631,7 @@ $('#raw-file').addEventListener('change', async (e) => {
     renderHaplo(result.haplogroups);
     renderTraits(result.traits);
     $('#raw-discard').hidden = false;
+    refreshStorageState();
     $('#dna-state').textContent = t('RAW FILE');
     $('#dna-map-wrap').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   } catch (err) {
@@ -644,6 +730,7 @@ onLangChange(() => {
   if (lastFace) renderFaceResult(lastFace);
   if (dnaRows.length) { renderRows(); refreshMap(); }
   if (lastRaw) { renderHaplo(lastRaw.haplogroups); renderTraits(lastRaw.traits); }
+  refreshStorageState();
 });
 translateTree(); // after everything above has rendered, before the typing starts
 // The first screen types slower and in sequence, like a terminal printing a case file;
@@ -655,6 +742,7 @@ motionBtn.addEventListener('click', () => {
   motionBtn.textContent = cycleMotionMode().toUpperCase();
   typewriter(); // if motion was just enabled, type what hasn't been typed yet
 });
+restoreSaved(); // a kept reading goes back on screen; it loads its panels on its own
 typewriter($('#thesis'), HERO_PACE);
 typewriter();
 restoreReadingPosition();

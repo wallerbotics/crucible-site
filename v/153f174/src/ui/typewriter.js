@@ -32,14 +32,17 @@ function textNodes(el) {
 function type(block, delay, { msPerChar: perChar = MS_PER_CHAR, maxBlockMs = MAX_BLOCK_MS, perBlock = {} } = {}) {
   // a block can have its own fixed pace (e.g. the h1), uncapped by maxBlockMs
   const own = Object.entries(perBlock).find(([sel]) => block.matches(sel));
+  // The original text node is kept and emptied, not replaced. i18n remembers each node's
+  // English in a WeakMap keyed by the node itself, so swapping in a fresh node left the
+  // block stuck in whatever language it was typed in.
   const parts = textNodes(block).map((node) => {
     const full = node.data;
-    const typed = document.createTextNode('');
     const rest = document.createElement('span');
     rest.className = 'tw-rest';
     rest.textContent = full;
-    node.replaceWith(typed, rest);
-    return { full, typed, rest };
+    node.data = '';
+    node.after(rest);
+    return { full, typed: node, rest };
   });
   if (!parts.length) return;
   const total = parts.reduce((n, p) => n + p.full.length, 0);
