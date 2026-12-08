@@ -227,6 +227,8 @@ function renderFaceResult(w) {
 // The user's own percentages, grouped into broad regions. In memory only, never stored.
 let dnaRows = [];
 let dnaSource = 'vendor'; // 'vendor' summary, or 'raw' file computed in the browser
+// null until a raw file is read; false when the panel cannot tell the European groups apart.
+let rawEuropeSplit = null;
 let mapMode = 'dna';
 let lastFace = null; // the step-1 result, in memory only
 let rawWorker = null;
@@ -241,11 +243,15 @@ function regionOptions(selected) {
 function renderRows() { renderRowsHtml(); paintDots(); }
 function renderRowsHtml() {
   const pctHead = dnaSource === 'raw' ? t('MID') : '%';
+  // A raw-file row is our own estimate, not a label the reader typed, so its region is not
+  // editable: relabelling it would make the map claim something the genotypes never said.
   $('#dna-rows').innerHTML = `<tr><th>${t(dnaSource === 'raw' ? 'COMPUTED FROM YOUR RAW FILE' : 'YOUR REPORT')}</th><th class="num">${pctHead}</th><th>${t('GROUPED AS')}</th><th class="num">${t('USE')}</th></tr>`
     + dnaRows.map((r, i) => `<tr class="${r.include ? '' : 'off'}${r.code ? '' : ' unk'}">
         <td>${r.code ? `<i class="reg-dot" data-c="${regionColor(r.code)}"></i>` : ''}${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
         <td class="num">${r.approx ? '&lt;1' : pctFmt(r.pct)}</td>
-        <td><select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select></td>
+        <td>${r.source === 'raw'
+          ? `<span class="fixed-reg">${esc(t(r.code === 'EUR' ? 'European, not split with confidence' : DISPLAY_LABELS[r.code] || r.code))}</span>`
+          : `<select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select>`}</td>
         <td class="num"><input type="checkbox" data-i="${i}" ${r.include ? 'checked' : ''} aria-label="${esc(t('Use this line'))}"></td>
       </tr>`).join('');
 }
@@ -277,7 +283,8 @@ function refreshMap() {
   const mapTitle = $('#dna-map-wrap .panel-h span');
   if (mapTitle) mapTitle.textContent = t(dnaSource === 'raw' && !useFace ? 'MAP // COMPUTED FROM YOUR RAW FILE' : useFace ? 'MAP // WHAT THE FACE SAID' : 'MAP // YOUR DNA SUMMARY BY BROAD REGION');
   paintDots();
-  const chipKeys = useFace ? [] : [...NOT_A_PLACE, 'UNK'];
+  // 'EUR' is painted as one European block in raw mode, so it is not also a chip.
+  const chipKeys = useFace ? [] : [...NOT_A_PLACE, 'UNK'].filter((kk) => !(kk === 'EUR' && dnaSource === 'raw'));
   const chips = chipKeys.filter((k) => sums[k] > 0)
     .map((k) => `<span class="chip"><b>${pctFmt(sums[k])}%</b> ${esc(t(k === 'UNK' ? 'Not recognised: pick a region below' : DISPLAY_LABELS[k]))}</span>`);
   $('#map-chips').innerHTML = chips.length ? `<span class="lbl">${t('NOT A PLACE ON THE MAP')}</span>${chips.join('')}` : '';
@@ -286,7 +293,9 @@ function refreshMap() {
     : mapMode === 'face'
       ? t('Run the machine in step 1 to see what the face says.')
       : dnaSource === 'raw'
-        ? t('Computed from your raw file in this browser. Europe is three broad groups, northwest, south and east, not countries. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.')
+        ? (rawEuropeSplit === false
+          ? t('Computed from your raw file in this browser. Europe is shown as one block: on this panel, putting all of it in the south or all of it in the northwest explains your genotypes about equally well, so naming one would be a guess. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.')
+          : t('Computed from your raw file in this browser. Europe is three broad groups, northwest, south and east, not countries. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.'))
         : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
         Math.abs(total - 100) > 2 ? t(total > 102 ? 'Over 100%: are these screenshots from two different tests? Map one report at a time.' : 'It should be close to 100%: check the lines below.') : '',
         dnaRows.duplicates ? `${t('Repeated lines counted once (overlapping screenshots)')}: ${dnaRows.duplicates}.` : '',
@@ -336,7 +345,6 @@ async function loadRawPanel() {
   rawPanel = { panel: await panelRes.json(), tree: await treeRes.json() };
   return rawPanel;
 }
-$('#raw-ok').addEventListener('change', (e) => { $('#raw-file').disabled = !e.target.checked; });
 $('#raw-discard').addEventListener('click', () => {
   const wasRaw = dnaSource === 'raw';
   discardRawFile();
@@ -352,7 +360,7 @@ $('#raw-discard').addEventListener('click', () => {
 $('#raw-file').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
-  if (!file || !$('#raw-ok').checked) return;
+  if (!file) return;
   const msg = $('#raw-msg');
   const setMsg = (text, alert = false) => { msg.textContent = text; msg.classList.toggle('acc', alert); };
   stopRawWorker();
@@ -384,10 +392,11 @@ $('#raw-file').addEventListener('change', async (e) => {
       return;
     }
     dnaSource = 'raw';
+    rawEuropeSplit = result.europeSplit !== false;
     dnaRows = result.intervals
       .filter((r) => r.pct > 0 || r.hi > 0)
       .map((r) => ({
-        label: `${t(DISPLAY_LABELS[r.id] || rawLabel[r.id] || r.id)} ${r.lo}–${r.hi}%`,
+        label: `${t(r.id === 'EUR' ? 'European, not split with confidence' : DISPLAY_LABELS[r.id] || rawLabel[r.id] || r.id)} ${r.lo}–${r.hi}%`,
         pct: r.pct,
         code: r.id,
         include: true,

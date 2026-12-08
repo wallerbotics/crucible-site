@@ -46,19 +46,6 @@ function fill(code, v, max) {
   return `rgb(${mix(r, er)},${mix(g, eg)},${mix(b, eb)})`;
 }
 
-// Radar pings from each region with a share: rings in the region's colour, sized by the
-// share, drawn in screen pixels like the labels (map-zoom.js places and scales them).
-let pingSeq = 0;
-function pulse(x, y, code, v, max, tier = '') {
-  const R = (16 + 44 * Math.sqrt(Math.min(1, v / max))).toFixed(1);
-  const c = regionColor(code);
-  const d = ((pingSeq++ * 0.73) % 3.2).toFixed(2); // regions don't ping in step
-  // colours as SVG attributes and the delay as data: the page's CSP forbids inline style="".
-  const ring = (i) => `<circle class="ping" r="${R}" stroke="${c}" data-delay="-${(+d + i * 1.07).toFixed(2)}s"/>`;
-  return `<g class="map-pulse" data-x="${x}" data-y="${y}"${tier ? ` data-tier="${tier}"` : ''}>`
-    + `<circle class="ping-range" r="${R}" stroke="${c}"/>${ring(0)}${ring(1)}${ring(2)}<circle class="ping-core" r="2.4" fill="${c}"/></g>`;
-}
-
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function collapseEurope(mode, values) {
@@ -68,22 +55,77 @@ function collapseEurope(mode, values) {
   return split < 1;
 }
 
+// Each region's shape is drawn twice: as the fill, and as the heartbeat,
+// a wave that leaves the region's whole outline and fades out over the sea. No centre
+// point: a region is not a place of origin. A larger share sends a wider, brighter wave.
+// Stroke colour is an attribute and the reach is data: the CSP blocks inline style.
+// Small islands (Canaries, Azores…) send a shorter wave: in open sea a full one looks like
+// a pin on the map. Split once per region, by the size of each subpath, in map units.
+const ISLAND = 3.5;
+const PARTS = {};
+function parts(code, d) {
+  if (PARTS[code]) return PARTS[code];
+  const main = [];
+  const small = [];
+  for (const sub of d.split(/(?=M)/)) {
+    const n = sub.match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let j = 0; j + 1 < n.length; j += 2) {
+      x0 = Math.min(x0, n[j]); x1 = Math.max(x1, n[j]); y0 = Math.min(y0, n[j + 1]); y1 = Math.max(y1, n[j + 1]);
+    }
+    (Math.max(x1 - x0, y1 - y0) < ISLAND ? small : main).push(sub);
+  }
+  return (PARTS[code] = { main: main.join(''), small: small.join('') });
+}
+
+// One wave: a thin contour that travels out from the shape and fades. It is the shape's
+// stroke, growing, with its inner part cut away by a mask, so only a fine line is left;
+// the region's fill (drawn on top) hides the inward half. Screen pixels at any zoom.
+// Colour is an attribute and timing is data: the CSP blocks inline style.
+let maskSeq = 0;
+function wave(d, c, reach, amp, delay) {
+  const id = `bm${maskSeq++}`;
+  const data = `data-reach="${reach}" data-amp="${amp}" data-delay="${delay}"`;
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="1500">`
+    + `<rect x="-500" y="-500" width="2000" height="1500" fill="#fff"/><path d="${d}" class="beat-cut" ${data}/></mask>`
+    + `<path d="${d}" class="beat" stroke="${c}" mask="url(#${id})" ${data}/>`;
+}
+
+// Each region is drawn as a fill and, under it, as a heartbeat: waves that leave the
+// region's whole outline. No centre point: a region is not a place of origin. A larger
+// share sends a wave that travels further and starts brighter.
 function paths(values, max, faceMode) {
-  let out = `<path class="map-rest" d="${WORLD.rest}"/>`;
+  let fills = '';
+  let beats = '';
+  let i = 0;
+  maskSeq = 0;
   for (const [code, { d }] of Object.entries(WORLD.regions)) {
     const v = faceMode && EUROPE.includes(code) ? values.EUR || 0 : values[code] || 0;
     const colorCode = faceMode && EUROPE.includes(code) ? 'EUR' : code;
     const name = faceMode && EUROPE.includes(code) ? t('European, not specified') : t(DISPLAY_LABELS[code]);
-    out += `<path class="map-reg" d="${d}" fill="${fill(colorCode, v, max)}"><title>${esc(name)}: ${fmt(v)}%</title></path>`;
+    fills += `<path class="map-reg" d="${d}" fill="${fill(colorCode, v, max)}"><title>${esc(name)}: ${fmt(v)}%</title></path>`;
+    if (v >= 1) {
+      const share = Math.sqrt(Math.min(1, v / max));
+      const reach = 5 + 13 * share; // px the wave travels out
+      const amp = (0.45 + 0.45 * share).toFixed(2); // how bright it starts
+      const c = regionColor(colorCode);
+      const off = (i++ * 0.61) % 3.4;
+      const { main, small } = parts(code, d);
+      for (const k of [0, 1]) {
+        const delay = `-${(off + k * 1.7).toFixed(2)}s`;
+        if (main) beats += wave(main, c, reach.toFixed(1), amp, delay);
+        if (small && k === 0) beats += wave(small, c, Math.max(3, reach * 0.3).toFixed(1), (amp * 0.7).toFixed(2), delay);
+      }
+    }
   }
-  return out;
+  return `<g class="map-beats" aria-hidden="true">${beats}</g><path class="map-rest" d="${WORLD.rest}"/>${fills}`;
 }
 
 // Labels live in screen pixels: map-zoom.js moves and scales them on every zoom, so they
 // keep their size. data-tier: "eu-all" shows when zoomed out, "eu-part" when zoomed in on Europe.
 function label(x, y, text, tier = '') {
   return `<g class="map-lbl" data-x="${x}" data-y="${y}"${tier ? ` data-tier="${tier}"` : ''}>`
-    + `<circle r="2.6"/><text y="-8" text-anchor="middle">${esc(text)}</text></g>`;
+    + `<text y="4" text-anchor="middle">${esc(text)}</text></g>`;
 }
 
 /**
@@ -100,14 +142,11 @@ export function renderMap(values, mode = 'dna') {
   const [, , W, H] = WORLD.viewBox;
 
   let lbl = '';
-  let pul = '';
-  pingSeq = 0;
   for (const k of keys) {
     if (EUROPE.includes(k)) continue;
     const v = values[k] || 0;
     if (v >= 1) {
       lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`);
-      pul += pulse(...WORLD.regions[k].anchor, k, v, max);
     }
   }
   const [ex, ey, ew, eh] = WORLD.europeViewBox;
@@ -115,26 +154,22 @@ export function renderMap(values, mode = 'dna') {
   if (face) {
     if (eur >= 1) {
       lbl += label(ex + ew * 0.5, ey + eh * 0.55, `${t('EUROPE, NOT SPLIT')} ${fmt(eur)}%`);
-      pul += pulse(ex + ew * 0.5, ey + eh * 0.55, 'EUR', eur, max);
     }
   } else {
     if (eur >= 1) {
       lbl += label(ex + ew * 0.42, ey + eh * 0.55, `${t('EUROPE')} ${fmt(eur)}%`, 'eu-all');
-      const top = EUROPE.reduce((a, k) => ((values[k] || 0) > (values[a] || 0) ? k : a), EUROPE[0]);
-      pul += pulse(ex + ew * 0.42, ey + eh * 0.55, top, eur, Math.max(max, eur), 'eu-all');
     }
     for (const k of EUROPE) {
       const v = values[k] || 0;
       if (v >= 1) {
         lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`, 'eu-part');
-        pul += pulse(...WORLD.regions[k].anchor, k, v, max, 'eu-part');
       }
     }
   }
   const svg = `<svg class="map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('World map of the DNA summary by broad region'))}">`
     + `<path class="map-grat" d="${WORLD.graticule}"/><path class="map-outline" d="${WORLD.outline}"/>`
     + `${paths(values, max, face)}<path class="map-borders" d="${WORLD.borders}"/>`
-    + `<g class="map-pulses" aria-hidden="true">${pul}</g><g class="map-labels">${lbl}</g></svg>`;
+    + `<g class="map-labels">${lbl}</g></svg>`;
   return { svg, max };
 }
 
