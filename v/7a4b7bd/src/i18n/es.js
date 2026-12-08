@@ -202,8 +202,6 @@ export default {
   'Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.':
     'Solo tu propio archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip o .gz). Se lee en este navegador: no se sube y no se guarda. No se envía nada.',
   'OR YOUR RAW GENOTYPE FILE': 'O TU ARCHIVO DE GENOTIPO CRUDO',
-  'READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.':
-    'LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
   'LOAD RAW FILE': 'CARGAR ARCHIVO CRUDO',
   'DISCARD FILE': 'DESCARTAR ARCHIVO',
   'FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.': 'ARCHIVO DESCARTADO. YA NO ESTÁ EN ESTA PÁGINA.',
