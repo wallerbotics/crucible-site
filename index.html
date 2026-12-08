@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/78d4b72/css/style.css">
-  <script type="module" src="v/78d4b72/src/main.js"></script>
+  <link rel="stylesheet" href="v/9d823aa/css/style.css">
+  <script type="module" src="v/9d823aa/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -164,9 +164,8 @@
           <div class="panel-h"><span>STEP 2 // RAW GENOTYPE FILE (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
           <div class="raw-box">
             <p class="lbl">YOUR RAW GENOTYPE FILE</p>
-            <label class="chk"><input type="checkbox" id="raw-ok"><span>READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.</span></label>
             <div class="face-actions">
-              <label class="btn ghost file-btn">LOAD RAW FILE<input type="file" id="raw-file" accept=".txt,.csv,.zip,.gz,text/plain,text/csv,application/zip,application/gzip" disabled></label>
+              <label class="btn ghost file-btn">LOAD RAW FILE<input type="file" id="raw-file" accept=".txt,.csv,.zip,.gz,text/plain,text/csv,application/zip,application/gzip"></label>
               <button type="button" class="btn ghost" id="raw-discard" hidden>DISCARD FILE</button>
             </div>
             <p class="face-msg" id="raw-msg" role="status" aria-live="polite"></p>
