@@ -8,6 +8,7 @@ import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } f
 import { karyogram } from './ui/karyogram.js';
 import { parseSummary, classify, aggregate, DISPLAY, DISPLAY_LABELS, NOT_A_PLACE } from './dna/summary.js';
 import { renderMap, totals, regionColor } from './dna/map.js';
+import { initMapZoom } from './dna/map-zoom.js';
 import { readScreenshots } from './dna/ocr.js';
 import { typewriter } from './ui/typewriter.js';
 import { motionMode, cycleMotionMode, reducedMotion } from './motion.js';
@@ -178,15 +179,28 @@ function regionOptions(selected) {
   return `<option value=""${selected ? '' : ' selected'}>${esc(t('— not recognised —'))}</option>${opts.join('')}`;
 }
 
-function renderRows() {
+function renderRows() { renderRowsHtml(); paintDots(); }
+function renderRowsHtml() {
   const pctHead = dnaSource === 'raw' ? t('MID') : '%';
   $('#dna-rows').innerHTML = `<tr><th>${t(dnaSource === 'raw' ? 'COMPUTED FROM YOUR RAW FILE' : 'YOUR REPORT')}</th><th class="num">${pctHead}</th><th>${t('GROUPED AS')}</th><th class="num">${t('USE')}</th></tr>`
     + dnaRows.map((r, i) => `<tr class="${r.include ? '' : 'off'}${r.code ? '' : ' unk'}">
-        <td>${r.code ? `<i class="reg-dot" style="background:${regionColor(r.code)}"></i>` : ''}${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
+        <td>${r.code ? `<i class="reg-dot" data-c="${regionColor(r.code)}"></i>` : ''}${esc(r.label)}${r.auto === 'parent' ? ` <span class="acc">${esc(t('(groups other lines)'))}</span>` : ''}${r.auto === 'conflict' || r.conflict ? ` <span class="acc">${esc(t('(contradicts another line)'))}</span>` : ''}</td>
         <td class="num">${r.approx ? '&lt;1' : pctFmt(r.pct)}</td>
         <td><select data-i="${i}" aria-label="${esc(t('Region for'))} ${esc(r.label)}">${regionOptions(r.code)}</select></td>
         <td class="num"><input type="checkbox" data-i="${i}" ${r.include ? 'checked' : ''} aria-label="${esc(t('Use this line'))}"></td>
       </tr>`).join('');
+}
+
+const mapZoom = initMapZoom($('#map-world'), {
+  onChange: (z) => { $('#map-zoom-read').textContent = `ZOOM ${z.toFixed(1).replace('.', lang === 'es' ? ',' : '.')}×`; },
+});
+$('#map-zin').addEventListener('click', () => mapZoom.zoomIn());
+$('#map-zout').addEventListener('click', () => mapZoom.zoomOut());
+document.querySelectorAll('.map-btn[data-view]').forEach((b) => b.addEventListener('click', () => mapZoom.show(b.dataset.view)));
+
+// Colour dots get their colour through the CSSOM: the CSP blocks inline style="" attributes.
+function paintDots() {
+  document.querySelectorAll('.reg-dot[data-c]').forEach((el) => { el.style.background = el.dataset.c; });
 }
 
 function refreshMap() {
@@ -196,14 +210,14 @@ function refreshMap() {
   const useFace = mapMode === 'face' && faceOk;
   const values = useFace ? lastFace.point : sums;
   const mapKind = useFace ? 'face' : dnaSource === 'raw' ? 'raw' : 'dna';
-  const { world, europe, max } = renderMap(values, mapKind);
-  $('#map-world').innerHTML = world;
-  $('#map-europe').innerHTML = europe;
+  const { svg } = renderMap(values, mapKind);
+  $('#map-world').innerHTML = svg;
+  mapZoom.apply();
   $('#map-legend').innerHTML = '';
   $('#map-totals').innerHTML = totals(values, mapKind);
   const mapTitle = $('#dna-map-wrap .panel-h span');
   if (mapTitle) mapTitle.textContent = t(dnaSource === 'raw' && !useFace ? 'MAP // COMPUTED FROM YOUR RAW FILE' : useFace ? 'MAP // WHAT THE FACE SAID' : 'MAP // YOUR DNA SUMMARY BY BROAD REGION');
-  document.querySelectorAll('#map-legend [style-bg]').forEach((el) => { el.style.background = el.getAttribute('style-bg'); });
+  paintDots();
   const chipKeys = useFace ? [] : [...NOT_A_PLACE, 'UNK'];
   const chips = chipKeys.filter((k) => sums[k] > 0)
     .map((k) => `<span class="chip"><b>${pctFmt(sums[k])}%</b> ${esc(t(k === 'UNK' ? 'Not recognised: pick a region below' : DISPLAY_LABELS[k]))}</span>`);
@@ -213,7 +227,7 @@ function refreshMap() {
     : mapMode === 'face'
       ? t('Run the machine in step 1 to see what the face says.')
       : dnaSource === 'raw'
-        ? t('Computed from your raw file in this browser. A region is kept only when the genotypes fit worse without it, and a small reference is not treated as exact. Europe is one block. The number is the middle of an 80% bootstrap interval, not a vendor percentage.')
+        ? t('Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.')
         : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
         Math.abs(total - 100) > 2 ? t(total > 102 ? 'Over 100%: are these screenshots from two different tests? Map one report at a time.' : 'It should be close to 100%: check the lines below.') : '',
         dnaRows.duplicates ? `${t('Repeated lines counted once (overlapping screenshots)')}: ${dnaRows.duplicates}.` : '',
@@ -296,7 +310,7 @@ $('#dna-clear').addEventListener('click', () => {
   dnaSource = 'vendor';
   discardRawFile();
   dnaRows = [];
-  ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
+  ['#dna-rows', '#map-world', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
   $('#dna-map-wrap').hidden = true;
   $('#dna-state').textContent = t('EMPTY');
 });
@@ -318,7 +332,7 @@ $('#raw-discard').addEventListener('click', () => {
   if (wasRaw) {
     dnaRows = [];
     dnaSource = 'vendor';
-    ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
+    ['#dna-rows', '#map-world', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
     $('#dna-map-wrap').hidden = true;
     $('#dna-state').textContent = t('EMPTY');
   }
@@ -380,10 +394,7 @@ $('#raw-file').addEventListener('change', async (e) => {
       result.overlap < 40 ? t('FEW PANEL SNPS: THE INTERVAL IS WIDE.') : '',
       result.strandFlips ? `${t('STRAND FLIPS')}: ${result.strandFlips}.` : '',
       result.mismatches ? `${t('ALLELES THAT DID NOT MATCH THE PANEL')}: ${result.mismatches}.` : '',
-      t('NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.'),
-      (result.suppressed || []).length
-        ? `${t('LEFT OUT, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => `${t(DISPLAY_LABELS[s.id] || s.id)} ${s.pct}%`).join(', ')}.`
-        : '',
+      t('NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.'),
     ].filter(Boolean);
     setMsg(bits.join(' '));
     renderHaplo(result.haplogroups);
@@ -468,12 +479,16 @@ langBtn.addEventListener('click', () => {
   if ((lastFace || dnaRows.length) && !window.confirm(t('Switching language reloads the page and clears your result (it is never stored). Continue?'))) return;
   switchLang();
 });
-translateTree(); // after everything above has rendered. Text is already visible; the caret is optional.
+translateTree(); // after everything above has rendered, before the typing starts
+// The first screen types slower and in sequence, like a terminal printing a case file;
+// the rest of the page types fast so nobody waits. Off when motion is reduced.
+const HERO_PACE = { msPerChar: 26, maxBlockMs: 2600, staggerMs: 420, maxDelayMs: 3200, perBlock: { h1: 60 } };
 const motionBtn = $('#motion-toggle');
 motionBtn.textContent = motionMode().toUpperCase();
 motionBtn.addEventListener('click', () => {
   motionBtn.textContent = cycleMotionMode().toUpperCase();
-  typewriter();
+  typewriter(); // if motion was just enabled, type what hasn't been typed yet
 });
+typewriter($('#thesis'), HERO_PACE);
 typewriter();
 restoreReadingPosition();

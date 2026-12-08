@@ -207,15 +207,14 @@ export default {
   'MID': 'MEDIO',
   'MAP // COMPUTED FROM YOUR RAW FILE': 'MAPA // CALCULADO DESDE TU ARCHIVO CRUDO',
   'MAP // WHAT THE FACE SAID': 'MAPA // LO QUE DIJO LA CARA',
-  'Computed from your raw file in this browser. A region is kept only when the genotypes fit worse without it, and a small reference is not treated as exact. Europe is one block. The number is the middle of an 80% bootstrap interval, not a vendor percentage.':
-    'Calculado desde tu archivo crudo en este navegador. Una región queda solo cuando los genotipos ajustan peor sin ella, y una referencia chica no se toma como exacta. Europa queda en un solo bloque. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor.',
+  'Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.':
+    'Calculado desde tu archivo crudo en este navegador. Europa queda en un solo bloque: estos marcadores no la parten. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor. Los haplogrupos son gruesos y se detienen en el marcador que trae este archivo.',
   'FEW PANEL SNPS: THE INTERVAL IS WIDE.': 'POCOS SNPS DEL PANEL: EL INTERVALO ES ANCHO.',
   'STRAND FLIPS': 'CAMBIOS DE HEBRA',
   'ALLELES THAT DID NOT MATCH THE PANEL': 'ALELOS QUE NO COINCIDEN CON EL PANEL',
   'PANEL SNPS USED': 'SNPS DEL PANEL USADOS',
-  'NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.':
-    'NO ES UN PORCENTAJE DEL PROVEEDOR. UNA REGIÓN QUEDA SOLO SI LOS GENOTIPOS LA NECESITAN. EUROPA ES UN SOLO BLOQUE. LOS HAPLOGRUPOS SON GRUESOS.',
-  'LEFT OUT, THE GENOTYPES FIT WITHOUT THEM': 'QUEDARON AFUERA: LOS GENOTIPOS ENTRAN SIN ELLOS',
+  'NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.':
+    'NO ES UN PORCENTAJE DEL PROVEEDOR. EUROPA ES UN SOLO BLOQUE. INDÍGENA AMERICANA ES UNA SOLA REGIÓN AMPLIA. LOS HAPLOGRUPOS SON GRUESOS.',
   'RAW FILE': 'ARCHIVO CRUDO',
   'NO GENOTYPE TABLE IN THE ZIP': 'NO HAY UNA TABLA DE GENOTIPOS EN EL ZIP',
   'COULD NOT READ THE ZIP': 'NO SE PUDO LEER EL ZIP',
@@ -231,8 +230,8 @@ export default {
   'Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.':
     'Haplogrupo grueso, con los marcadores que trae este archivo. Un chip no llega a la rama terminal. No se guardó ni se envió nada.',
   'The raw-file reading is not a vendor test.': 'La lectura del archivo crudo no es un test de un proveedor.',
-  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region. That reference and the Oceanian one are small public samples, so their frequencies are shrunk off 0 and 1, and a region is kept only when the genotypes fit worse without it. A shared East-Eurasian signal is not reported as Oceania unless the markers that distinguish Oceania support it.':
-    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa queda en un solo bloque: estos marcadores no separan el noroeste del sur. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia. Esa referencia y la oceánica son muestras públicas chicas, así que sus frecuencias se alejan del 0 y del 1, y una región queda solo cuando los genotipos ajustan peor sin ella. Una señal compartida del este de Eurasia no se informa como Oceanía salvo que la sostengan los marcadores que distinguen a Oceanía.',
+  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region, and that reference, like the Oceanian one, is a small public sample.':
+    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa queda en un solo bloque: estos marcadores no separan el noroeste del sur. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia, y esa referencia, como la oceánica, es una muestra pública chica.',
   'Supervised admixture on published ancestry SNPs, using public aggregate frequencies. Computed in the browser from your file.':
     'Mezcla supervisada sobre SNPs de ancestría publicados, con frecuencias agregadas públicas. Se calcula en el navegador a partir de tu archivo.',
   'CLEAR': 'BORRAR',
@@ -240,7 +239,11 @@ export default {
     'Pegá un resumen del proveedor, o cargá tu archivo de genotipo crudo. Las dos cosas se leen solo en este navegador: no se suben y no se guardan.',
   'MAP // YOUR DNA SUMMARY BY BROAD REGION': 'MAPA // TU RESUMEN DE ADN POR REGIÓN AMPLIA',
   'Map source': 'Fuente del mapa',
-  'EUROPE, ENLARGED': 'EUROPA, AMPLIADA',
+  'Map zoom': 'Zoom del mapa',
+  'Zoom in': 'Acercar',
+  'Zoom out': 'Alejar',
+  'WORLD': 'MUNDO',
+  'SCROLL OR PINCH TO ZOOM · DRAG TO MOVE': 'RUEDA O PELLIZCO PARA HACER ZOOM · ARRASTRÁ PARA MOVER',
   "Each line of your report and the region it was grouped into. Change the region or untick a line if it's wrong; the map follows. Map data: Natural Earth (public domain).":
     'Cada renglón de tu informe y la región donde quedó. Si algo está mal, cambiá la región o destildá el renglón: el mapa se actualiza. Datos del mapa: Natural Earth (dominio público).',
   'Southern European': 'Europea del sur',
@@ -279,7 +282,6 @@ export default {
   'EUROPE': 'EUROPA',
   'EUROPE, NOT SPLIT': 'EUROPA, SIN DESGLOSE',
   'World map of the DNA summary by broad region': 'Mapa mundial del resumen de ADN por región amplia',
-  'Europe, enlarged': 'Europa ampliada',
 
   // face + DNA only (surname and grandparents removed from the site)
   'STEP 2 // DNA REFERENCE (OPTIONAL)': 'PASO 2 // REFERENCIA DE ADN (OPCIONAL)',
