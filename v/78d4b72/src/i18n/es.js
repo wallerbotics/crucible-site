@@ -154,8 +154,8 @@ export default {
     'Esto no se puede verificar sin ADN: cargá tu archivo crudo en el paso 2. En el laboratorio, cuando este modelo estaba 85% seguro sobre una cara latinoamericana, acertaba solo el 53% de las veces.',
   'Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.':
     'Rangos = cuánto cambia la respuesta entre 9 recortes del mismo cuadro (origen) y dónde pone la máquina el 80% de su confianza (edad). No se guardó ni se envió nada.',
-  'A live selfie, or one photo of your own face. Not someone else\'s. Adults only.':
-    'Una selfie en vivo, o una foto de tu propia cara. No de otra persona. Solo mayores de edad.',
+  'A live selfie, or one photo of your own face. Not someone else\'s.':
+    'Una selfie en vivo, o una foto de tu propia cara. No de otra persona.',
   'UPLOAD A PHOTO': 'SUBIR UNA FOTO',
   'PHOTO': 'FOTO',
   'READING THE PHOTO IN THIS BROWSER…': 'LEYENDO LA FOTO EN ESTE NAVEGADOR…',
@@ -202,8 +202,8 @@ export default {
   'Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.':
     'Solo tu propio archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip o .gz). Se lee en este navegador: no se sube y no se guarda. No se envía nada.',
   'OR YOUR RAW GENOTYPE FILE': 'O TU ARCHIVO DE GENOTIPO CRUDO',
-  "I'M 18 OR OLDER. READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.":
-    'TENGO 18 AÑOS O MÁS. LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
+  'READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.':
+    'LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
   'LOAD RAW FILE': 'CARGAR ARCHIVO CRUDO',
   'DISCARD FILE': 'DESCARTAR ARCHIVO',
   'FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.': 'ARCHIVO DESCARTADO. YA NO ESTÁ EN ESTA PÁGINA.',
@@ -220,8 +220,8 @@ export default {
   'MID': 'MEDIO',
   'MAP // COMPUTED FROM YOUR RAW FILE': 'MAPA // CALCULADO DESDE TU ARCHIVO CRUDO',
   'MAP // WHAT THE FACE SAID': 'MAPA // LO QUE DIJO LA CARA',
-  'Computed from your raw file in this browser. A region is kept only when the genotypes fit worse without it, and a small reference is not treated as exact. Europe is one block. The number is the middle of an 80% bootstrap interval, not a vendor percentage.':
-    'Calculado desde tu archivo crudo en este navegador. Una región queda solo cuando los genotipos ajustan peor sin ella, y una referencia chica no se toma como exacta. Europa queda en un solo bloque. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor.',
+  'Computed from your raw file in this browser. Europe is three broad groups, northwest, south and east, not countries. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.':
+    'Calculado desde tu archivo crudo en este navegador. Europa son tres grupos amplios, noroeste, sur y este, no países. Una región queda solo cuando los genotipos ajustan peor sin ella. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor.',
   'FEW PANEL SNPS: THE INTERVAL IS WIDE.': 'POCOS SNPS DEL PANEL: EL INTERVALO ES ANCHO.',
   'STRAND FLIPS': 'CAMBIOS DE HEBRA',
   'ALLELES THAT DID NOT MATCH THE PANEL': 'ALELOS QUE NO COINCIDEN CON EL PANEL',
@@ -244,8 +244,8 @@ export default {
   'Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.':
     'Haplogrupo grueso, con los marcadores que trae este archivo. Un chip no llega a la rama terminal. No se guardó ni se envió nada.',
   'The raw-file reading is not a vendor test.': 'La lectura del archivo crudo no es un test de un proveedor.',
-  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region. That reference and the Oceanian one are small public samples, so their frequencies are shrunk off 0 and 1, and a region is kept only when the genotypes fit worse without it. A shared East-Eurasian signal is not reported as Oceania unless the markers that distinguish Oceania support it.':
-    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa queda en un solo bloque: estos marcadores no separan el noroeste del sur. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia. Esa referencia y la oceánica son muestras públicas chicas, así que sus frecuencias se alejan del 0 y del 1, y una región queda solo cuando los genotipos ajustan peor sin ella. Una señal compartida del este de Eurasia no se informa como Oceanía salvo que la sostengan los marcadores que distinguen a Oceanía.',
+  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe is three broad groups, northwest, south and east, not countries. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region. That reference and the Oceanian one are small public samples, so their frequencies are shrunk off 0 and 1, and a region is kept only when the genotypes fit worse without it. A shared East-Eurasian signal is not reported as Oceania unless the markers that distinguish Oceania support it.':
+    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa son tres grupos amplios, noroeste, sur y este, no países. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia. Esa referencia y la oceánica son muestras públicas chicas, así que sus frecuencias se alejan del 0 y del 1, y una región queda solo cuando los genotipos ajustan peor sin ella. Una señal compartida del este de Eurasia no se informa como Oceanía salvo que la sostengan los marcadores que distinguen a Oceanía.',
   'Supervised admixture on published ancestry SNPs, using public aggregate frequencies. Computed in the browser from your file.':
     'Mezcla supervisada sobre SNPs de ancestría publicados, con frecuencias agregadas públicas. Se calcula en el navegador a partir de tu archivo.',
   'CLEAR': 'BORRAR',

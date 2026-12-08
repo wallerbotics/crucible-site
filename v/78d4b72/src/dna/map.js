@@ -1,8 +1,8 @@
 // Region map: one zoomable world map (Europe at true size, no inset; see map-zoom.js).
 // Each broad region has its own colour. Share still darkens the colour, so a small
 // slice stays dim without turning into the same orange as everything else.
-// In "face" and "raw" mode the three European regions are lit together: neither
-// a face nor this SNP panel can split Europe.
+// A face still lights Europe as one block. A raw file can split it into
+// northwest, south and east when the estimate carries those three shares.
 
 import { WORLD } from './world.js';
 import { DISPLAY_LABELS } from './summary.js';
@@ -35,32 +35,61 @@ function rgb(hex) {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+// Intensity follows the share: the largest region gets its full colour, a 2% slice is a
+// faint tint of it over the empty land. Floor so even a small slice reads as "there".
 function fill(code, v, max) {
   if (!(v > 0)) return EMPTY;
   const [r, g, b] = rgb(regionColor(code));
-  const t = 0.55 + 0.45 * Math.sqrt(Math.min(1, v / max));
-  const mix = (c) => Math.round(c * t + 18 * (1 - t));
-  return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+  const [er, eg, eb] = rgb(EMPTY);
+  const t = 0.16 + 0.84 * Math.min(1, v / max) ** 0.75;
+  const mix = (c, e) => Math.round(c * t + e * (1 - t));
+  return `rgb(${mix(r, er)},${mix(g, eg)},${mix(b, eb)})`;
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+function collapseEurope(mode, values) {
+  if (mode === 'face') return true;
+  if (mode !== 'raw') return false;
+  const split = (values.EUR_S || 0) + (values.EUR_NW || 0) + (values.EUR_E || 0);
+  return split < 1;
+}
+
+// Each region's shape is drawn twice: as the fill, and as the heartbeat,
+// a wave that leaves the region's whole outline and fades out over the sea. No centre
+// point: a region is not a place of origin. A larger share sends a wider, brighter wave.
+// Stroke colour is an attribute and the reach is data: the CSP blocks inline style.
 function paths(values, max, faceMode) {
-  let out = `<path class="map-rest" d="${WORLD.rest}"/>`;
+  let fills = `<path class="map-rest" d="${WORLD.rest}"/>`;
+  let beats = '';
+  let i = 0;
   for (const [code, { d }] of Object.entries(WORLD.regions)) {
     const v = faceMode && EUROPE.includes(code) ? values.EUR || 0 : values[code] || 0;
     const colorCode = faceMode && EUROPE.includes(code) ? 'EUR' : code;
     const name = faceMode && EUROPE.includes(code) ? t('European, not specified') : t(DISPLAY_LABELS[code]);
-    out += `<path class="map-reg" d="${d}" fill="${fill(colorCode, v, max)}"><title>${esc(name)}: ${fmt(v)}%</title></path>`;
+    fills += `<path class="map-reg" d="${d}" fill="${fill(colorCode, v, max)}"><title>${esc(name)}: ${fmt(v)}%</title></path>`;
+    if (v >= 1) {
+      const share = Math.sqrt(Math.min(1, v / max));
+      const reach = (3 + 11 * share).toFixed(1); // px the wave travels out
+      const amp = (0.3 + 0.45 * share).toFixed(2); // how bright it starts
+      const c = regionColor(colorCode);
+      const off = (i++ * 0.61) % 3.4;
+      for (const k of [0, 1]) {
+        // a real path, not a <use>: vector-effect doesn't reach <use> clones in Chrome
+        beats += `<path d="${d}" class="beat" stroke="${c}" data-reach="${reach}" data-amp="${amp}" data-delay="-${(off + k * 1.7).toFixed(2)}s"/>`;
+      }
+    }
   }
-  return out;
+  // waves under the fills: each fill hides the inner half, so only the outward halo shows
+  const rest = `<path class="map-rest" d="${WORLD.rest}"/>`;
+  return `<g class="map-beats" aria-hidden="true">${beats}</g>${rest}${fills.slice(rest.length)}`;
 }
 
 // Labels live in screen pixels: map-zoom.js moves and scales them on every zoom, so they
 // keep their size. data-tier: "eu-all" shows when zoomed out, "eu-part" when zoomed in on Europe.
 function label(x, y, text, tier = '') {
   return `<g class="map-lbl" data-x="${x}" data-y="${y}"${tier ? ` data-tier="${tier}"` : ''}>`
-    + `<circle r="2.6"/><text y="-8" text-anchor="middle">${esc(text)}</text></g>`;
+    + `<text y="4" text-anchor="middle">${esc(text)}</text></g>`;
 }
 
 /**
@@ -71,7 +100,7 @@ function label(x, y, text, tier = '') {
  * @returns {{ svg: string, max: number }}
  */
 export function renderMap(values, mode = 'dna') {
-  const face = mode === 'face' || mode === 'raw';
+  const face = collapseEurope(mode, values);
   const keys = Object.keys(WORLD.regions);
   const max = Math.max(1, ...keys.map((k) => (face && EUROPE.includes(k) ? values.EUR || 0 : values[k] || 0)));
   const [, , W, H] = WORLD.viewBox;
@@ -80,17 +109,25 @@ export function renderMap(values, mode = 'dna') {
   for (const k of keys) {
     if (EUROPE.includes(k)) continue;
     const v = values[k] || 0;
-    if (v >= 1) lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`);
+    if (v >= 1) {
+      lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`);
+    }
   }
   const [ex, ey, ew, eh] = WORLD.europeViewBox;
   const eur = face ? values.EUR || 0 : EUROPE.reduce((s, k) => s + (values[k] || 0), 0);
   if (face) {
-    if (eur >= 1) lbl += label(ex + ew * 0.5, ey + eh * 0.55, `${t('EUROPE, NOT SPLIT')} ${fmt(eur)}%`);
+    if (eur >= 1) {
+      lbl += label(ex + ew * 0.5, ey + eh * 0.55, `${t('EUROPE, NOT SPLIT')} ${fmt(eur)}%`);
+    }
   } else {
-    if (eur >= 1) lbl += label(ex + ew * 0.42, ey + eh * 0.55, `${t('EUROPE')} ${fmt(eur)}%`, 'eu-all');
+    if (eur >= 1) {
+      lbl += label(ex + ew * 0.42, ey + eh * 0.55, `${t('EUROPE')} ${fmt(eur)}%`, 'eu-all');
+    }
     for (const k of EUROPE) {
       const v = values[k] || 0;
-      if (v >= 1) lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`, 'eu-part');
+      if (v >= 1) {
+        lbl += label(...WORLD.regions[k].anchor, `${t(SHORT[k])} ${fmt(v)}%`, 'eu-part');
+      }
     }
   }
   const svg = `<svg class="map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('World map of the DNA summary by broad region'))}">`
@@ -102,21 +139,21 @@ export function renderMap(values, mode = 'dna') {
 
 /** Totals per map region, largest first: the text version of the map. */
 export function totals(values, mode = 'dna') {
-  const face = mode === 'face' || mode === 'raw';
+  const face = collapseEurope(mode, values);
   const items = face
     ? [['EUR', 'EUROPE, NOT SPLIT', values.EUR || 0], ...['MENA', 'SSA', 'AMR', 'SAS', 'EAS', 'OCE'].map((k) => [k, SHORT[k], values[k] || 0])]
     : Object.keys(WORLD.regions).map((k) => [k, SHORT[k], values[k] || 0]);
   return items.filter(([, , v]) => v > 0).sort((a, b) => b[2] - a[2])
-    .map(([code, name, v]) => `<span><i class="reg-dot" style="background:${regionColor(code)}"></i><b>${esc(t(name))}</b> ${fmt(v)}%</span>`).join('');
+    .map(([code, name, v]) => `<span><i class="reg-dot" data-c="${regionColor(code)}"></i><b>${esc(t(name))}</b> ${fmt(v)}%</span>`).join('');
 }
 
 /** Colour key for the regions that are actually on this map. */
 export function legend(values, mode = 'dna') {
-  const face = mode === 'face' || mode === 'raw';
+  const face = collapseEurope(mode, values);
   const items = face
     ? [['EUR', 'EUROPE']]
     : EUROPE.map((k) => [k, SHORT[k]]);
   items.push(...['MENA', 'SSA', 'AMR', 'SAS', 'EAS', 'OCE'].map((k) => [k, SHORT[k]]));
   const shown = items.filter(([code]) => (face && code === 'EUR' ? values.EUR : values[code]) > 0);
-  return shown.map(([code, name]) => `<span class="leg-item"><i class="reg-dot" style="background:${regionColor(code)}"></i>${esc(t(name))}</span>`).join('');
+  return shown.map(([code, name]) => `<span class="leg-item"><i class="reg-dot" data-c="${regionColor(code)}"></i>${esc(t(name))}</span>`).join('');
 }
