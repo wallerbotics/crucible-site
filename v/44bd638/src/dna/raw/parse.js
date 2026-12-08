@@ -307,6 +307,19 @@ function callFor(marker, bases) {
 
 const WEAKER = { high: 'moderate', moderate: 'low', low: 'low' };
 
+/**
+ * A proxy's confidence. The table already hedges its proxy calls, so stepping every proxy
+ * down again punished twice and showed "read indirectly, agreement 100%" beside "weak",
+ * which contradicts itself. Step down only when the measured agreement is not good enough
+ * to stand in for the real marker.
+ */
+function proxyConfidence(call, agreement) {
+  if (typeof agreement !== 'number') return WEAKER[call.confidence] || 'low';
+  if (agreement >= 0.95) return call.confidence;
+  if (agreement >= 0.8) return WEAKER[call.confidence] || 'low';
+  return 'low';
+}
+
 function resolveTrait(trait, seen) {
   const markers = markersOf(trait);
   const read = [];
@@ -339,7 +352,7 @@ function resolveTrait(trait, seen) {
     genotype: chosen.call.genotype,
     result: chosen.call.result,
     // a neighbour is not the variant itself, so it cannot carry the variant's confidence
-    confidence: indirect ? WEAKER[chosen.call.confidence] || 'low' : chosen.call.confidence,
+    confidence: indirect ? proxyConfidence(chosen.call, chosen.marker.agreement) : chosen.call.confidence,
     indirect,
     agreement: indirect ? chosen.marker.agreement ?? null : null,
     flipped: read.some((r) => r.flipped),
