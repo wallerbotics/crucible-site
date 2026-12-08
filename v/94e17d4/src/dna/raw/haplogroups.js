@@ -63,7 +63,10 @@ export function readHaploCalls(text, nodes) {
     if (sign.some((p) => p === '+' || p === 'POS' || p === 'POSITIVE' || p === 'DER' || p === 'DERIVED' || p === 'YES')) state = 'derived';
     else if (sign.some((p) => p === '-' || p === 'NEG' || p === 'NEGATIVE' || p === 'ANC' || p === 'ANCESTRAL' || p === 'NO')) state = 'ancestral';
     else {
-      const alleles = parts.filter((p) => /^[ACGTDI]$/i.test(p)).map((p) => p.toUpperCase());
+      // MyHeritage and FamilyTreeDNA write the pair doubled ("CC") even on the Y, which
+      // has one copy. 23andMe writes one letter there. Accept both, and let a no-call
+      // ("--", "00") fall through as nothing to read.
+      const alleles = parts.flatMap((p) => (/^[ACGTDI]{1,2}$/i.test(p) ? [...p.toUpperCase()] : []));
       if (!alleles.length) continue;
       state = stateOf(rec.marker, alleles);
     }
