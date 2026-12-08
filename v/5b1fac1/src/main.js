@@ -247,7 +247,7 @@ function explainUnreadable(shape) {
   const lines = shape ? shape.lines : 0;
   if (!lines) return t('THAT FILE HAS NO DATA LINES TO READ.');
   if (shape.vcf) {
-    return `${t('THIS IS A VCF (BIG Y AND SIMILAR). THIS PAGE READS THE TABLE FORMATS: .TXT OR .CSV FROM 23ANDME, ANCESTRYDNA, MYHERITAGE OR FAMILYTREEDNA.')} ${t('LINES READ')}: ${lines}.`;
+    return `${t('THIS VCF HAS NO MARKER THIS COARSE TREE CARRIES. A BIG Y VCF USUALLY DOES: CHECK IT IS THE VARIANT FILE, NOT A REGIONS OR COVERAGE FILE.')} ${t('LINES READ')}: ${lines}.`;
   }
   if (shape.str > 20 && shape.classicSnp < 5) {
     return `${t('THIS LOOKS LIKE A Y-STR RESULT (DYS MARKERS, REPEAT COUNTS). A HAPLOGROUP NEEDS SNP RESULTS, NOT STRS. IN FAMILYTREEDNA, EXPORT FROM HAPLOTREE & SNPS, NOT FROM THE Y-STR PAGE.')} ${t('LINES READ')}: ${lines}.`;
@@ -434,7 +434,7 @@ $('#raw-file').addEventListener('change', async (e) => {
       result.mismatches ? `${t('ALLELES THAT DID NOT MATCH THE PANEL')}: ${result.mismatches}.` : '',
       t('NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.'),
       (result.suppressed || []).length
-        ? `${t('LEFT OUT, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => `${t(DISPLAY_LABELS[s.id] || s.id)} ${s.pct}%`).join(', ')}.`
+        ? `${t('TESTED AND REJECTED, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => t(DISPLAY_LABELS[s.id] || s.id)).join(', ')}. ${t('THEIR PERCENTAGES ARE NOT SHOWN: THEY COME FROM THE FIT THAT WAS REJECTED.')}`
         : '',
     ].filter(Boolean);
     setMsg(bits.join(' '));
