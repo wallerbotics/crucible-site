@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/44bd638/css/style.css">
-  <script type="module" src="v/44bd638/src/main.js"></script>
+  <link rel="stylesheet" href="v/153f174/css/style.css">
+  <script type="module" src="v/153f174/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -47,7 +47,7 @@
     </nav>
     <dl class="status">
       <div class="st-info"><dt>FACE MODULE</dt><dd id="st-face" class="warn">OFFLINE</dd></div>
-      <div class="st-info st-storage"><dt>STORAGE</dt><dd>NONE</dd></div>
+      <div class="st-info st-storage"><dt>STORAGE</dt><dd id="st-storage">NONE</dd></div>
       <div class="st-ctl"><dt>LANGUAGE</dt><dd><button type="button" class="motion-btn" id="lang-toggle" title="Switch language">EN</button></dd></div>
       <div class="st-ctl"><dt>MOTION</dt><dd><button type="button" class="motion-btn" id="motion-toggle" title="AUTO follows your system setting; ON or OFF overrides it">AUTO</button></dd></div>
     </dl>
@@ -167,6 +167,8 @@
             <div class="face-actions">
               <label class="btn ghost file-btn">LOAD RAW FILE<input type="file" id="raw-file" accept=".txt,.csv,.vcf,.zip,.gz,text/plain,text/csv,application/zip,application/gzip"></label>
               <button type="button" class="btn ghost" id="raw-discard" hidden>DISCARD FILE</button>
+              <button type="button" class="btn ghost" id="raw-save" hidden>KEEP THIS READING IN THIS BROWSER</button>
+              <button type="button" class="btn ghost" id="raw-forget" hidden>DELETE WHAT IS KEPT</button>
             </div>
             <p class="face-msg" id="raw-msg" role="status" aria-live="polite"></p>
             <div id="raw-haplo" class="raw-haplo" hidden></div>

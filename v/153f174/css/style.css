@@ -485,6 +485,7 @@ html[data-motion="reduced"] body.lang-erase .section, html[data-motion="reduced"
 .tr-table td.num { white-space: nowrap; }
 .tr-table th { overflow-wrap: anywhere; }
 .tr-table code { font: 14px var(--mono); color: var(--fg); letter-spacing: 0.08em; }
+.tr-note { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: var(--dim); }
 .tr-tag { display: inline-block; margin-top: 4px; font: 11px var(--mono); letter-spacing: 0.06em; color: var(--dim); border: 1px dashed var(--line-2); padding: 1px 5px; }
 .tr-conf { font: 11px var(--mono); letter-spacing: 0.08em; color: var(--dim); border: 1px solid var(--line-2); padding: 2px 6px; }
 .tr-high .tr-conf { color: var(--fg); border-color: var(--line-2); }
