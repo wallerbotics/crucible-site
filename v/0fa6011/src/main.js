@@ -1,4 +1,4 @@
-import { t, translateTree, switchLang, restoreReadingPosition, lang } from './i18n/i18n.js';
+import { t, translateTree, switchLang, restoreReadingPosition, onLangChange, lang } from './i18n/i18n.js';
 import { startNetwork } from './background/network.js';
 import { checkFacePipeline, initFacePipeline, inferFaceWitness, FaceRefusal } from './model/face-pipeline.js';
 import { FACE_CONFIG } from './model/config.js';
@@ -229,6 +229,8 @@ let dnaRows = [];
 let dnaSource = 'vendor'; // 'vendor' summary, or 'raw' file computed in the browser
 // null until a raw file is read; false when the panel cannot tell the European groups apart.
 let rawEuropeSplit = null;
+// the last raw-file result, so a language switch can redraw it without re-reading the file
+let lastRaw = null;
 let mapMode = 'dna';
 let lastFace = null; // the step-1 result, in memory only
 let rawWorker = null;
@@ -247,7 +249,7 @@ function explainUnreadable(shape) {
   const lines = shape ? shape.lines : 0;
   if (!lines) return t('THAT FILE HAS NO DATA LINES TO READ.');
   if (shape.vcf) {
-    return `${t('THIS IS A VCF (BIG Y AND SIMILAR). THIS PAGE READS THE TABLE FORMATS: .TXT OR .CSV FROM 23ANDME, ANCESTRYDNA, MYHERITAGE OR FAMILYTREEDNA.')} ${t('LINES READ')}: ${lines}.`;
+    return `${t('THIS VCF HAS NO MARKER THIS COARSE TREE CARRIES. A BIG Y VCF USUALLY DOES: CHECK IT IS THE VARIANT FILE, NOT A REGIONS OR COVERAGE FILE.')} ${t('LINES READ')}: ${lines}.`;
   }
   if (shape.str > 20 && shape.classicSnp < 5) {
     return `${t('THIS LOOKS LIKE A Y-STR RESULT (DYS MARKERS, REPEAT COUNTS). A HAPLOGROUP NEEDS SNP RESULTS, NOT STRS. IN FAMILYTREEDNA, EXPORT FROM HAPLOTREE & SNPS, NOT FROM THE Y-STR PAGE.')} ${t('LINES READ')}: ${lines}.`;
@@ -323,6 +325,41 @@ function refreshMap() {
   $('#dna-state').textContent = t('MAPPED');
 }
 
+// Benign traits: the other half of the thesis. DNA predicts these well; a face predicts
+// ancestry badly. Shown as text, with the confidence the sources support, never as a verdict.
+function renderTraits(calls) {
+  const box = $('#raw-traits');
+  if (!box) return;
+  const spec = rawPanel && rawPanel.traits;
+  const read = (calls || []).filter((c) => c.state === 'read');
+  if (!spec || !read.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const byId = new Map(spec.traits.map((x) => [x.id, x]));
+  const rows = read.map((c) => {
+    const x = byId.get(c.id) || {};
+    const conf = t(c.confidence === 'high' ? 'STRONG' : c.confidence === 'moderate' ? 'MODERATE' : 'WEAK');
+    // say when the reading came from a neighbour, or from a variant of another population
+    const tags = [
+      c.indirect ? `<span class="tr-tag">${esc(t('READ INDIRECTLY'))}${c.agreement ? ` ${Math.round(c.agreement * 100)}%` : ''}</span>` : '',
+      c.population && c.role === 'alternate' ? `<span class="tr-tag">${esc(t(c.population))}</span>` : '',
+    ].filter(Boolean).join(' ');
+    return `<tr class="tr-${esc(c.confidence)}">
+      <td>${esc(t(x.name || c.id))}</td>
+      <td class="num"><code>${esc(c.genotype)}</code></td>
+      <td>${esc(t(c.result))}${tags ? `<br>${tags}` : ''}</td>
+      <td class="num"><span class="tr-conf">${esc(conf)}</span></td>
+    </tr>`;
+  }).join('');
+  const missing = (calls || []).length - read.length;
+  box.hidden = false;
+  box.innerHTML = `<p class="lbl">${esc(t('TRAITS // WHAT YOUR DNA DOES PREDICT WELL'))}</p>`
+    + `<table class="tr-table"><tr><th>${esc(t('TRAIT'))}</th><th class="num">${esc(t('YOURS'))}</th>`
+    + `<th>${esc(t('WHAT IT PREDICTS'))}</th><th class="num">${esc(t('EVIDENCE'))}</th></tr>${rows}</table>`
+    + `<p class="note">${esc(t(spec.caveat))}`
+    + (missing ? ` ${esc(t('NOT IN THIS FILE'))}: ${missing}.` : '')
+    + (read.some((c) => c.flipped) ? ` ${esc(t('SOME MARKERS WERE READ ON THE OPPOSITE STRAND AND FLIPPED BACK.'))}` : '')
+    + `</p>`;
+}
+
 function renderHaplo(h) {
   const box = $('#raw-haplo');
   if (!box) return;
@@ -351,16 +388,24 @@ function discardRawFile() {
   $('#raw-msg').textContent = '';
   $('#raw-discard').hidden = true;
   renderHaplo(null);
+  renderTraits(null);
+  lastRaw = null;
 }
 const rawLabel = Object.fromEntries(REGIONS.map((r) => [r.id, r.label]));
 async function loadRawPanel() {
   if (rawPanel) return rawPanel;
-  const [panelRes, treeRes] = await Promise.all([
+  const [panelRes, treeRes, traitRes] = await Promise.all([
     fetch(new URL('./dna/raw/panel.json', import.meta.url)),
     fetch(new URL('./dna/raw/haplotree.json', import.meta.url)),
+    fetch(new URL('./dna/raw/traits.json', import.meta.url)),
   ]);
   if (!panelRes.ok || !treeRes.ok) throw new Error('PANEL MISSING');
-  rawPanel = { panel: await panelRes.json(), tree: await treeRes.json() };
+  rawPanel = {
+    panel: await panelRes.json(),
+    tree: await treeRes.json(),
+    // optional: a missing traits file must not stop the ancestry reading
+    traits: traitRes.ok ? await traitRes.json() : null,
+  };
   return rawPanel;
 }
 $('#raw-discard').addEventListener('click', () => {
@@ -385,19 +430,21 @@ $('#raw-file').addEventListener('change', async (e) => {
   $('#dna-state').textContent = t('READING');
   setMsg(t('READING THE FILE IN THIS BROWSER…'));
   try {
-    const { panel, tree } = await loadRawPanel();
+    const { panel, tree, traits } = await loadRawPanel();
     const buffer = await file.arrayBuffer();
     rawWorker = new Worker(new URL('./dna/raw/worker.js', import.meta.url), { type: 'module' });
     const result = await new Promise((resolve, reject) => {
       rawWorker.onmessage = (ev) => resolve(ev.data);
       rawWorker.onerror = () => reject(new Error('WORKER FAILED'));
-      rawWorker.postMessage({ buffer, name: file.name, panel, tree, seed: 0xc0ffee }, [buffer]);
+      rawWorker.postMessage({ buffer, name: file.name, panel, tree, traits, seed: 0xc0ffee }, [buffer]);
     });
     stopRawWorker();
     const haploHit = result.haplogroups && (result.haplogroups.y?.haplogroup || result.haplogroups.mt?.haplogroup);
     if (!result.ok) {
       if (haploHit) {
+        lastRaw = result;
         renderHaplo(result.haplogroups);
+        renderTraits(result.traits);
         setMsg(t('NO REGION PERCENTAGES FROM THIS FILE: IT DOES NOT CARRY THE AUTOSOMAL PANEL. THE HAPLOGROUP ABOVE IS THE COARSE CALL FROM THE MARKERS IT DOES HAVE. THE MAP NEEDS THE FULL CHIP RAW DATA.'));
         $('#dna-state').textContent = t('HAPLOGROUP ONLY');
         $('#raw-discard').hidden = false;
@@ -434,11 +481,13 @@ $('#raw-file').addEventListener('change', async (e) => {
       result.mismatches ? `${t('ALLELES THAT DID NOT MATCH THE PANEL')}: ${result.mismatches}.` : '',
       t('NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.'),
       (result.suppressed || []).length
-        ? `${t('LEFT OUT, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => `${t(DISPLAY_LABELS[s.id] || s.id)} ${s.pct}%`).join(', ')}.`
+        ? `${t('TESTED AND REJECTED, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => t(DISPLAY_LABELS[s.id] || s.id)).join(', ')}. ${t('THEIR PERCENTAGES ARE NOT SHOWN: THEY COME FROM THE FIT THAT WAS REJECTED.')}`
         : '',
     ].filter(Boolean);
     setMsg(bits.join(' '));
+    lastRaw = result;
     renderHaplo(result.haplogroups);
+    renderTraits(result.traits);
     $('#raw-discard').hidden = false;
     $('#dna-state').textContent = t('RAW FILE');
     $('#dna-map-wrap').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -515,10 +564,29 @@ drawKaryogram();
 // --- motion toggle + terminal-style labels -----------------------------------
 const langBtn = $('#lang-toggle');
 langBtn.textContent = lang === 'es' ? 'ES' : 'EN';
+// Switching is in place now: no reload, so nothing is lost and nothing has to be asked.
+// The page blurs out, swaps language underneath, and types itself back in.
 langBtn.addEventListener('click', () => {
-  // results live in memory only, so a reload clears them: ask first
-  if ((lastFace || dnaRows.length) && !window.confirm(t('Switching language reloads the page and clears your result (it is never stored). Continue?'))) return;
-  switchLang();
+  if (langBtn.disabled) return;
+  const erase = !reducedMotion();
+  const run = () => {
+    const next = switchLang();
+    langBtn.textContent = next === 'es' ? 'ES' : 'EN';
+    document.body.classList.remove('lang-erase');
+    if (erase) typewriter(document.body, { again: true, msPerChar: 6, maxBlockMs: 420, staggerMs: 12, maxDelayMs: 260 });
+    langBtn.disabled = false;
+  };
+  if (!erase) { run(); return; }
+  langBtn.disabled = true;
+  document.body.classList.add('lang-erase');
+  setTimeout(run, 220);
+});
+
+// Anything rendered from a result has to come back in the new language.
+onLangChange(() => {
+  if (lastFace) renderFaceResult(lastFace);
+  if (dnaRows.length) { renderRows(); refreshMap(); }
+  if (lastRaw) { renderHaplo(lastRaw.haplogroups); renderTraits(lastRaw.traits); }
 });
 translateTree(); // after everything above has rendered, before the typing starts
 // The first screen types slower and in sequence, like a terminal printing a case file;
