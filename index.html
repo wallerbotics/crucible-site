@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/2813104/css/style.css">
-  <script type="module" src="v/2813104/src/main.js"></script>
+  <link rel="stylesheet" href="v/6a07c6e/css/style.css">
+  <script type="module" src="v/6a07c6e/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -115,9 +115,10 @@
 
       <ol class="steps">
         <li class="step" id="step-face">
-          <div class="panel-h"><span>STEP 1 // LIVE SELFIE</span><span class="state warn" id="face-state">OFFLINE</span></div>
+          <div class="panel-h"><span>STEP 1 // SELFIE OR PHOTO</span><span class="state warn" id="face-state">OFFLINE</span></div>
           <div class="viewfinder" id="vf">
             <video id="vf-video" class="vf-video" playsinline muted hidden aria-label="Your camera, live preview"></video>
+            <canvas id="vf-still" class="vf-still" hidden aria-label="The photo you chose"></canvas>
             <svg viewBox="0 0 200 150" aria-hidden="true">
               <path class="vf-corner" d="M10 30 V10 H30 M170 10 H190 V30 M190 120 V140 H170 M30 140 H10 V120" />
               <ellipse class="vf-oval" cx="100" cy="72" rx="34" ry="44" />
@@ -126,17 +127,17 @@
             </svg>
           </div>
           <div class="age-in" id="age-in" hidden>
-            <label class="chk"><input type="checkbox" id="adult"><span>I'M 18 OR OLDER</span></label>
-            <label class="age-field"><span>YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)</span><input type="number" id="my-age" min="18" max="110" inputmode="numeric" autocomplete="off"></label>
+            <label class="age-field"><span>YOUR AGE, TO SCORE THE MACHINE (OPTIONAL, NOT STORED)</span><input type="number" id="my-age" min="1" max="110" inputmode="numeric" autocomplete="off"></label>
           </div>
           <div class="face-actions" id="face-actions" hidden>
-            <button type="button" class="btn" id="face-start" disabled>START CAMERA</button>
+            <button type="button" class="btn" id="face-start">START CAMERA</button>
+            <label class="btn ghost file-btn">UPLOAD A PHOTO<input type="file" id="face-photo" accept="image/png,image/jpeg,image/webp"></label>
             <button type="button" class="btn" id="face-run" hidden>RUN THE MACHINE</button>
             <button type="button" class="btn ghost" id="face-stop" hidden>STOP</button>
           </div>
           <p class="face-msg" id="face-msg" role="status" aria-live="polite"></p>
           <div class="face-result" id="face-result" hidden>
-            <p class="lbl"><span>LIVE // WHAT THE MACHINE SAYS ABOUT THIS FRAME</span></p>
+            <p class="lbl"><span id="face-frame">THIS FRAME // WHAT THE MACHINE SAYS</span></p>
             <div class="reading" id="read-age">
               <p class="lbl rd-h"><span>READING 1 // AGE</span><span class="dim">SOMETHING A FACE DOES SHOW</span></p>
               <p class="age-big" id="age-big"></p>
@@ -148,44 +149,22 @@
               <p class="lbl rd-h"><span>READING 2 // ORIGIN</span><span class="dim">WHAT THE APPS SELL</span></p>
               <div id="face-bar"></div>
               <table class="face-table" id="face-table"></table>
-              <p class="age-line" id="origin-verdict">No way to check this one without DNA: paste a summary or load a raw file in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.</p>
+              <p class="age-line" id="origin-verdict">No way to check this one without DNA: load your raw file in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.</p>
             </div>
             <p class="note" id="face-note">Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.</p>
             <button type="button" class="btn ghost" id="face-discard">DISCARD RESULT</button>
           </div>
           <ul class="rules">
             <li>Runs on your device. Your face never leaves the browser and is never stored.</li>
-            <li>Live selfie only. No uploads, no photos of other people. Adults only.</li>
+            <li>A live selfie, or one photo of your own face. Not someone else's.</li>
           </ul>
         </li>
 
         <li class="step">
-          <div class="panel-h"><span>STEP 2 // DNA REFERENCE (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
-          <form class="dna-form" id="dna-form" autocomplete="off">
-            <label><span>TEST</span>
-              <select id="dna-vendor">
-                <option value="23andme">23andMe</option>
-                <option value="ancestry">AncestryDNA</option>
-                <option value="myheritage">MyHeritage</option>
-                <option value="ftdna">FamilyTreeDNA</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
-            <label><span>PASTE THE LINES OF YOUR REPORT</span>
-              <textarea id="dna-text" rows="7" spellcheck="false" placeholder="Spain 41%
-Southern Italy 30%
-Indigenous Americas—Andean 22%"></textarea>
-            </label>
-            <div class="face-actions">
-              <button type="submit" class="btn">MAP IT</button>
-              <label class="btn ghost file-btn">UPLOAD SCREENSHOT<input type="file" id="dna-shot" accept="image/png,image/jpeg,image/webp" multiple></label>
-              <button type="button" class="btn ghost" id="dna-clear">CLEAR</button>
-            </div>
-            <p class="face-msg" id="dna-msg" role="status" aria-live="polite"></p>
-          </form>
+          <div class="panel-h"><span>STEP 2 // RAW GENOTYPE FILE (OPTIONAL)</span><span class="state" id="dna-state">EMPTY</span></div>
           <div class="raw-box">
-            <p class="lbl">OR YOUR RAW GENOTYPE FILE</p>
-            <label class="chk"><input type="checkbox" id="raw-ok"><span>I'M 18 OR OLDER. READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.</span></label>
+            <p class="lbl">YOUR RAW GENOTYPE FILE</p>
+            <label class="chk"><input type="checkbox" id="raw-ok"><span>READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.</span></label>
             <div class="face-actions">
               <label class="btn ghost file-btn">LOAD RAW FILE<input type="file" id="raw-file" accept=".txt,.csv,.zip,.gz,text/plain,text/csv,application/zip,application/gzip" disabled></label>
               <button type="button" class="btn ghost" id="raw-discard" hidden>DISCARD FILE</button>
@@ -193,7 +172,7 @@ Indigenous Americas—Andean 22%"></textarea>
             <p class="face-msg" id="raw-msg" role="status" aria-live="polite"></p>
             <div id="raw-haplo" class="raw-haplo" hidden></div>
           </div>
-          <p class="note">Paste a vendor summary, or load your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv or .zip). Either one is read only in this browser: never uploaded, never stored. Screenshots of a report are read here too, one or several. Nothing is sent.</p>
+          <p class="note">Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.</p>
         </li>
 
         <li class="step verdict">
@@ -231,7 +210,7 @@ Indigenous Americas—Andean 22%"></textarea>
         <div class="map-chips" id="map-chips"></div>
         <p class="note map-note" id="map-note"></p>
         <table class="dna-rows" id="dna-rows"></table>
-        <p class="note">Each line of your report and the region it was grouped into. Change the region or untick a line if it's wrong; the map follows. Map data: Natural Earth (public domain).</p>
+        <p class="note">Each region from the raw file. Untick one to take it off the map. Map data: Natural Earth (public domain).</p>
       </div>
 
       <div class="matrix-wrap">
@@ -297,8 +276,8 @@ Indigenous Americas—Andean 22%"></textarea>
           <li><span>L-02</span><b>DNA vendors disagree with each other.</b> Different reference panels and categories give the same person different summaries. The reference is itself an estimate.</li>
           <li><span>L-03</span><b>DNA testers are a biased sample.</b> The people who buy a test are not representative of any country.</li>
           <li><span>L-04</span><b>Broad regions only.</b> Outputs are broad regions with calibrated intervals, never fine-grained percentages.</li>
-          <li><span>L-05</span><b>Privacy by construction.</b> Faces, report text, screenshots and raw genotype files never leave the browser and are never stored.</li>
-          <li><span>L-06</span><b>The raw-file reading is not a vendor test.</b> It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region, and that reference, like the Oceanian one, is a small public sample.</li>
+          <li><span>L-05</span><b>Privacy by construction.</b> A face, whether from the camera or from one photo, and a raw genotype file never leave the browser and are never stored.</li>
+          <li><span>L-06</span><b>The raw-file reading is not a vendor test.</b> It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe is three broad groups, northwest, south and east, not countries. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region. That reference and the Oceanian one are small public samples, so their frequencies are shrunk off 0 and 1, and a region is kept only when the genotypes fit worse without it. A shared East-Eurasian signal is not reported as Oceania unless the markers that distinguish Oceania support it.</li>
         </ol>
       </div>
     </section>

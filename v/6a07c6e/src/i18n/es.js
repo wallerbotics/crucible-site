@@ -150,11 +150,24 @@ export default {
   'SOMETHING A FACE DOES SHOW': 'ALGO QUE UNA CARA SÍ MUESTRA',
   'READING 2 // ORIGIN': 'LECTURA 2 // ORIGEN',
   'WHAT THE APPS SELL': 'LO QUE VENDEN LAS APPS',
-  'No way to check this one without DNA: paste a summary or load a raw file in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.':
-    'Esto no se puede verificar sin ADN: pegá un resumen o cargá un archivo crudo en el paso 2. En el laboratorio, cuando este modelo estaba 85% seguro sobre una cara latinoamericana, acertaba solo el 53% de las veces.',
+  'No way to check this one without DNA: load your raw file in step 2. In the lab, when this model was 85% sure about a Latin American face, it was right only 53% of the time.':
+    'Esto no se puede verificar sin ADN: cargá tu archivo crudo en el paso 2. En el laboratorio, cuando este modelo estaba 85% seguro sobre una cara latinoamericana, acertaba solo el 53% de las veces.',
   'Ranges = how much the answer moves across 9 crops of the same frame (origin) and where the model puts 80% of its confidence (age). Nothing was stored or sent.':
     'Rangos = cuánto cambia la respuesta entre 9 recortes del mismo cuadro (origen) y dónde pone la máquina el 80% de su confianza (edad). No se guardó ni se envió nada.',
-  'Live selfie only. No uploads, no photos of other people. Adults only.': 'Solo selfie en vivo. Sin subir archivos, sin fotos de otras personas. Solo mayores de edad.',
+  'A live selfie, or one photo of your own face. Not someone else\'s.':
+    'Una selfie en vivo, o una foto de tu propia cara. No de otra persona.',
+  'UPLOAD A PHOTO': 'SUBIR UNA FOTO',
+  'PHOTO': 'FOTO',
+  'READING THE PHOTO IN THIS BROWSER…': 'LEYENDO LA FOTO EN ESTE NAVEGADOR…',
+  'PHOTO READY. RUN THE MACHINE, THEN THIS COPY IS WIPED.': 'FOTO LISTA. CORRÉ LA MÁQUINA: DESPUÉS ESTA COPIA SE BORRA.',
+  'START THE CAMERA OR CHOOSE A PHOTO FIRST.': 'PRIMERO PRENDÉ LA CÁMARA O ELEGÍ UNA FOTO.',
+  'COULD NOT READ THAT PHOTO: ': 'NO SE PUDO LEER ESA FOTO: ',
+  'PHOTO // WHAT THE MACHINE SAYS': 'FOTO // LO QUE DICE LA MÁQUINA',
+  'LIVE // WHAT THE MACHINE SAYS ABOUT THIS FRAME': 'EN VIVO // LO QUE DICE LA MÁQUINA DE ESTE CUADRO',
+  'THIS FRAME // WHAT THE MACHINE SAYS': 'ESTE CUADRO // LO QUE DICE LA MÁQUINA',
+  'STEP 1 // SELFIE OR PHOTO': 'PASO 1 // SELFIE O FOTO',
+  'STEP 2 // RAW GENOTYPE FILE (OPTIONAL)': 'PASO 2 // ARCHIVO DE GENOTIPO CRUDO (OPCIONAL)',
+  'YOUR RAW GENOTYPE FILE': 'TU ARCHIVO DE GENOTIPO CRUDO',
   'YOU': 'VOS',
   'Machine confidence by age range': 'Confianza de la máquina por rango de edad',
   'years': 'años',
@@ -186,11 +199,11 @@ export default {
   'READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.':
     'LISTO. COMPARÁ LOS NÚMEROS CON TU INFORME: EL RECONOCIMIENTO DE TEXTO PUEDE LEER MAL ALGÚN DÍGITO. PODÉS EDITAR EL TEXTO Y VOLVER A MAPEAR.',
   'COULD NOT READ THE SCREENSHOT: ': 'NO SE PUDO LEER LA CAPTURA: ',
-  'Paste a vendor summary, or load your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv or .zip). Either one is read only in this browser: never uploaded, never stored. Screenshots of a report are read here too, one or several. Nothing is sent.':
-    'Pegá un resumen del proveedor, o cargá tu archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv o .zip). Las dos cosas se leen solo en este navegador: no se suben y no se guardan. Las capturas del informe también se leen acá, una o varias. No se envía nada.',
+  'Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.':
+    'Solo tu propio archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip o .gz). Se lee en este navegador: no se sube y no se guarda. No se envía nada.',
   'OR YOUR RAW GENOTYPE FILE': 'O TU ARCHIVO DE GENOTIPO CRUDO',
-  "I'M 18 OR OLDER. READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.":
-    'TENGO 18 AÑOS O MÁS. LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
+  'READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.':
+    'LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
   'LOAD RAW FILE': 'CARGAR ARCHIVO CRUDO',
   'DISCARD FILE': 'DESCARTAR ARCHIVO',
   'FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.': 'ARCHIVO DESCARTADO. YA NO ESTÁ EN ESTA PÁGINA.',
@@ -207,14 +220,15 @@ export default {
   'MID': 'MEDIO',
   'MAP // COMPUTED FROM YOUR RAW FILE': 'MAPA // CALCULADO DESDE TU ARCHIVO CRUDO',
   'MAP // WHAT THE FACE SAID': 'MAPA // LO QUE DIJO LA CARA',
-  'Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.':
-    'Calculado desde tu archivo crudo en este navegador. Europa queda en un solo bloque: estos marcadores no la parten. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor. Los haplogrupos son gruesos y se detienen en el marcador que trae este archivo.',
+  'Computed from your raw file in this browser. Europe is three broad groups, northwest, south and east, not countries. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.':
+    'Calculado desde tu archivo crudo en este navegador. Europa son tres grupos amplios, noroeste, sur y este, no países. Una región queda solo cuando los genotipos ajustan peor sin ella. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor.',
   'FEW PANEL SNPS: THE INTERVAL IS WIDE.': 'POCOS SNPS DEL PANEL: EL INTERVALO ES ANCHO.',
   'STRAND FLIPS': 'CAMBIOS DE HEBRA',
   'ALLELES THAT DID NOT MATCH THE PANEL': 'ALELOS QUE NO COINCIDEN CON EL PANEL',
   'PANEL SNPS USED': 'SNPS DEL PANEL USADOS',
-  'NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.':
-    'NO ES UN PORCENTAJE DEL PROVEEDOR. EUROPA ES UN SOLO BLOQUE. INDÍGENA AMERICANA ES UNA SOLA REGIÓN AMPLIA. LOS HAPLOGRUPOS SON GRUESOS.',
+  'NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.':
+    'NO ES UN PORCENTAJE DEL PROVEEDOR. UNA REGIÓN QUEDA SOLO SI LOS GENOTIPOS LA NECESITAN. EUROPA ES UN SOLO BLOQUE. LOS HAPLOGRUPOS SON GRUESOS.',
+  'LEFT OUT, THE GENOTYPES FIT WITHOUT THEM': 'QUEDARON AFUERA: LOS GENOTIPOS ENTRAN SIN ELLOS',
   'RAW FILE': 'ARCHIVO CRUDO',
   'NO GENOTYPE TABLE IN THE ZIP': 'NO HAY UNA TABLA DE GENOTIPOS EN EL ZIP',
   'COULD NOT READ THE ZIP': 'NO SE PUDO LEER EL ZIP',
@@ -230,8 +244,8 @@ export default {
   'Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.':
     'Haplogrupo grueso, con los marcadores que trae este archivo. Un chip no llega a la rama terminal. No se guardó ni se envió nada.',
   'The raw-file reading is not a vendor test.': 'La lectura del archivo crudo no es un test de un proveedor.',
-  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe stays one block: these markers do not separate northwest from south. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region, and that reference, like the Oceanian one, is a small public sample.':
-    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa queda en un solo bloque: estos marcadores no separan el noroeste del sur. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia, y esa referencia, como la oceánica, es una muestra pública chica.',
+  'It is a supervised admixture projection on a few hundred ancestry SNPs. Intervals are an 80% bootstrap over those SNPs. Europe is three broad groups, northwest, south and east, not countries. Paternal and maternal haplogroups are coarse, and stop at the defining marker the chip actually carries. Indigenous American is one broad region. That reference and the Oceanian one are small public samples, so their frequencies are shrunk off 0 and 1, and a region is kept only when the genotypes fit worse without it. A shared East-Eurasian signal is not reported as Oceania unless the markers that distinguish Oceania support it.':
+    'Es una proyección de mezcla supervisada sobre unos cientos de SNPs de ancestría. Los intervalos son un bootstrap del 80% sobre esos SNPs. Europa son tres grupos amplios, noroeste, sur y este, no países. Los haplogrupos paterno y materno son gruesos, y se detienen en el marcador definidor que el chip realmente trae. Indígena americana es una sola región amplia. Esa referencia y la oceánica son muestras públicas chicas, así que sus frecuencias se alejan del 0 y del 1, y una región queda solo cuando los genotipos ajustan peor sin ella. Una señal compartida del este de Eurasia no se informa como Oceanía salvo que la sostengan los marcadores que distinguen a Oceanía.',
   'Supervised admixture on published ancestry SNPs, using public aggregate frequencies. Computed in the browser from your file.':
     'Mezcla supervisada sobre SNPs de ancestría publicados, con frecuencias agregadas públicas. Se calcula en el navegador a partir de tu archivo.',
   'CLEAR': 'BORRAR',
@@ -244,8 +258,8 @@ export default {
   'Zoom out': 'Alejar',
   'WORLD': 'MUNDO',
   'SCROLL OR PINCH TO ZOOM · DRAG TO MOVE': 'RUEDA O PELLIZCO PARA HACER ZOOM · ARRASTRÁ PARA MOVER',
-  "Each line of your report and the region it was grouped into. Change the region or untick a line if it's wrong; the map follows. Map data: Natural Earth (public domain).":
-    'Cada renglón de tu informe y la región donde quedó. Si algo está mal, cambiá la región o destildá el renglón: el mapa se actualiza. Datos del mapa: Natural Earth (dominio público).',
+  'Each region from the raw file. Untick one to take it off the map. Map data: Natural Earth (public domain).':
+    'Cada región del archivo crudo. Destildá una para sacarla del mapa. Datos del mapa: Natural Earth (dominio público).',
   'Southern European': 'Europea del sur',
   'Northwestern European': 'Europea del noroeste',
   'Eastern European': 'Europea del este',
@@ -293,8 +307,8 @@ export default {
   'Often invisible to the eye. We only ever report broad Indigenous American ancestry, never a specific people.': 'Muchas veces invisible a la vista. Solo informamos ascendencia indígena americana en general, nunca un pueblo en particular.',
   'Consenting people: live face result and DNA summary': 'Personas que dan su consentimiento: resultado de la cara en vivo y resumen de ADN',
   'Calibrated face intervals, checked against the DNA cases': 'Intervalos de la cara calibrados, contrastados con los casos de ADN',
-  'Faces, report text, screenshots and raw genotype files never leave the browser and are never stored.':
-    'Las caras, el texto del informe, las capturas y los archivos de genotipo crudo nunca salen del navegador y nunca se guardan.',
+  'A face, whether from the camera or from one photo, and a raw genotype file never leave the browser and are never stored.':
+    'Una cara, venga de la cámara o de una foto, y un archivo de genotipo crudo nunca salen del navegador y nunca se guardan.',
   'Population average': 'Promedio de población',
   'POPULATION AVERAGE': 'PROMEDIO DE POBLACIÓN',
   'Knows nothing about you: just the average of an admixed population, with its spread. The face has to beat this.': 'No sabe nada de vos: solo el promedio de una población mezclada, con su dispersión. La cara tiene que ganarle a esto.',
