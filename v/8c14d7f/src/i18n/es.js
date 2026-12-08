@@ -202,8 +202,6 @@ export default {
   'Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.':
     'Solo tu propio archivo de genotipo crudo (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .zip o .gz). Se lee en este navegador: no se sube y no se guarda. No se envía nada.',
   'OR YOUR RAW GENOTYPE FILE': 'O TU ARCHIVO DE GENOTIPO CRUDO',
-  'READ THIS FILE ONLY IN MY BROWSER. NEVER UPLOAD IT. NEVER STORE IT.':
-    'LEÉ ESTE ARCHIVO SOLO EN MI NAVEGADOR. NO LO SUBAS. NO LO GUARDES.',
   'LOAD RAW FILE': 'CARGAR ARCHIVO CRUDO',
   'DISCARD FILE': 'DESCARTAR ARCHIVO',
   'FILE DISCARDED. THE FILE IS GONE FROM THIS PAGE.': 'ARCHIVO DESCARTADO. YA NO ESTÁ EN ESTA PÁGINA.',
@@ -220,6 +218,9 @@ export default {
   'MID': 'MEDIO',
   'MAP // COMPUTED FROM YOUR RAW FILE': 'MAPA // CALCULADO DESDE TU ARCHIVO CRUDO',
   'MAP // WHAT THE FACE SAID': 'MAPA // LO QUE DIJO LA CARA',
+  'European, not split with confidence': 'Europea, sin desglose confiable',
+  'Computed from your raw file in this browser. Europe is shown as one block: on this panel, putting all of it in the south or all of it in the northwest explains your genotypes about equally well, so naming one would be a guess. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.':
+    'Calculado desde tu archivo crudo en este navegador. Europa se muestra como un solo bloque: con este panel, poner todo en el sur o todo en el noroeste explica tus genotipos casi igual de bien, así que nombrar uno sería adivinar. Una región queda solo cuando los genotipos ajustan peor sin ella. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor.',
   'Computed from your raw file in this browser. Europe is three broad groups, northwest, south and east, not countries. A region is kept only when the genotypes fit worse without it. The number is the middle of an 80% bootstrap interval, not a vendor percentage.':
     'Calculado desde tu archivo crudo en este navegador. Europa son tres grupos amplios, noroeste, sur y este, no países. Una región queda solo cuando los genotipos ajustan peor sin ella. El número es el medio de un intervalo bootstrap del 80%, no un porcentaje del proveedor.',
   'FEW PANEL SNPS: THE INTERVAL IS WIDE.': 'POCOS SNPS DEL PANEL: EL INTERVALO ES ANCHO.',
@@ -345,6 +346,15 @@ export default {
   'COVERAGE = REGIONS WHERE DNA FALLS INSIDE // SHARPNESS = 1 − MEAN WIDTH': 'COBERTURA = REGIONES DONDE EL ADN CAE ADENTRO // NITIDEZ = 1 − ANCHO MEDIO',
 
   // what a face can't tell you
+  'Two different things. An ancestry estimate reads the': 'Dos cosas distintas. Una estimación de ascendencia lee el',
+  'genotype': 'genotipo',
+  ', averaged over the whole genome. A face is a': ', promediado sobre todo el genoma. Una cara es un',
+  'phenotype': 'fenotipo',
+  ': the outcome of a small, selected slice of that genome, plus age, sun, weight, health and chance. Selling one as the other is the trick.':
+    ': el resultado de una porción chica y seleccionada de ese genoma, más la edad, el sol, el peso, la salud y el azar. Vender uno como si fuera el otro es el truco.',
+  'WHAT ELSE SHAPES A FACE': 'QUÉ MÁS MOLDEA UNA CARA',
+  'A phenotype is not only genetic. Age, sun, weight, illness, surgery, light and the camera all move it. The machine reads them too, and calls the result ancestry.':
+    'Un fenotipo no es solo genético. La edad, el sol, el peso, una enfermedad, una cirugía, la luz y la cámara lo mueven. La máquina también lee eso, y al resultado le dice ascendencia.',
   "WHAT A FACE CAN'T TELL YOU": 'LO QUE UNA CARA NO DICE',
   'Ancestry estimates average over the whole genome. A face shows a small, selected part of it.':
     'La ascendencia se estima promediando todo el genoma. Una cara muestra una parte chica y seleccionada.',

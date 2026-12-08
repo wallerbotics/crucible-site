@@ -20,6 +20,7 @@ self.onmessage = async (event) => {
       uncalled: parsed.uncalled,
       panelSize: panel.snps.length,
       intervals: fit.intervals || null,
+      europeSplit: fit.europeSplit,
       suppressed: fit.suppressed || [],
       reason: fit.reason || '',
       haplogroups,
