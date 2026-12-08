@@ -336,16 +336,22 @@ function renderTraits(calls) {
   const byId = new Map(spec.traits.map((x) => [x.id, x]));
   const rows = read.map((c) => {
     const x = byId.get(c.id) || {};
-    const conf = t(c.confidence === 'high' ? 'STRONG' : c.confidence === 'moderate' ? 'MODERATE' : 'WEAK');
+    const blind = /carries no information|says nothing about|^Uninformative$/i.test(c.result);
+    const conf = blind ? '—' : t(c.confidence === 'high' ? 'STRONG' : c.confidence === 'moderate' ? 'MODERATE' : 'WEAK');
     // say when the reading came from a neighbour, or from a variant of another population
     const tags = [
-      c.indirect ? `<span class="tr-tag">${esc(t('READ INDIRECTLY'))}${c.agreement ? ` ${Math.round(c.agreement * 100)}%` : ''}</span>` : '',
+      c.indirect ? `<span class="tr-tag">${esc(t('READ INDIRECTLY'))}</span>` : '',
       c.population && c.role === 'alternate' ? `<span class="tr-tag">${esc(t(c.population))}</span>` : '',
     ].filter(Boolean).join(' ');
+    // the first sentence of the note: for the facial traits that is the line saying this
+    // does not let anyone reconstruct a face, which has to travel with the number
+    const full = x.note ? t(x.note) : '';
+    let lead = full ? (full.match(/^.*?\.(?=\s|$)/) || [full])[0] : '';
+    if (lead.length > 220) lead = `${lead.slice(0, 200).replace(/[\s,;:]+\S*$/, '')}…`;
     return `<tr class="tr-${esc(c.confidence)}">
       <td>${esc(t(x.name || c.id))}</td>
       <td class="num"><code>${esc(c.genotype)}</code></td>
-      <td>${esc(t(c.result))}${tags ? `<br>${tags}` : ''}</td>
+      <td>${esc(t(c.result))}${tags ? `<br>${tags}` : ''}${lead ? `<p class="tr-note" title="${esc(full)}">${esc(lead)}</p>` : ''}</td>
       <td class="num"><span class="tr-conf">${esc(conf)}</span></td>
     </tr>`;
   }).join('');
@@ -360,23 +366,90 @@ function renderTraits(calls) {
     + `</p>`;
 }
 
+// A flag is a visual aid for finding the country, not a verdict: these lineages are
+// thousands of years older than any modern country. The caveat below the list says so.
+const flagOf = (iso2) => (/^[A-Z]{2}$/.test(iso2)
+  ? String.fromCodePoint(...[...iso2].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
+  : '');
+
+// Keyed by language: caching one formatter and keeping it left country names in the old
+// language after a switch, so the page read "Reino Unido (Wales)".
+const regionNames = new Map();
+/** Country names come from the browser in the page language, so they need no dictionary. */
+function countryName(iso2, fallback) {
+  try {
+    const key = lang === 'es' ? 'es' : 'en';
+    if (!regionNames.has(key)) regionNames.set(key, new Intl.DisplayNames([key], { type: 'region' }));
+    return regionNames.get(key).of(iso2) || fallback;
+  } catch { return fallback; }
+}
+
+/** "Spain (regional samples)" -> the qualifier only, which is what needs translating. */
+const qualifierOf = (place) => (place.match(/\(([^)]*)\)$/) || [])[1] || '';
+
+// Ten labels (N, C, D, R, I, F, H, K, J, T) exist on BOTH the paternal and the maternal
+// tree and mean different things, so the line is part of the key. Matching on the id alone
+// shows the wrong lineage's history.
+// Never show a reader prose in a language they did not ask for: if a sentence has no
+// translation yet, it is left out rather than shown in English. Numbers, flags and country
+// names are language-neutral (the browser localises the names), so those still show.
+const translated = (s) => lang === 'en' || t(s) !== s;
+
+function haploDetail(id, line) {
+  const info = rawPanel && rawPanel.haploInfo;
+  const row = info && info.haplogroups.find((x) => x.id === id && x.line === line);
+  if (!row) return '';
+  const age = row.age && row.age.yearsAgo
+    ? `<p class="hap-age">${esc(t('BRANCH AGE'))} ${esc(t('about'))} ${Number(row.age.yearsAgo).toLocaleString(lang)} ${esc(t('years'))}`
+      + (row.age.range ? ` <span class="dim">(${row.age.range.map((n) => Number(n).toLocaleString(lang)).join('–')})</span>` : '')
+      + `</p>`
+    : '';
+  const places = (row.frequent || []).map((f) => {
+    const q = qualifierOf(f.place);
+    return `<span class="hap-place"><span class="hap-flag">${flagOf(f.iso2)}</span>`
+      + `${esc(countryName(f.iso2, f.place))}`
+      + (q && translated(q) ? ` <span class="dim">(${esc(t(q))})</span>` : '')
+      + ` <b>${f.pct.join('–')}%</b></span>`;
+  }).join('');
+  const sum = translated(row.summary) ? `<p class="hap-sum">${esc(t(row.summary))}</p>` : '';
+  const note = row.note && translated(row.note) ? `<p class="note">${esc(t(row.note))}</p>` : '';
+  if (!sum && !age && !places) return '';
+  return `<div class="hap-detail">${sum}${age}`
+    + (places ? `<p class="lbl">${esc(t('WHERE IT IS FREQUENT TODAY'))}</p><div class="hap-places">${places}</div>` : '')
+    + note + `</div>`;
+}
+
 function renderHaplo(h) {
   const box = $('#raw-haplo');
   if (!box) return;
   if (!h) { box.hidden = true; box.innerHTML = ''; return; }
-  const line = (title, res) => {
+  // "not in this file" is two different situations, and the reader deserves to know which:
+  // the file has no rows for that chromosome at all, or it has them and none is a marker
+  // this coarse tree carries. Counts come from parse.js fileShape, so nothing leaves the page.
+  const shape = lastRaw && lastRaw.shape;
+  const rowsFor = (which) => (shape ? (which === 'y' ? shape.yPos : shape.mtPos) : 0);
+  const row = (title, res, which) => {
     if (!res || res.reason === 'NOT IN THIS FILE') {
-      return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t('NOT IN THIS FILE'))}</p>`;
+      const had = rowsFor(which);
+      const why = had
+        ? `${t('NO MARKER THIS TREE CARRIES')} <span class="dim">(${had.toLocaleString(lang)} ${t('rows read')})</span>`
+        : esc(t('NOT IN THIS FILE'));
+      return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${why}</p>`;
     }
     if (!res.haplogroup) {
       return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> ${esc(t(res.reason || 'NO DERIVED MARKER ON THIS TREE'))}</p>`;
     }
     const flag = res.conflict ? ` <span class="acc">${esc(t('CONFLICTING MARKERS'))}</span>` : '';
     const marker = res.marker ? ` <span class="dim">${esc(res.marker)}</span>` : '';
-    return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> <b>${esc(res.haplogroup)}</b>${marker}${flag}</p>`;
+    return `<p class="hap-line"><span class="lbl">${esc(t(title))}</span> <b>${esc(res.haplogroup)}</b>${marker}${flag}</p>`
+      + haploDetail(res.haplogroup, which);
   };
+  const info = rawPanel && rawPanel.haploInfo;
   box.hidden = false;
-  box.innerHTML = `${line('PATERNAL LINE (Y)', h.y)}${line('MATERNAL LINE (mtDNA)', h.mt)}<p class="note">${esc(t('Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.'))}</p>`;
+  box.innerHTML = `${row('PATERNAL LINE (Y)', h.y, 'y')}${row('MATERNAL LINE (mtDNA)', h.mt, 'mt')}`
+    + `<p class="note">${esc(t('Coarse haplogroup from the markers in this file. A chip does not reach a terminal branch. Nothing was stored or sent.'))}`
+    + (info && translated(info.caveat) ? ` ${esc(t(info.caveat))}` : '')
+    + `</p>`;
 }
 function stopRawWorker() {
   if (rawWorker) { rawWorker.terminate(); rawWorker = null; }
@@ -394,10 +467,11 @@ function discardRawFile() {
 const rawLabel = Object.fromEntries(REGIONS.map((r) => [r.id, r.label]));
 async function loadRawPanel() {
   if (rawPanel) return rawPanel;
-  const [panelRes, treeRes, traitRes] = await Promise.all([
+  const [panelRes, treeRes, traitRes, haploRes] = await Promise.all([
     fetch(new URL('./dna/raw/panel.json', import.meta.url)),
     fetch(new URL('./dna/raw/haplotree.json', import.meta.url)),
     fetch(new URL('./dna/raw/traits.json', import.meta.url)),
+    fetch(new URL('./dna/raw/haplo-info.json', import.meta.url)),
   ]);
   if (!panelRes.ok || !treeRes.ok) throw new Error('PANEL MISSING');
   rawPanel = {
@@ -405,6 +479,7 @@ async function loadRawPanel() {
     tree: await treeRes.json(),
     // optional: a missing traits file must not stop the ancestry reading
     traits: traitRes.ok ? await traitRes.json() : null,
+    haploInfo: haploRes.ok ? await haploRes.json() : null,
   };
   return rawPanel;
 }
