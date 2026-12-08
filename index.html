@@ -23,8 +23,8 @@
   <!-- No third-party requests: no web fonts, no CDNs, no analytics. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="v/3750191/css/style.css">
-  <script type="module" src="v/3750191/src/main.js"></script>
+  <link rel="stylesheet" href="v/acc57f0/css/style.css">
+  <script type="module" src="v/acc57f0/src/main.js"></script>
 </head>
 <body>
   <div class="gridlines" aria-hidden="true"></div>
@@ -170,7 +170,6 @@
             </div>
             <p class="face-msg" id="raw-msg" role="status" aria-live="polite"></p>
             <div id="raw-haplo" class="raw-haplo" hidden></div>
-            <div id="raw-traits" class="raw-traits" hidden></div>
           </div>
           <p class="note">Only your own raw genotype file (23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA; .txt, .csv, .vcf, .zip or .gz). It is read in this browser: never uploaded, never stored. Nothing is sent.</p>
         </li>
@@ -211,6 +210,7 @@
         <p class="note map-note" id="map-note"></p>
         <table class="dna-rows" id="dna-rows"></table>
         <p class="note">Each region from the raw file. Untick one to take it off the map. Map data: Natural Earth (public domain).</p>
+        <div id="raw-traits" class="raw-traits" hidden></div>
       </div>
 
       <div class="matrix-wrap">
