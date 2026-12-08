@@ -6,9 +6,9 @@ import { REGIONS } from './regions.js';
 import { ILLUSTRATIVE_CASE as CASE } from './fixtures/illustrative-case.js';
 import { stackedBar, intervalCell, midpoints, halfWidths, score, placeLabels } from './ui/admixture.js';
 import { karyogram } from './ui/karyogram.js';
-import { parseSummary, classify, aggregate, DISPLAY, DISPLAY_LABELS, NOT_A_PLACE } from './dna/summary.js';
+import { aggregate, DISPLAY, DISPLAY_LABELS, NOT_A_PLACE } from './dna/summary.js';
 import { renderMap, totals, regionColor } from './dna/map.js';
-import { readScreenshots } from './dna/ocr.js';
+import { initMapZoom } from './dna/map-zoom.js';
 import { typewriter } from './ui/typewriter.js';
 import { motionMode, cycleMotionMode, reducedMotion } from './motion.js';
 
@@ -81,14 +81,75 @@ $('#face-start').addEventListener('click', async () => {
     $('#face-start').disabled = false;
   }
 });
-$('#face-stop').addEventListener('click', () => { stopCamera(); setFaceState('READY', ''); faceMsg(''); });
+function wipeStill() {
+  const c = $('#vf-still');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+  c.width = 0;
+  c.height = 0;
+  c.hidden = true;
+}
+function frameSource() {
+  const still = $('#vf-still');
+  if (still && !still.hidden && still.width > 0) return still;
+  const video = $('#vf-video');
+  if (video && !video.hidden && video.videoWidth > 0) return video;
+  return null;
+}
+$('#face-stop').addEventListener('click', () => {
+  stopCamera();
+  wipeStill();
+  $('#vf').classList.remove('live');
+  $('#face-photo').parentElement.hidden = false;
+  setFaceState('READY', '');
+  faceMsg('');
+});
+$('#face-photo').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file || !$('#adult').checked) return;
+  faceMsg(t('READING THE PHOTO IN THIS BROWSER…'));
+  try {
+    await initFacePipeline((step) => faceMsg(`${t(step)}…`));
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    stopCamera();
+    const c = $('#vf-still');
+    c.width = w;
+    c.height = h;
+    c.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    c.hidden = false;
+    $('#vf').classList.add('live');
+    $('#vf-txt').textContent = '';
+    $('#face-start').hidden = true;
+    $('#face-photo').parentElement.hidden = true;
+    $('#face-run').hidden = false;
+    $('#face-stop').hidden = false;
+    setFaceState('PHOTO', '');
+    faceMsg(t('PHOTO READY. RUN THE MACHINE, THEN THIS COPY IS WIPED.'));
+  } catch (err) {
+    wipeStill();
+    faceMsg(`${t('COULD NOT READ THAT PHOTO: ')}${String(err && err.message || err).toUpperCase()}`, true);
+  }
+});
 $('#face-run').addEventListener('click', async () => {
+  const source = frameSource();
+  if (!source) { faceMsg(t('START THE CAMERA OR CHOOSE A PHOTO FIRST.'), true); return; }
+  const fromPhoto = source.id === 'vf-still';
   $('#face-run').disabled = true;
   faceMsg(t('RUNNING…'));
   try {
-    const w = await inferFaceWitness($('#vf-video'));
-    stopCamera(); // one frame is all it needs; the camera goes off right away
+    const w = await inferFaceWitness(source);
+    stopCamera();
+    wipeStill();
+    $('#face-photo').parentElement.hidden = false;
     setFaceState('DONE', '');
+    $('#face-frame').textContent = t(fromPhoto ? 'PHOTO // WHAT THE MACHINE SAYS' : 'LIVE // WHAT THE MACHINE SAYS ABOUT THIS FRAME');
     renderFaceResult(w);
     faceMsg(`${t('DONE')} // ${w.backend.toUpperCase()} // ${w.modelVersion.toUpperCase()}`);
   } catch (e) {
@@ -109,7 +170,11 @@ $('#face-discard').addEventListener('click', () => {
 const AGE_BINS = FACE_CONFIG.age.bins;
 const AGE_EDGES = AGE_BINS.map((b) => b.split(/[-+]/).filter(Boolean).map(Number));
 const myAge = () => { const v = parseInt($('#my-age').value, 10); return v >= 18 && v <= 110 ? v : null; };
-$('#adult').addEventListener('change', (e) => { $('#face-start').disabled = !e.target.checked; });
+$('#adult').addEventListener('change', (e) => {
+  const off = !e.target.checked;
+  $('#face-start').disabled = off;
+  $('#face-photo').disabled = off;
+});
 $('#my-age').addEventListener('input', () => { if (lastFace) renderAge(lastFace.age); });
 
 function ageHist(age, mine) {
@@ -189,6 +254,13 @@ function renderRows() {
       </tr>`).join('');
 }
 
+const mapZoom = initMapZoom($('#map-world'), {
+  onChange: (z) => { $('#map-zoom-read').textContent = `ZOOM ${z.toFixed(1).replace('.', lang === 'es' ? ',' : '.')}×`; },
+});
+$('#map-zin').addEventListener('click', () => mapZoom.zoomIn());
+$('#map-zout').addEventListener('click', () => mapZoom.zoomOut());
+document.querySelectorAll('.map-btn[data-view]').forEach((b) => b.addEventListener('click', () => mapZoom.show(b.dataset.view)));
+
 function refreshMap() {
   if (!dnaRows.length) return;
   const { sums, total } = aggregate(dnaRows);
@@ -196,9 +268,9 @@ function refreshMap() {
   const useFace = mapMode === 'face' && faceOk;
   const values = useFace ? lastFace.point : sums;
   const mapKind = useFace ? 'face' : dnaSource === 'raw' ? 'raw' : 'dna';
-  const { world, europe, max } = renderMap(values, mapKind);
-  $('#map-world').innerHTML = world;
-  $('#map-europe').innerHTML = europe;
+  const { svg } = renderMap(values, mapKind);
+  $('#map-world').innerHTML = svg;
+  mapZoom.apply();
   $('#map-legend').innerHTML = '';
   $('#map-totals').innerHTML = totals(values, mapKind);
   const mapTitle = $('#dna-map-wrap .panel-h span');
@@ -213,7 +285,7 @@ function refreshMap() {
     : mapMode === 'face'
       ? t('Run the machine in step 1 to see what the face says.')
       : dnaSource === 'raw'
-        ? t('Computed from your raw file in this browser. Europe is one block: these markers do not split it. The number is the middle of an 80% bootstrap interval, not a vendor percentage. Haplogroups are coarse and stop at the marker this file contains.')
+        ? t('Computed from your raw file in this browser. A region is kept only when the genotypes fit worse without it, and a small reference is not treated as exact. Europe is one block. The number is the middle of an 80% bootstrap interval, not a vendor percentage.')
         : [`${t('Total of the lines in use')}: ${pctFmt(total)}%.`,
         Math.abs(total - 100) > 2 ? t(total > 102 ? 'Over 100%: are these screenshots from two different tests? Map one report at a time.' : 'It should be close to 100%: check the lines below.') : '',
         dnaRows.duplicates ? `${t('Repeated lines counted once (overlapping screenshots)')}: ${dnaRows.duplicates}.` : '',
@@ -223,44 +295,6 @@ function refreshMap() {
   $('#dna-state').textContent = t('MAPPED');
 }
 
-$('#dna-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  dnaSource = 'vendor';
-  dnaRows = classify(parseSummary($('#dna-text').value));
-  if (!dnaRows.length) {
-    $('#dna-state').textContent = t('NO LINES FOUND');
-    $('#dna-map-wrap').hidden = true;
-    return;
-  }
-  renderRows();
-  $('#dna-map-wrap').hidden = false;
-  refreshMap();
-  typewriter($('#dna-map-wrap'));
-  $('#dna-map-wrap').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-});
-$('#dna-shot').addEventListener('change', async (e) => {
-  const files = [...e.target.files];
-  e.target.value = ''; // the files aren't kept around
-  if (!files.length) return;
-  const msg = $('#dna-msg');
-  const setMsg = (text, alert = false) => { msg.textContent = text; msg.classList.toggle('acc', alert); };
-  $('#dna-state').textContent = t('READING');
-  try {
-    const text = await readScreenshots(files, ({ stage, progress, index, count }) => {
-      setMsg(stage === 'loading'
-        ? `${t('LOADING THE TEXT READER')}… ${Math.round(progress * 100)}%`
-        : `${t('READING SCREENSHOT')} ${index + 1}/${count}…`);
-    });
-    if (!text) { setMsg(t('NO TEXT FOUND IN THE SCREENSHOT.'), true); $('#dna-state').textContent = t('EMPTY'); return; }
-    const box = $('#dna-text');
-    box.value = box.value.trim() ? `${box.value.trim()}\n${text}` : text;
-    $('#dna-form').requestSubmit();
-    setMsg(t('READ. CHECK THE NUMBERS AGAINST YOUR REPORT: TEXT RECOGNITION CAN MISREAD A DIGIT. YOU CAN EDIT THE TEXT AND MAP IT AGAIN.'));
-  } catch (err) {
-    setMsg(`${t('COULD NOT READ THE SCREENSHOT: ')}${String(err && err.message || err).toUpperCase()}`, true);
-    $('#dna-state').textContent = t('EMPTY');
-  }
-});
 function renderHaplo(h) {
   const box = $('#raw-haplo');
   if (!box) return;
@@ -290,16 +324,6 @@ function discardRawFile() {
   $('#raw-discard').hidden = true;
   renderHaplo(null);
 }
-$('#dna-clear').addEventListener('click', () => {
-  $('#dna-msg').textContent = '';
-  $('#dna-text').value = '';
-  dnaSource = 'vendor';
-  discardRawFile();
-  dnaRows = [];
-  ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
-  $('#dna-map-wrap').hidden = true;
-  $('#dna-state').textContent = t('EMPTY');
-});
 const rawLabel = Object.fromEntries(REGIONS.map((r) => [r.id, r.label]));
 async function loadRawPanel() {
   if (rawPanel) return rawPanel;
@@ -318,7 +342,7 @@ $('#raw-discard').addEventListener('click', () => {
   if (wasRaw) {
     dnaRows = [];
     dnaSource = 'vendor';
-    ['#dna-rows', '#map-world', '#map-europe', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
+    ['#dna-rows', '#map-world', '#map-legend', '#map-totals', '#map-chips'].forEach((s) => { $(s).innerHTML = ''; });
     $('#dna-map-wrap').hidden = true;
     $('#dna-state').textContent = t('EMPTY');
   }
@@ -380,7 +404,10 @@ $('#raw-file').addEventListener('change', async (e) => {
       result.overlap < 40 ? t('FEW PANEL SNPS: THE INTERVAL IS WIDE.') : '',
       result.strandFlips ? `${t('STRAND FLIPS')}: ${result.strandFlips}.` : '',
       result.mismatches ? `${t('ALLELES THAT DID NOT MATCH THE PANEL')}: ${result.mismatches}.` : '',
-      t('NOT A VENDOR PERCENTAGE. EUROPE IS ONE BLOCK. INDIGENOUS AMERICAN IS ONE BROAD REGION. HAPLOGROUPS ARE COARSE.'),
+      t('NOT A VENDOR PERCENTAGE. A REGION STAYS ONLY IF THE GENOTYPES NEED IT. EUROPE IS ONE BLOCK. HAPLOGROUPS ARE COARSE.'),
+      (result.suppressed || []).length
+        ? `${t('LEFT OUT, THE GENOTYPES FIT WITHOUT THEM')}: ${(result.suppressed || []).map((s) => `${t(DISPLAY_LABELS[s.id] || s.id)} ${s.pct}%`).join(', ')}.`
+        : '',
     ].filter(Boolean);
     setMsg(bits.join(' '));
     renderHaplo(result.haplogroups);
