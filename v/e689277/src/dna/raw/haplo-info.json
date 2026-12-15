@@ -1,0 +1,1109 @@
+{
+  "schema": "crucible-haplo-info-1",
+  "built": "2026-12-08",
+  "caveat": "A haplogroup traces one line of descent, father's father's father or mother's mother's mother, among thousands of ancestors. A country where it is common today is not where any particular person's ancestors came from.",
+  "method": {
+    "yAges": "Y ages are the TMRCA and 95% confidence interval published on YFull YTree v14.07.00, read 2026-12-08. Other methods, especially short-tandem-repeat clocks, often give older values; where the gap is large it is named in the note.",
+    "mtAges": "mtDNA ages are coalescence estimates from Behar et al. 2012 Table S5 (PAML maximum likelihood on the Soares et al. 2009 corrected clock) and Soares et al. 2009 Table S5, with the range widened to cover the spread across published methods, including ancient-DNA calibration (Fu et al. 2013).",
+    "frequencies": "There is no nationally representative random sample for any of these haplogroups in any country. Every percentage is a range across published convenience samples labelled with that country, many of them regional. Notes say when a figure is a regional sample rather than a national average.",
+    "nesting": "Many of these labels are nested (CT contains DE and CF; E-M96 contains E-P2, which contains E-M2 and E-M215, which contains E-M35; R contains R1, R1a, R1b and R-M269). The same men appear in several rows. Never sum them."
+  },
+  "haplogroups": [
+    {
+      "id": "B",
+      "line": "y",
+      "summary": "One of the two deepest surviving African paternal branches, found today mainly in central and eastern Africa.",
+      "age": { "yearsAgo": 84800, "range": [79400, 90300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "CF", "place": "Central African Republic", "pct": [32, 72] },
+        { "iso2": "CD", "place": "Democratic Republic of the Congo", "pct": [33, 60] },
+        { "iso2": "TZ", "place": "Tanzania", "pct": [15, 60] },
+        { "iso2": "SS", "place": "South Sudan", "pct": [23, 50] },
+        { "iso2": "CM", "place": "Cameroon", "pct": [5, 63] },
+        { "iso2": "GA", "place": "Gabon", "pct": [7, 21] }
+      ],
+      "note": "Regional, not national: the high values come from small samples of particular central African forest and Nile-valley populations, and no country here has a representative national survey.",
+      "sources": [
+        "Cruciani et al. 2002, Am J Hum Genet 70:1197",
+        "Wood et al. 2005, Eur J Hum Genet 13:867",
+        "Berniell-Lee et al. 2009, Mol Biol Evol 26:1581",
+        "Hassan et al. 2008, Am J Phys Anthropol 137:316"
+      ]
+    },
+    {
+      "id": "CT",
+      "line": "y",
+      "summary": "The branch that includes nearly every man alive outside two deep African lineages; essentially the paternal trunk of humanity.",
+      "age": { "yearsAgo": 68500, "range": [65200, 71800], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No frequency can be given: on the order of 99% of living men are CT-derived, so a CT result means the test did not resolve further, not that a rare lineage was found.",
+      "sources": [
+        "Karafet et al. 2008, Genome Res 18:830",
+        "Chiaroni et al. 2009, Proc Natl Acad Sci USA 106:20174",
+        "van Oven et al. 2014, Hum Mutat 35:187"
+      ]
+    },
+    {
+      "id": "DE",
+      "line": "y",
+      "summary": "The common ancestor of two branches that went in opposite directions: one across Africa, one into eastern Asia.",
+      "age": { "yearsAgo": 65200, "range": [62100, 68300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No frequency can be given: almost all DE men are inside D or E, and men who stop at DE itself are known from a handful of individuals worldwide, so counts exist but percentages do not; older surveys report a pooled 'YAP+' category that is D plus E, not this node.",
+      "sources": [
+        "Weale et al. 2003, Genetics 165:229",
+        "Shi et al. 2008, BMC Biol 6:45",
+        "Karafet et al. 2008, Genome Res 18:830"
+      ]
+    },
+    {
+      "id": "D",
+      "line": "y",
+      "summary": "An eastern Asian paternal lineage, frequent in Japan and on the Tibetan Plateau and rare in between.",
+      "age": { "yearsAgo": 56500, "range": [54600, 58400], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "IN", "place": "India (Andaman Islands samples)", "pct": [90, 100] },
+        { "iso2": "CN", "place": "China (Tibetan Plateau samples)", "pct": [40, 55] },
+        { "iso2": "JP", "place": "Japan", "pct": [32, 39] },
+        { "iso2": "TH", "place": "Thailand", "pct": [2, 11] },
+        { "iso2": "KR", "place": "South Korea", "pct": [1, 7] },
+        { "iso2": "MN", "place": "Mongolia", "pct": [2, 4] }
+      ],
+      "note": "Japan is the only country with a large representative figure; elsewhere D is sharply localised, so the ordering above mostly reflects which populations were sampled (China's national figure is about 2-3%).",
+      "sources": [
+        "Sato et al. 2014, Anthropol Sci 122:131",
+        "Shi et al. 2008, BMC Biol 6:45",
+        "Thangaraj et al. 2003, Curr Biol 13:86",
+        "Hammer et al. 2006, J Hum Genet 51:47"
+      ]
+    },
+    {
+      "id": "E",
+      "line": "y",
+      "summary": "The most common paternal lineage across Africa today, with separate branches frequent in west, east and north Africa.",
+      "age": { "yearsAgo": 52300, "range": [48400, 56300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "GH", "place": "Ghana", "pct": [93, 96] },
+        { "iso2": "GW", "place": "Guinea-Bissau", "pct": [90, 94] },
+        { "iso2": "SN", "place": "Senegal", "pct": [90, 93] },
+        { "iso2": "CM", "place": "Cameroon", "pct": [59, 94] },
+        { "iso2": "NG", "place": "Nigeria", "pct": [85, 93] },
+        { "iso2": "GA", "place": "Gabon", "pct": [78, 87] }
+      ],
+      "note": "These totals are sums of published subclade columns rather than figures the papers print; north African samples also reach 80-90% E, but through a different branch (E-M81) than west Africa's E-M2.",
+      "sources": [
+        "Wood et al. 2005, Eur J Hum Genet 13:867",
+        "Rosa et al. 2007, BMC Evol Biol 7:124",
+        "Veeramah et al. 2010, BMC Evol Biol 10:92",
+        "Cruciani et al. 2004, Am J Hum Genet 74:1014"
+      ]
+    },
+    {
+      "id": "E-P2",
+      "line": "y",
+      "summary": "The branch of E ancestral to both the main west African and the main north-east African paternal lineages.",
+      "age": { "yearsAgo": 41400, "range": [38600, 44200], "source": "YFull YTree v14.07.00, node E-M5557 which carries P2/PN2 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "GH", "place": "Ghana", "pct": [92, 94] },
+        { "iso2": "CM", "place": "Cameroon", "pct": [54, 93] },
+        { "iso2": "NG", "place": "Nigeria", "pct": [87, 90] },
+        { "iso2": "SN", "place": "Senegal", "pct": [86, 90] },
+        { "iso2": "MA", "place": "Morocco", "pct": [80, 86] },
+        { "iso2": "GA", "place": "Gabon", "pct": [78, 81] }
+      ],
+      "note": "E-P2 is almost never reported as a category of its own, so every figure here is a sum of published subclade columns; it contains both E-M2 and E-M215, which have opposite geographies.",
+      "sources": [
+        "Wood et al. 2005, Eur J Hum Genet 13:867",
+        "Cruciani et al. 2002, Am J Hum Genet 70:1197",
+        "Cruciani et al. 2004, Am J Hum Genet 74:1014",
+        "Veeramah et al. 2010, BMC Evol Biol 10:92"
+      ]
+    },
+    {
+      "id": "E-M2",
+      "line": "y",
+      "summary": "The dominant paternal lineage of west and central Africa, spread further by the Bantu expansion and the Atlantic slave trade.",
+      "age": { "yearsAgo": 16400, "range": [14600, 18300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "CM", "place": "Cameroon", "pct": [54, 93] },
+        { "iso2": "GH", "place": "Ghana", "pct": [90, 94] },
+        { "iso2": "NG", "place": "Nigeria", "pct": [87, 90] },
+        { "iso2": "SN", "place": "Senegal", "pct": [78, 84] },
+        { "iso2": "GA", "place": "Gabon", "pct": [77, 82] },
+        { "iso2": "GW", "place": "Guinea-Bissau", "pct": [72, 87] }
+      ],
+      "note": "Because it is the main African-origin paternal lineage in the Americas, it also appears at intermediate frequencies in Caribbean and Brazilian samples, so a high reading says nothing about where an individual's family lived.",
+      "sources": [
+        "Cruciani et al. 2002, Am J Hum Genet 70:1197",
+        "Wood et al. 2005, Eur J Hum Genet 13:867",
+        "Veeramah et al. 2010, BMC Evol Biol 10:92",
+        "Rosa et al. 2007, BMC Evol Biol 7:124"
+      ]
+    },
+    {
+      "id": "E-M215",
+      "line": "y",
+      "summary": "A paternal lineage frequent in north-east and north Africa and present at low levels around the Mediterranean.",
+      "age": { "yearsAgo": 34600, "range": [32100, 37200], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "MA", "place": "Morocco", "pct": [70, 86] },
+        { "iso2": "DZ", "place": "Algeria", "pct": [70, 85] },
+        { "iso2": "SO", "place": "Somalia", "pct": [70, 80] },
+        { "iso2": "TN", "place": "Tunisia", "pct": [45, 75] },
+        { "iso2": "ET", "place": "Ethiopia", "pct": [45, 56] },
+        { "iso2": "EG", "place": "Egypt", "pct": [18, 38] }
+      ],
+      "note": "Several of these rest on samples of 20-35 men, and variation within north African countries is very large, which is why the ranges are wide.",
+      "sources": [
+        "Cruciani et al. 2004, Am J Hum Genet 74:1014 (Table 1)",
+        "Semino et al. 2004, Am J Hum Genet 74:1023",
+        "Fadhlaoui-Zid et al. 2015, J Hum Genet 60:587",
+        "Elkamel et al. 2021, Sci Rep 11:21776"
+      ]
+    },
+    {
+      "id": "E-M35",
+      "line": "y",
+      "summary": "The branch that accounts for almost all of E-M215, frequent in north-east and north Africa.",
+      "age": { "yearsAgo": 23900, "range": [22100, 25700], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "MA", "place": "Morocco", "pct": [70, 86] },
+        { "iso2": "DZ", "place": "Algeria", "pct": [70, 85] },
+        { "iso2": "SO", "place": "Somalia", "pct": [70, 80] },
+        { "iso2": "TN", "place": "Tunisia", "pct": [45, 75] },
+        { "iso2": "ET", "place": "Ethiopia", "pct": [45, 56] },
+        { "iso2": "EG", "place": "Egypt", "pct": [18, 38] }
+      ],
+      "note": "Not independent of E-M215: in a survey of 5,222 men, 1,141 of 1,147 E-M215 chromosomes were E-M35, so the two rows are over 99% the same men and must never be added together.",
+      "sources": [
+        "Trombetta et al. 2015, Genome Biol Evol 7:1940",
+        "Cruciani et al. 2004, Am J Hum Genet 74:1014",
+        "Semino et al. 2004, Am J Hum Genet 74:1023"
+      ]
+    },
+    {
+      "id": "CF",
+      "line": "y",
+      "summary": "The common ancestor of almost every paternal lineage outside Africa, plus several that stayed in Africa.",
+      "age": { "yearsAgo": 65900, "range": [62700, 69100], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No frequency can be given: the node covers all of C and all of F and everything below them, which is most of humanity, and men who stop at CF itself are not established at any measurable frequency.",
+      "sources": [
+        "Karafet et al. 2008, Genome Res 18:830",
+        "Chiaroni et al. 2009, Proc Natl Acad Sci USA 106:20174",
+        "Underhill and Kivisild 2007, Annu Rev Genet 41:539"
+      ]
+    },
+    {
+      "id": "C",
+      "line": "y",
+      "summary": "An old lineage of the early expansion out of Africa, now frequent in inner Asia, Siberia and Aboriginal Australia.",
+      "age": { "yearsAgo": 48800, "range": [46400, 51300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "MN", "place": "Mongolia", "pct": [45, 55] },
+        { "iso2": "KZ", "place": "Kazakhstan", "pct": [40, 52] },
+        { "iso2": "AU", "place": "Australia (Aboriginal Australian samples)", "pct": [43, 49] },
+        { "iso2": "KG", "place": "Kyrgyzstan", "pct": [20, 27] },
+        { "iso2": "UZ", "place": "Uzbekistan", "pct": [15, 25] },
+        { "iso2": "RU", "place": "Russia (Siberian regional samples)", "pct": [1, 84] }
+      ],
+      "note": "C merges two unrelated regional stories (C2 in inner Asia and Siberia, C1b in Australia and island southeast Asia), and the Russian range shows that a single national number for a large country is not meaningful.",
+      "sources": [
+        "Hammer et al. 2006, J Hum Genet 51:47",
+        "Khussainova et al. 2022, Front Genet 12:801295",
+        "Di Cristofaro et al. 2013, PLoS ONE 8:e76748",
+        "Kayser et al. 2001, Am J Hum Genet 68:173"
+      ]
+    },
+    {
+      "id": "F",
+      "line": "y",
+      "summary": "The branch from which almost all non-African paternal lineages descend, including every one below on this list except C and the E branches.",
+      "age": { "yearsAgo": 48800, "range": [46300, 51400], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No comparable frequency exists: reported F* values depend entirely on which downstream markers a given study tested, so they are not comparable between papers and shrink toward zero as resolution improves.",
+      "sources": [
+        "Sengupta et al. 2006, Am J Hum Genet 78:202",
+        "Karafet et al. 2008, Genome Res 18:830",
+        "Underhill and Kivisild 2007, Annu Rev Genet 41:539"
+      ]
+    },
+    {
+      "id": "G",
+      "line": "y",
+      "summary": "A paternal lineage centred on the Caucasus and present at low levels across west Asia and Europe.",
+      "age": { "yearsAgo": 25200, "range": [23300, 27200], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "RU", "place": "Russia (North Caucasus regional samples)", "pct": [50, 74] },
+        { "iso2": "GE", "place": "Georgia", "pct": [30, 32] },
+        { "iso2": "PK", "place": "Pakistan", "pct": [3, 21] },
+        { "iso2": "AZ", "place": "Azerbaijan", "pct": [11, 18] },
+        { "iso2": "IR", "place": "Iran", "pct": [10, 15] },
+        { "iso2": "TR", "place": "Turkey", "pct": [9, 12] }
+      ],
+      "note": "G has extreme local peaks (single Caucasus towns above 70%, single Alpine and Sardinian valleys above 20%) that a country average hides; the Azerbaijan figure comes from a compilation rather than a named survey.",
+      "sources": [
+        "Rootsi et al. 2012, Eur J Hum Genet 20:1275",
+        "Nasidze et al. 2004, Ann Hum Genet 68:205",
+        "Cinnioglu et al. 2004, Hum Genet 114:127",
+        "Firasat et al. 2007, Eur J Hum Genet 15:121"
+      ]
+    },
+    {
+      "id": "H",
+      "line": "y",
+      "summary": "A South Asian paternal lineage, frequent across the Indian subcontinent and rare outside it.",
+      "age": { "yearsAgo": 45600, "range": [42900, 48400], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "BD", "place": "Bangladesh", "pct": [18, 36] },
+        { "iso2": "IN", "place": "India", "pct": [24, 27] },
+        { "iso2": "NP", "place": "Nepal", "pct": [12, 26] },
+        { "iso2": "LK", "place": "Sri Lanka", "pct": [10, 25] },
+        { "iso2": "PK", "place": "Pakistan", "pct": [4, 21] }
+      ],
+      "note": "India's figure averages very heterogeneous samples (from under 10% to about 87% between populations); surveys of Romani-speaking communities in several European countries report 16-60%, but those are community samples and not national frequencies.",
+      "sources": [
+        "Sengupta et al. 2006, Am J Hum Genet 78:202",
+        "Gayden et al. 2007, Am J Hum Genet 80:884",
+        "Fornarino et al. 2009, BMC Evol Biol 9:154",
+        "Poznik et al. 2016, Nat Genet 48:593"
+      ]
+    },
+    {
+      "id": "I",
+      "line": "y",
+      "summary": "A European paternal lineage with two separate modern peaks, one in Scandinavia and one in the western Balkans.",
+      "age": { "yearsAgo": 27500, "range": [25200, 29800], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "BA", "place": "Bosnia and Herzegovina", "pct": [40, 75] },
+        { "iso2": "IT", "place": "Italy (Sardinia only)", "pct": [40, 45] },
+        { "iso2": "NO", "place": "Norway", "pct": [36, 41] },
+        { "iso2": "DK", "place": "Denmark", "pct": [36, 40] },
+        { "iso2": "SE", "place": "Sweden", "pct": [26, 41] },
+        { "iso2": "HR", "place": "Croatia", "pct": [35, 40] }
+      ],
+      "note": "A single I figure means different lineages in different places: the Scandinavian peak is almost all I1, the Balkan peak almost all I2, and Sardinia a third branch; mainland Italy is only 2-7%, so no national Italian value belongs here.",
+      "sources": [
+        "Rootsi et al. 2004, Am J Hum Genet 75:128 (Table 1)",
+        "Pericic et al. 2005, Mol Biol Evol 22:1964",
+        "Marjanovic et al. 2005, Ann Hum Genet 69:757",
+        "Kushniarevich et al. 2015, PLoS ONE 10:e0135820"
+      ]
+    },
+    {
+      "id": "I1",
+      "line": "y",
+      "summary": "A northern European paternal lineage, most frequent in Scandinavia, whose living carriers share a surprisingly recent common ancestor.",
+      "age": { "yearsAgo": 4600, "range": [4000, 5100], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "NO", "place": "Norway", "pct": [36, 40] },
+        { "iso2": "SE", "place": "Sweden", "pct": [26, 37] },
+        { "iso2": "DK", "place": "Denmark", "pct": [34, 39] },
+        { "iso2": "EE", "place": "Estonia", "pct": [14, 19] }
+      ],
+      "note": "The branch arose about 27,500 years ago but every living I1 man descends from one ancestor only about 4,600 years ago, a bottleneck that makes the lineage look much younger than its branch; the Danish value is inferred from an untyped total, and no primary subtyped table was obtained for Finland or Iceland.",
+      "sources": [
+        "YFull YTree v14.07.00",
+        "Rootsi et al. 2004, Am J Hum Genet 75:128",
+        "Tambets et al. 2004, Am J Hum Genet 74:661",
+        "Karlsson et al. 2006, Eur J Hum Genet 14:963"
+      ]
+    },
+    {
+      "id": "I2",
+      "line": "y",
+      "summary": "A European paternal lineage, frequent in the western Balkans today and present as a separate older branch in Sardinia.",
+      "age": { "yearsAgo": 21500, "range": [19900, 23200], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "BA", "place": "Bosnia and Herzegovina", "pct": [35, 73] },
+        { "iso2": "IT", "place": "Italy (Sardinia only)", "pct": [41, 43] },
+        { "iso2": "HR", "place": "Croatia", "pct": [31, 34] },
+        { "iso2": "RS", "place": "Serbia", "pct": [29, 33] },
+        { "iso2": "MK", "place": "North Macedonia", "pct": [27, 32] },
+        { "iso2": "MD", "place": "Moldova", "pct": [22, 24] }
+      ],
+      "note": "I2 lumps two different stories: a young, rapidly expanded Balkan branch and a much older, rarer Sardinian branch; Sardinia is about 42% while mainland Italy is under 2%, so an Italian national figure would be meaningless.",
+      "sources": [
+        "Rootsi et al. 2004, Am J Hum Genet 75:128",
+        "Pericic et al. 2005, Mol Biol Evol 22:1964",
+        "Battaglia et al. 2009, Eur J Hum Genet 17:820",
+        "Kushniarevich et al. 2015, PLoS ONE 10:e0135820"
+      ]
+    },
+    {
+      "id": "J",
+      "line": "y",
+      "summary": "A west Asian paternal lineage, most frequent in the Arabian Peninsula and the Fertile Crescent, with two branches of opposite geography.",
+      "age": { "yearsAgo": 31600, "range": [29200, 34000], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "YE", "place": "Yemen", "pct": [73, 82] },
+        { "iso2": "QA", "place": "Qatar", "pct": [58, 67] },
+        { "iso2": "SA", "place": "Saudi Arabia", "pct": [55, 60] },
+        { "iso2": "SY", "place": "Syria", "pct": [32, 56] },
+        { "iso2": "IQ", "place": "Iraq", "pct": [48, 52] },
+        { "iso2": "LB", "place": "Lebanon", "pct": [37, 53] }
+      ],
+      "note": "The total is only interpretable alongside the split, because J1 and J2 peak in different places; two Syrian surveys disagree sharply (32% versus 56%), so the span is given rather than a pick.",
+      "sources": [
+        "Semino et al. 2004, Am J Hum Genet 74:1023",
+        "Di Giacomo et al. 2004, Hum Genet 115:357",
+        "Abu-Amero et al. 2009, BMC Genet 10:59",
+        "Haber et al. 2011, Eur J Hum Genet 19:334"
+      ]
+    },
+    {
+      "id": "J1",
+      "line": "y",
+      "summary": "A paternal lineage that reaches its highest frequencies in the Arabian Peninsula and falls off sharply to the north.",
+      "age": { "yearsAgo": 18300, "range": [16400, 20300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "YE", "place": "Yemen", "pct": [67, 73] },
+        { "iso2": "QA", "place": "Qatar", "pct": [56, 59] },
+        { "iso2": "SA", "place": "Saudi Arabia", "pct": [40, 42] },
+        { "iso2": "OM", "place": "Oman", "pct": [15, 38] },
+        { "iso2": "AE", "place": "United Arab Emirates", "pct": [32, 35] },
+        { "iso2": "JO", "place": "Jordan", "pct": [29, 33] }
+      ],
+      "note": "Surveys vary widely and some rest on very small samples: the two Omani figures come from 121 and 13 men respectively; Levantine and Sudanese values are single local samples and should not be read as national.",
+      "sources": [
+        "Abu-Amero et al. 2009, BMC Genet 10:59 (Table 1)",
+        "Cadenas et al. 2008, Eur J Hum Genet 16:374",
+        "Chiaroni et al. 2010, Eur J Hum Genet 18:348",
+        "Cinnioglu et al. 2004, Hum Genet 114:127"
+      ]
+    },
+    {
+      "id": "J2",
+      "line": "y",
+      "summary": "A paternal lineage frequent in the northern Fertile Crescent, Anatolia, the Caucasus and the eastern Mediterranean.",
+      "age": { "yearsAgo": 27600, "range": [25500, 29700], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "LB", "place": "Lebanon", "pct": [26, 35] },
+        { "iso2": "GR", "place": "Greece (Crete; mainland 18-20%)", "pct": [30, 35] },
+        { "iso2": "TR", "place": "Turkey", "pct": [23, 25] },
+        { "iso2": "IR", "place": "Iran", "pct": [22, 26] },
+        { "iso2": "AZ", "place": "Azerbaijan", "pct": [20, 28] },
+        { "iso2": "IT", "place": "Italy (southern; northern Italy about 10%)", "pct": [18, 22] }
+      ],
+      "note": "Keep J2 and J1 separate: they peak in different regions, and several of the highest J2 values are island or mountain samples rather than national figures; the Azerbaijani figure is derived from a survey of only 46 men.",
+      "sources": [
+        "Di Giacomo et al. 2004, Hum Genet 115:357 (Table 1)",
+        "Cinnioglu et al. 2004, Hum Genet 114:127",
+        "Semino et al. 2004, Am J Hum Genet 74:1023",
+        "Haber et al. 2011, Eur J Hum Genet 19:334"
+      ]
+    },
+    {
+      "id": "K",
+      "line": "y",
+      "summary": "An internal branch from which most Eurasian, Oceanian and Indigenous American paternal lineages descend.",
+      "age": { "yearsAgo": 45400, "range": [41400, 49600], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No comparable frequency exists: historic K* values in Australian and Melanesian samples were later resolved into named branches, and any residual K* figure reflects the marker panel a study used rather than a stable population frequency.",
+      "sources": [
+        "Karafet et al. 2008, Genome Res 18:830",
+        "Underhill and Kivisild 2007, Annu Rev Genet 41:539"
+      ]
+    },
+    {
+      "id": "L",
+      "line": "y",
+      "summary": "A paternal lineage found at low to moderate frequency from the Near East through Pakistan and India.",
+      "age": { "yearsAgo": 23100, "range": [20800, 25500], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "SY", "place": "Syria (regional samples)", "pct": [31, 51] },
+        { "iso2": "PK", "place": "Pakistan", "pct": [12, 28] },
+        { "iso2": "AF", "place": "Afghanistan", "pct": [5, 25] },
+        { "iso2": "IN", "place": "India", "pct": [7, 19] },
+        { "iso2": "TR", "place": "Turkey", "pct": [4, 12] },
+        { "iso2": "IR", "place": "Iran", "pct": [3, 9] }
+      ],
+      "note": "L is nowhere close to a majority: the top values are single-locality samples (one Syrian city at 51%, one Turkish village reported at 57%), so Syria and Afghanistan in particular should be read as local, not national.",
+      "sources": [
+        "El-Sibai et al. 2009, Ann Hum Genet 73:568",
+        "Qamar et al. 2002, Am J Hum Genet 70:1107",
+        "Sengupta et al. 2006, Am J Hum Genet 78:202",
+        "Firasat et al. 2007, Eur J Hum Genet 15:121"
+      ]
+    },
+    {
+      "id": "T",
+      "line": "y",
+      "summary": "An uncommon paternal lineage, about 1% of men worldwide, somewhat more frequent around the Horn of Africa and the Near East.",
+      "age": { "yearsAgo": 26900, "range": [24500, 29300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "DJ", "place": "Djibouti (regional samples)", "pct": [25, 57] },
+        { "iso2": "ET", "place": "Ethiopia", "pct": [11, 23] },
+        { "iso2": "SO", "place": "Somalia", "pct": [9, 14] },
+        { "iso2": "IQ", "place": "Iraq", "pct": [7, 9] },
+        { "iso2": "OM", "place": "Oman", "pct": [6, 11] },
+        { "iso2": "EG", "place": "Egypt", "pct": [6, 10] }
+      ],
+      "note": "T is nowhere a plurality and every figure here is a regional sample; the eye-catching published values of 82% and 100% come from samples of 17 and 24 men and are not country frequencies, and the Ethiopian figures trace partly to an unpublished thesis.",
+      "sources": [
+        "Mendez et al. 2011, Hum Biol 83:39",
+        "Luis et al. 2004, Am J Hum Genet 74:532",
+        "Al-Zahery et al. 2003, Mol Phylogenet Evol 28:458",
+        "Iacovacci et al. 2016, Forensic Sci Int Genet 22:e1"
+      ]
+    },
+    {
+      "id": "N",
+      "line": "y",
+      "summary": "A northern Eurasian paternal lineage running from Siberia to the Baltic, with the steepest east-west gradient on this list.",
+      "age": { "yearsAgo": 22000, "range": [19800, 24300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "RU", "place": "Russia (northern and Siberian regional samples)", "pct": [1, 99] },
+        { "iso2": "FI", "place": "Finland", "pct": [43, 71] },
+        { "iso2": "LT", "place": "Lithuania", "pct": [40, 45] },
+        { "iso2": "LV", "place": "Latvia", "pct": [42, 43] },
+        { "iso2": "EE", "place": "Estonia", "pct": [31, 34] },
+        { "iso2": "MN", "place": "Mongolia", "pct": [5, 11] }
+      ],
+      "note": "Strongly structured within countries: Finland alone spans about 43% in the west to 71% in the east, and Russian samples run from under 1% to nearly 99%, so neither country has a usable single value.",
+      "sources": [
+        "Ilumae et al. 2016, Am J Hum Genet 99:163",
+        "Lappalainen et al. 2008, Ann Hum Genet 72:337",
+        "Tambets et al. 2018, Genome Biol 19:139",
+        "Fedorova et al. 2013, BMC Evol Biol 13:127"
+      ]
+    },
+    {
+      "id": "O",
+      "line": "y",
+      "summary": "The most common paternal lineage of east and southeast Asia, carried by a majority of men in several countries.",
+      "age": { "yearsAgo": 30500, "range": [28700, 32400], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "TW", "place": "Taiwan", "pct": [85, 90] },
+        { "iso2": "VN", "place": "Vietnam", "pct": [75, 85] },
+        { "iso2": "CN", "place": "China", "pct": [70, 85] },
+        { "iso2": "KR", "place": "South Korea", "pct": [76, 80] },
+        { "iso2": "PH", "place": "Philippines", "pct": [70, 84] },
+        { "iso2": "JP", "place": "Japan", "pct": [50, 55] }
+      ],
+      "note": "O is genuinely a majority lineage in several countries, but it lumps three deep branches (O1a, O1b, O2) with different distributions, so two populations with the same O percentage can share almost no lineages; the Vietnamese figure rests on 46 men.",
+      "sources": [
+        "Capelli et al. 2001, Am J Hum Genet 68:432",
+        "Kim et al. 2011, Investig Genet 2:10",
+        "Sato et al. 2014, Anthropol Sci 122:131",
+        "Yan et al. 2011 and Zhong et al. 2011, Mol Biol Evol 28:717"
+      ]
+    },
+    {
+      "id": "Q",
+      "line": "y",
+      "summary": "The main paternal lineage of Indigenous peoples of the Americas, also present in parts of Siberia.",
+      "age": { "yearsAgo": 28700, "range": [26500, 31000], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "RU", "place": "Russia (central Siberian regional samples)", "pct": [66, 94] },
+        { "iso2": "US", "place": "United States (Indigenous-population samples)", "pct": [68, 92] },
+        { "iso2": "PE", "place": "Peru", "pct": [40, 50] },
+        { "iso2": "MX", "place": "Mexico", "pct": [30, 38] }
+      ],
+      "note": "These are not national frequencies: about 94% of Indigenous men sampled in Mesoamerica and South America carry Q, while Latin American national samples are dominated by European-origin paternal lineages, so a country figure mostly records how Indigenous the sample was.",
+      "sources": [
+        "Bortolini et al. 2003, Am J Hum Genet 73:524",
+        "Zegura et al. 2004, Mol Biol Evol 21:164",
+        "Karafet et al. 2002, Hum Biol 74:761",
+        "Battaglia et al. 2013, PLoS ONE 8:e71390"
+      ]
+    },
+    {
+      "id": "R",
+      "line": "y",
+      "summary": "The branch containing the two most common paternal lineages of Europe and of South Asia.",
+      "age": { "yearsAgo": 28200, "range": [25900, 30500], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No published national frequencies exist for R as a category: modern surveys report its daughters R1a, R1b and R2 instead, and in Europe R is effectively R1a plus R1b, so an R row would add nothing and invite double counting.",
+      "sources": [
+        "Karafet et al. 2008, Genome Res 18:830",
+        "Cinnioglu et al. 2004, Hum Genet 114:127",
+        "Myres et al. 2011, Eur J Hum Genet 19:95"
+      ]
+    },
+    {
+      "id": "R1",
+      "line": "y",
+      "summary": "The immediate parent of the R1a and R1b lineages that between them cover most European men.",
+      "age": { "yearsAgo": 22800, "range": [20500, 25100], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [],
+      "note": "No published national frequencies exist for R1 either: outside South Asia it is R1a plus R1b for practical purposes, and men resolved only to R1 are single observations (one in 523 men in one Turkish survey).",
+      "sources": [
+        "Rosser et al. 2000, Am J Hum Genet 67:1526",
+        "Karafet et al. 2008, Genome Res 18:830",
+        "Cinnioglu et al. 2004, Hum Genet 114:127"
+      ]
+    },
+    {
+      "id": "R1a",
+      "line": "y",
+      "summary": "A paternal lineage frequent from central and eastern Europe through central and southern Asia.",
+      "age": { "yearsAgo": 18200, "range": [16400, 20100], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "KG", "place": "Kyrgyzstan", "pct": [54, 69] },
+        { "iso2": "PL", "place": "Poland", "pct": [56, 61] },
+        { "iso2": "BY", "place": "Belarus", "pct": [43, 63] },
+        { "iso2": "RU", "place": "Russia (strong regional structure)", "pct": [20, 63] },
+        { "iso2": "UA", "place": "Ukraine", "pct": [36, 51] },
+        { "iso2": "LT", "place": "Lithuania", "pct": [34, 61] }
+      ],
+      "note": "Most of these are sums of two published subclade columns rather than printed totals, and all are regional samples; R1a is also frequent in South Asia (roughly 16% in India and 24% in Pakistan nationally, much higher locally), which a European-looking map would hide.",
+      "sources": [
+        "Underhill et al. 2010, Eur J Hum Genet 18:479",
+        "Underhill et al. 2015, Eur J Hum Genet 23:124",
+        "Kushniarevich et al. 2015, PLoS ONE 10:e0135820",
+        "Sengupta et al. 2006, Am J Hum Genet 78:202"
+      ]
+    },
+    {
+      "id": "R1b",
+      "line": "y",
+      "summary": "The most common paternal lineage in western Europe, reaching over 80% of men in parts of the Atlantic coast.",
+      "age": { "yearsAgo": 20400, "range": [17500, 23300], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "GB", "place": "United Kingdom (Wales)", "pct": [89, 92] },
+        { "iso2": "IE", "place": "Ireland", "pct": [81, 86] },
+        { "iso2": "ES", "place": "Spain (regional samples)", "pct": [55, 87] },
+        { "iso2": "FR", "place": "France (regional samples)", "pct": [63, 81] },
+        { "iso2": "GB", "place": "United Kingdom (England, regional samples)", "pct": [62, 78] },
+        { "iso2": "PT", "place": "Portugal", "pct": [46, 56] }
+      ],
+      "note": "In western Europe R1b is essentially all R-M269, so this row and the R-M269 row are nearly the same men and must not be summed or treated as independent; most of the high values come from small regional samples (Wales 65 men, Cornwall 64), and Sardinia is only about 17%.",
+      "sources": [
+        "Balaresque et al. 2010, PLoS Biol 8:e1000285 (Table 1)",
+        "Myres et al. 2011, Eur J Hum Genet 19:95",
+        "Adams et al. 2008, Am J Hum Genet 83:725",
+        "Capelli et al. 2003, Curr Biol 13:979"
+      ]
+    },
+    {
+      "id": "R-M269",
+      "line": "y",
+      "summary": "The branch that accounts for nearly all western European R1b, following a cline from about 12% in eastern Turkey to about 85% in Ireland.",
+      "age": { "yearsAgo": 6400, "range": [5700, 7100], "source": "YFull YTree v14.07.00 (TMRCA, 95% CI)" },
+      "frequent": [
+        { "iso2": "GB", "place": "United Kingdom (Wales)", "pct": [89, 92] },
+        { "iso2": "ES", "place": "Spain (regional samples)", "pct": [55, 87] },
+        { "iso2": "IE", "place": "Ireland", "pct": [81, 86] },
+        { "iso2": "FR", "place": "France (regional samples)", "pct": [63, 81] },
+        { "iso2": "GB", "place": "United Kingdom (England, regional samples)", "pct": [62, 78] },
+        { "iso2": "PT", "place": "Portugal", "pct": [46, 56] }
+      ],
+      "note": "The age is contested: YFull's whole-sequence TMRCA of about 6,400 years is much younger than earlier short-tandem-repeat estimates of roughly 10,000 years or more, and this row is nearly the same set of men as the R1b row.",
+      "sources": [
+        "YFull YTree v14.07.00",
+        "Balaresque et al. 2010, PLoS Biol 8:e1000285",
+        "Myres et al. 2011, Eur J Hum Genet 19:95"
+      ]
+    },
+
+    {
+      "id": "L0",
+      "line": "mt",
+      "summary": "The deepest surviving branch of the human maternal tree, found today mainly in eastern and southern Africa.",
+      "age": { "yearsAgo": 136300, "range": [97800, 188000], "source": "Behar et al. 2012, Am J Hum Genet 90:675, Table S5" },
+      "frequent": [
+        { "iso2": "ZA", "place": "South Africa (southern African regional samples)", "pct": [45, 100] },
+        { "iso2": "NA", "place": "Namibia (regional samples)", "pct": [39, 96] },
+        { "iso2": "TZ", "place": "Tanzania (regional samples)", "pct": [45, 55] },
+        { "iso2": "MW", "place": "Malawi (clinical cohort, not a random sample)", "pct": [40, 50] }
+      ],
+      "note": "L0 lumps two groups of branches with opposite geographies, one reaching 90-100% in a few small southern African populations and one at 25-50% in eastern and central Africa, so a single L0 percentage says little without the subclade.",
+      "sources": [
+        "Schlebusch et al. 2013, BMC Evol Biol 13:56",
+        "Behar et al. 2008, Am J Hum Genet 82:1130",
+        "Barbieri et al. 2013, Eur J Hum Genet 21:430",
+        "Maier et al. 2022, Sci Rep 12:10747"
+      ]
+    },
+    {
+      "id": "L1",
+      "line": "mt",
+      "summary": "An African maternal lineage found at very high frequency in some central African rainforest populations.",
+      "age": { "yearsAgo": 128500, "range": [90300, 174300], "source": "Behar et al. 2012, Am J Hum Genet 90:675, Table S5" },
+      "frequent": [
+        { "iso2": "CF", "place": "Central African Republic (regional samples)", "pct": [87, 100] },
+        { "iso2": "CM", "place": "Cameroon (regional samples)", "pct": [74, 100] },
+        { "iso2": "GA", "place": "Gabon (regional samples)", "pct": [82, 98] }
+      ],
+      "note": "These are almost entirely one branch (L1c), and the near-100% values reflect maternal isolation in small communities, not a country pattern: farming populations of the same countries run 51-63%, and some other forest populations have no L1 at all.",
+      "sources": [
+        "Quintana-Murci et al. 2008, Proc Natl Acad Sci USA 105:1596",
+        "Batini et al. 2011, Mol Phylogenet Evol 61:635",
+        "Maier et al. 2022, Sci Rep 12:10747"
+      ]
+    },
+    {
+      "id": "L2",
+      "line": "mt",
+      "summary": "A widespread African maternal lineage, common across west Africa and carried in large numbers to the Americas.",
+      "age": { "yearsAgo": 88500, "range": [51400, 124300], "source": "Behar et al. 2012, Table S5; corroborated by Rito et al. 2013, PLoS ONE 8:e80031 (82,800)" },
+      "frequent": [
+        { "iso2": "CD", "place": "Democratic Republic of the Congo (regional samples)", "pct": [60, 64] },
+        { "iso2": "BF", "place": "Burkina Faso (regional samples)", "pct": [48, 69] },
+        { "iso2": "ML", "place": "Mali (regional samples)", "pct": [52, 55] },
+        { "iso2": "SL", "place": "Sierra Leone", "pct": [46, 49] },
+        { "iso2": "GM", "place": "Gambia", "pct": [45, 48] },
+        { "iso2": "MZ", "place": "Mozambique (regional samples)", "pct": [33, 40] }
+      ],
+      "note": "The most evenly spread of the L lineages: a 46-69% band covers a dozen more west African samples and it is also common in the Americas, so it carries almost no country-level information. The molecular clock test is rejected for L2, so its age is approximate.",
+      "sources": [
+        "Salas et al. 2002, Am J Hum Genet 71:1082",
+        "Chen et al. 2000, Am J Hum Genet 66:1362",
+        "Maier et al. 2022, Sci Rep 12:10747",
+        "Behar et al. 2012, Am J Hum Genet 90:675"
+      ]
+    },
+    {
+      "id": "L3",
+      "line": "mt",
+      "summary": "The African maternal lineage from which every non-African maternal lineage descends, still common across Africa today.",
+      "age": { "yearsAgo": 71600, "range": [51100, 95000], "source": "Soares et al. 2009, Am J Hum Genet 84:740, Table 3 and Table S5" },
+      "frequent": [
+        { "iso2": "NG", "place": "Nigeria", "pct": [42, 54] },
+        { "iso2": "AO", "place": "Angola (regional samples)", "pct": [38, 48] },
+        { "iso2": "BJ", "place": "Benin (regional samples)", "pct": [40, 48] },
+        { "iso2": "KE", "place": "Kenya", "pct": [36, 45] },
+        { "iso2": "ET", "place": "Ethiopia", "pct": [25, 38] },
+        { "iso2": "MZ", "place": "Mozambique (regional samples)", "pct": [25, 30] }
+      ],
+      "note": "These percentages mean L3 excluding M and N, which both descend from it and are counted separately; published values above about 54% were discarded because they come from datasets that kept only the African-lineage subset of a sample.",
+      "sources": [
+        "Salas et al. 2002, Am J Hum Genet 71:1082",
+        "Maier et al. 2022, Sci Rep 12:10747",
+        "Boattini et al. 2013, PLoS ONE 8:e80031",
+        "Soares et al. 2009, Am J Hum Genet 84:740"
+      ]
+    },
+    {
+      "id": "L4",
+      "line": "mt",
+      "summary": "An eastern African maternal lineage, uncommon except in a few populations of Tanzania and the Horn of Africa.",
+      "age": { "yearsAgo": 79000, "range": [64000, 94000], "source": "Behar et al. 2012, Table S5 (single mitogenome estimate; interval from the reported standard deviation)" },
+      "frequent": [
+        { "iso2": "TZ", "place": "Tanzania (regional samples)", "pct": [35, 62] },
+        { "iso2": "UG", "place": "Uganda (regional samples)", "pct": [10, 26] },
+        { "iso2": "ET", "place": "Ethiopia", "pct": [9, 18] },
+        { "iso2": "KE", "place": "Kenya", "pct": [7, 14] }
+      ],
+      "note": "The Tanzanian peak is one expanded haplotype in a population of about a thousand people (36 of 46 sampled individuals shared identical control-region sequences), so it is a drift signal, not a country frequency; older papers call this lineage L3g or L4g.",
+      "sources": [
+        "Tishkoff et al. 2007, Mol Biol Evol 24:2180",
+        "Kivisild et al. 2004, Am J Hum Genet 75:752",
+        "Maier et al. 2022, Sci Rep 12:10747",
+        "Gomes et al. 2015, BMC Genomics 16:70"
+      ]
+    },
+    {
+      "id": "L5",
+      "line": "mt",
+      "summary": "A rare, deep African maternal lineage found at low frequency in eastern and central Africa.",
+      "age": { "yearsAgo": 110800, "range": [77500, 128900], "source": "Behar et al. 2012, Table S5; Rito et al. 2013, PLoS ONE 8:e80031 (109,400)" },
+      "frequent": [
+        { "iso2": "ET", "place": "Ethiopia", "pct": [3, 16] },
+        { "iso2": "UG", "place": "Uganda (regional samples)", "pct": [9, 16] },
+        { "iso2": "CD", "place": "Democratic Republic of the Congo (regional samples)", "pct": [9, 11] },
+        { "iso2": "KE", "place": "Kenya", "pct": [3, 10] }
+      ],
+      "note": "A low-frequency relic everywhere and most figures rest on two to eight carriers, so the intervals are very wide; a widely repeated figure of 15% for one central African population is a miscitation of a paper that does not report L5 at all.",
+      "sources": [
+        "Maier et al. 2022, Sci Rep 12:10747",
+        "Kivisild et al. 2004, Am J Hum Genet 75:752",
+        "Salas et al. 2002, Am J Hum Genet 71:1082"
+      ]
+    },
+    {
+      "id": "L6",
+      "line": "mt",
+      "summary": "A rare maternal lineage confined mainly to the southern Red Sea rim, in Yemen and the Horn of Africa.",
+      "age": { "yearsAgo": 22300, "range": [10000, 39000], "source": "Behar et al. 2012, Table S5 (22,300 +/- 6,154); an older control-region estimate gives 38,900 +/- 25,600" },
+      "frequent": [
+        { "iso2": "YE", "place": "Yemen", "pct": [4, 12] },
+        { "iso2": "ET", "place": "Ethiopia", "pct": [1, 5] },
+        { "iso2": "UG", "place": "Uganda (one carrier in one regional sample)", "pct": [1, 3] },
+        { "iso2": "SO", "place": "Somalia", "pct": [1, 3] }
+      ],
+      "note": "The least well-founded entry on this list: it is rare even where it is most common, almost every figure rests on 1 to 14 carriers, and the figure of about 90,000 years sometimes quoted for L6 is the age of its split from a sibling lineage, not its own common ancestor.",
+      "sources": [
+        "Kivisild et al. 2004, Am J Hum Genet 75:752",
+        "Maier et al. 2022, Sci Rep 12:10747",
+        "Behar et al. 2012, Am J Hum Genet 90:675"
+      ]
+    },
+    {
+      "id": "M",
+      "line": "mt",
+      "summary": "One of the two maternal lineages that carried people out of Africa, now dominant in South, East and Southeast Asia.",
+      "age": { "yearsAgo": 49600, "range": [39000, 74300], "source": "Behar et al. 2012, Table S5; Soares et al. 2009, Table S5 (49,400 South Asia to 60,600 East Asia)" },
+      "frequent": [
+        { "iso2": "IN", "place": "India", "pct": [58, 72] },
+        { "iso2": "BD", "place": "Bangladesh", "pct": [49, 81] },
+        { "iso2": "LK", "place": "Sri Lanka", "pct": [49, 66] },
+        { "iso2": "CN", "place": "China", "pct": [50, 55] },
+        { "iso2": "TH", "place": "Thailand", "pct": [45, 55] },
+        { "iso2": "PK", "place": "Pakistan", "pct": [40, 50] }
+      ],
+      "note": "M has a sharp western edge, falling to about 5% in Iran; values of 90-100% come from very small island and high-altitude samples, and the molecular clock test is rejected for M, so the age is approximate and best given as a regional range.",
+      "sources": [
+        "Metspalu et al. 2004, BMC Genet 5:26",
+        "Chandrasekar et al. 2009, PLoS ONE 4:e7447",
+        "Thangaraj et al. 2006, BMC Genomics 7:151",
+        "Soares et al. 2009, Am J Hum Genet 84:740"
+      ]
+    },
+    {
+      "id": "N",
+      "line": "mt",
+      "summary": "The other maternal lineage that carried people out of Africa; almost everyone in Europe, and many elsewhere, descends from it.",
+      "age": { "yearsAgo": 58900, "range": [44100, 87100], "source": "Behar et al. 2012, Table S5; Soares et al. 2009, Table S5 (58,200 to 71,200 by region)" },
+      "frequent": [],
+      "note": "No defensible figure: published N* columns measure N excluding R rather than people who stop at N, and where subclades are resolved the residual is 0-1.2% and depends entirely on the marker panel, so any top-six list would rank test panels rather than populations.",
+      "sources": [
+        "Badro et al. 2013, PLoS ONE 8:e54616",
+        "Abu-Amero et al. 2008, BMC Evol Biol 8:45",
+        "Metspalu et al. 2004, BMC Genet 5:26"
+      ]
+    },
+    {
+      "id": "C",
+      "line": "mt",
+      "summary": "A maternal lineage frequent in Siberia and inner Asia, and one of the founding lineages of the Americas.",
+      "age": { "yearsAgo": 25000, "range": [16600, 37400], "source": "Soares et al. 2009, Table S5 (28,300); Behar et al. 2012 (23,900); Fu et al. 2013 ancient-DNA calibration (24,200)" },
+      "frequent": [
+        { "iso2": "RU", "place": "Russia (Siberian regional samples)", "pct": [12, 72] },
+        { "iso2": "CO", "place": "Colombia (Indigenous-population samples)", "pct": [26, 67] },
+        { "iso2": "AR", "place": "Argentina (northwestern regional samples)", "pct": [24, 56] },
+        { "iso2": "CL", "place": "Chile (Indigenous-population samples)", "pct": [40, 46] },
+        { "iso2": "MN", "place": "Mongolia", "pct": [15, 17] },
+        { "iso2": "KG", "place": "Kyrgyzstan", "pct": [12, 16] }
+      ],
+      "note": "Every figure above about 35% is a small Indigenous-population sample rather than a country figure, and studies disagree sharply for the same populations (38.8% in one survey against 12.2% in another); some of the Argentine samples contain fewer than 25 people.",
+      "sources": [
+        "Derenko et al. 2010, PLoS ONE 5:e15214 (Tables S1 and S2)",
+        "Volodko et al. 2008, Am J Hum Genet 82:1084",
+        "Tamm et al. 2007, PLoS ONE 2:e829",
+        "Moraga et al. 2000, Am J Phys Anthropol 113:19"
+      ]
+    },
+    {
+      "id": "D",
+      "line": "mt",
+      "summary": "A maternal lineage common across East Asia and Siberia, and one of the founding lineages of the Americas.",
+      "age": { "yearsAgo": 38400, "range": [27600, 61400], "source": "Behar et al. 2012, Table S5; Fu et al. 2013 (37,800); Soares et al. 2009, Table S5 (48,300)" },
+      "frequent": [
+        { "iso2": "RU", "place": "Russia (Siberian and Far Eastern regional samples)", "pct": [31, 69] },
+        { "iso2": "JP", "place": "Japan", "pct": [35, 39] },
+        { "iso2": "CL", "place": "Chile (Indigenous-population samples)", "pct": [29, 48] },
+        { "iso2": "KR", "place": "South Korea", "pct": [31, 35] },
+        { "iso2": "MN", "place": "Mongolia", "pct": [20, 25] },
+        { "iso2": "CN", "place": "China", "pct": [16, 43] }
+      ],
+      "note": "One of the few cases where a country-scale figure is defensible: Japan and South Korea both exceed 33% on pooled samples of about 1,300 each. The highest values still rest on 30-61 people, and in the Americas this is the separate D1 branch.",
+      "sources": [
+        "Derenko et al. 2010, PLoS ONE 5:e15214 (Table S2)",
+        "Tanaka et al. 2004, Genome Res 14:1832",
+        "de Saint Pierre et al. 2012, PLoS ONE 7:e43486",
+        "Bodner et al. 2012, Genome Res 22:811"
+      ]
+    },
+    {
+      "id": "R",
+      "line": "mt",
+      "summary": "A large branch of N from which most European and many Asian and Oceanian maternal lineages descend.",
+      "age": { "yearsAgo": 56500, "range": [41200, 81000], "source": "Behar et al. 2012, Table S5; Soares et al. 2009, Table S5 (54,300 to 66,600 by region)" },
+      "frequent": [],
+      "note": "No defensible figure: no survey publishes a per-country total for R, because its daughter lineages (H, V, HV, J, T, U, K, B, F, P) are what the field reports, and published R* columns mean three incompatible things across papers.",
+      "sources": [
+        "Badro et al. 2013, PLoS ONE 8:e54616",
+        "Metspalu et al. 2004, BMC Genet 5:26",
+        "Soares et al. 2011, Am J Hum Genet 88:239"
+      ]
+    },
+    {
+      "id": "A",
+      "line": "mt",
+      "summary": "A maternal lineage of northeast Asia and one of the founding lineages of the Americas, frequent in the Arctic and Mesoamerica.",
+      "age": { "yearsAgo": 29200, "range": [19100, 45100], "source": "Soares et al. 2009, Table S5; Behar et al. 2012 (24,200); Fu et al. 2013 ancient-DNA calibration (33,700)" },
+      "frequent": [
+        { "iso2": "GL", "place": "Greenland (Indigenous-population samples)", "pct": [87, 100] },
+        { "iso2": "CA", "place": "Canada (Indigenous-population samples)", "pct": [62, 100] },
+        { "iso2": "RU", "place": "Russia (Chukotka regional samples)", "pct": [38, 90] },
+        { "iso2": "MX", "place": "Mexico (Indigenous-population samples)", "pct": [25, 83] },
+        { "iso2": "PA", "place": "Panama (Indigenous-population samples)", "pct": [60, 64] },
+        { "iso2": "MN", "place": "Mongolia", "pct": [10, 16] }
+      ],
+      "note": "The highest values come from small Arctic and Indigenous-population samples, and published figures for the same population differ by nearly a factor of two (38% at 155 people against 73% at 15); eight pooled Mexican samples average about 49%.",
+      "sources": [
+        "Volodko et al. 2008, Am J Hum Genet 82:1084",
+        "Saillard et al. 2000, Am J Hum Genet 67:718",
+        "Gonzalez-Martin et al. 2015, PLoS ONE 10:e0131791",
+        "Tamm et al. 2007, PLoS ONE 2:e829"
+      ]
+    },
+    {
+      "id": "I",
+      "line": "mt",
+      "summary": "An uncommon maternal lineage spread thinly across Europe and west Asia, nowhere above about 5%.",
+      "age": { "yearsAgo": 20900, "range": [16100, 37000], "source": "Behar et al. 2012, Table S5; Olivieri et al. 2013, PLoS ONE 8:e70492 (20,100); Soares et al. 2009 (26,300)" },
+      "frequent": [
+        { "iso2": "GB", "place": "United Kingdom (Scotland)", "pct": [4, 6] },
+        { "iso2": "IS", "place": "Iceland", "pct": [4, 6] },
+        { "iso2": "LT", "place": "Lithuania", "pct": [3, 5] },
+        { "iso2": "TR", "place": "Turkey (regional sample)", "pct": [3, 5] },
+        { "iso2": "AE", "place": "United Arab Emirates", "pct": [3, 5] },
+        { "iso2": "FI", "place": "Finland", "pct": [3, 4] }
+      ],
+      "note": "Because the lineage never exceeds about 5% anywhere, the ranking above moves on differences of three to five individuals and is not stable for samples under 200 people.",
+      "sources": [
+        "Olivieri et al. 2013, PLoS ONE 8:e70492 (Table S3)",
+        "Richards et al. 2000, Am J Hum Genet 67:1251"
+      ]
+    },
+    {
+      "id": "W",
+      "line": "mt",
+      "summary": "An uncommon maternal lineage found across eastern Europe, the Caucasus, west Asia and northern India.",
+      "age": { "yearsAgo": 17600, "range": [13000, 29700], "source": "Behar et al. 2012, Table S5; Olivieri et al. 2013 (about 17,000); Soares et al. 2009 (21,200)" },
+      "frequent": [
+        { "iso2": "RO", "place": "Romania", "pct": [5, 8] },
+        { "iso2": "GE", "place": "Georgia", "pct": [5, 7] },
+        { "iso2": "TR", "place": "Turkey (regional sample)", "pct": [5, 7] },
+        { "iso2": "IN", "place": "India (northwestern regional samples)", "pct": [5, 7] },
+        { "iso2": "TJ", "place": "Tajikistan", "pct": [4, 7] },
+        { "iso2": "HU", "place": "Hungary", "pct": [3, 5] }
+      ],
+      "note": "The two highest values rest on five or six individuals; the only robust large-sample peaks are Hungary at about 4% and northwestern India at about 6%, and Georgia's W is almost all one subclade rather than diverse W.",
+      "sources": [
+        "Olivieri et al. 2013, PLoS ONE 8:e70492 (Table S3)",
+        "Metspalu et al. 2004, BMC Genet 5:26"
+      ]
+    },
+    {
+      "id": "X",
+      "line": "mt",
+      "summary": "A scattered maternal lineage present at low frequency in west Asia, Europe and north Africa, with a separate branch in North America.",
+      "age": { "yearsAgo": 31700, "range": [17100, 44600], "source": "Behar et al. 2012, Table S5; Soares et al. 2009 (31,800); an older control-region estimate gives 20,200 +/- 3,100" },
+      "frequent": [
+        { "iso2": "IL", "place": "Israel (one community sample of 45 people)", "pct": [11, 27] },
+        { "iso2": "GE", "place": "Georgia", "pct": [5, 11] },
+        { "iso2": "GB", "place": "United Kingdom (Orkney)", "pct": [4, 13] },
+        { "iso2": "CY", "place": "Cyprus", "pct": [4, 11] },
+        { "iso2": "LB", "place": "Lebanon", "pct": [3, 10] },
+        { "iso2": "TR", "place": "Turkey", "pct": [3, 7] }
+      ],
+      "note": "The world maximum comes from a sample of 45 people and its own authors attribute it to drift; American X (X2a, about 3% of Indigenous North American maternal lineages) is a different branch from Eurasian X, so reporting X without the branch is misleading across continents.",
+      "sources": [
+        "Reidla et al. 2003, Am J Hum Genet 73:1178 (Table 1)",
+        "Malhi and Smith 2002, Am J Phys Anthropol 119:84",
+        "Kemp and Schurr 2010, in Human Variation in the Americas"
+      ]
+    },
+    {
+      "id": "R0",
+      "line": "mt",
+      "summary": "The branch of R that gave rise to the most common European maternal lineages, with its own older forms frequent in Arabia.",
+      "age": { "yearsAgo": 40000, "range": [23600, 54900], "source": "Behar et al. 2012, Table S5 (40,000); Soares et al. 2009, Table S5 (38,800)" },
+      "frequent": [
+        { "iso2": "YE", "place": "Yemen (Socotra and eastern regional samples)", "pct": [22, 39] },
+        { "iso2": "PK", "place": "Pakistan (one isolated regional sample)", "pct": [25, 32] },
+        { "iso2": "SA", "place": "Saudi Arabia (regional samples)", "pct": [8, 22] }
+      ],
+      "note": "These figures are for the older R0a branch rather than all of R0; the peak is an island population of about 60,000 people with strong drift, and older papers call this clade pre-HV using definitions that are not strictly interchangeable.",
+      "sources": [
+        "Gandini et al. 2016, Sci Rep 6:25472",
+        "Cerny et al. 2011, Mol Biol Evol 28:71",
+        "Abu-Amero et al. 2008, BMC Evol Biol 8:45",
+        "Richards et al. 2000, Am J Hum Genet 67:1251"
+      ]
+    },
+    {
+      "id": "U",
+      "line": "mt",
+      "summary": "A large, old maternal lineage whose branches are spread from western Europe to India and north Africa.",
+      "age": { "yearsAgo": 52100, "range": [43100, 65200], "source": "Fu et al. 2013 ancient-DNA calibration; Soares et al. 2009, Table S5 (54,000); Behar et al. 2012 (46,500)" },
+      "frequent": [
+        { "iso2": "RU", "place": "Russia (Volga-Ural regional samples)", "pct": [18, 44] },
+        { "iso2": "IR", "place": "Iran", "pct": [26, 32] },
+        { "iso2": "IN", "place": "India", "pct": [8, 15] }
+      ],
+      "note": "U's branches have barely overlapping distributions (U5 in Europe, U6 in north Africa, U2i in India, U4 in the Volga-Ural region, U7 in Iran), so two populations with the same 30% U may share no lineage at all; famous high figures such as about 48% in northern Fennoscandian Indigenous samples are a single subclade, not diversity within U.",
+      "sources": [
+        "Bermisheva et al. 2002, Mol Biol 36:802",
+        "Metspalu et al. 2004, BMC Genet 5:26",
+        "Tambets et al. 2004, Am J Hum Genet 74:661",
+        "Secher et al. 2014, BMC Evol Biol 14:109"
+      ]
+    },
+    {
+      "id": "JT",
+      "line": "mt",
+      "summary": "The common ancestor of the J and T maternal lineages, both of which are widespread in Europe and west Asia.",
+      "age": { "yearsAgo": 50300, "range": [38400, 65500], "source": "Soares et al. 2009, Table S5; Pala et al. 2012, Am J Hum Genet 90:915, Table 1 (58,000 +/- 7,500); Behar et al. 2012 (46,900)" },
+      "frequent": [
+        { "iso2": "IQ", "place": "Iraq", "pct": [22, 25] }
+      ],
+      "note": "Population surveys report J and T separately and almost never JT as a unit, so only one paper supplies a published figure; sums computed from published J and T columns reach 24-29% in Arabian and some European samples, but those are derived, not published.",
+      "sources": [
+        "Al-Zahery et al. 2011, BMC Evol Biol 11:288 (Table 1)",
+        "Pala et al. 2012, Am J Hum Genet 90:915 (Table S3)"
+      ]
+    },
+    {
+      "id": "F",
+      "line": "mt",
+      "summary": "A maternal lineage of East and Southeast Asia, most frequent in mainland Southeast Asia and Taiwan.",
+      "age": { "yearsAgo": 43400, "range": [32200, 55000], "source": "Soares et al. 2009, Table S5 (43,400); Behar et al. 2012 (42,900)" },
+      "frequent": [
+        { "iso2": "TH", "place": "Thailand (regional samples)", "pct": [34, 50] },
+        { "iso2": "TW", "place": "Taiwan (Indigenous-population samples)", "pct": [33, 46] },
+        { "iso2": "VN", "place": "Vietnam", "pct": [21, 36] },
+        { "iso2": "LA", "place": "Laos (regional sample)", "pct": [20, 29] },
+        { "iso2": "RU", "place": "Russia (southern Siberian regional samples)", "pct": [19, 41] },
+        { "iso2": "CN", "place": "China (strong north-south gradient)", "pct": [6, 26] }
+      ],
+      "note": "Vietnam, with 609 sequenced mitochondrial genomes and about 25%, is the only roughly country-scale figure; the peaks come from samples of 23-51 people, the Siberian value is a published outlier resting on a single sample, and both published ages come from the same clock and largely the same authors.",
+      "sources": [
+        "Duong et al. 2018, Sci Rep 8:11651",
+        "Yao et al. 2002, Am J Hum Genet 70:635",
+        "Derenko et al. 2007, Am J Hum Genet 81:1025",
+        "Tanaka et al. 2004, Genome Res 14:1832"
+      ]
+    },
+    {
+      "id": "P",
+      "line": "mt",
+      "summary": "A maternal lineage of New Guinea, Australia and nearby islands, reflecting a very early settlement of the region.",
+      "age": { "yearsAgo": 58000, "range": [43100, 73000], "source": "Soares et al. 2009 (58,000; 49,300-66,800); Nagle et al. 2017, Sci Rep 7:43041, Table 1 (60,000; 50,000-73,000)" },
+      "frequent": [
+        { "iso2": "PG", "place": "Papua New Guinea (regional samples)", "pct": [20, 56] },
+        { "iso2": "AU", "place": "Australia (Aboriginal Australian samples)", "pct": [22, 44] },
+        { "iso2": "PH", "place": "Philippines (one regional sample of 23 people)", "pct": [5, 39] },
+        { "iso2": "ID", "place": "Indonesia (western New Guinea samples only)", "pct": [0, 36] },
+        { "iso2": "VU", "place": "Vanuatu", "pct": [10, 18] }
+      ],
+      "note": "There is no national P frequency for any of these countries: P ranges from 0 to about 56% between neighbouring populations of the same country, most high figures rest on 18-120 people, and the Australian 44% comes from a sample of Aboriginal Australians, not a national sample.",
+      "sources": [
+        "Gomes et al. 2015, BMC Genomics 16:70",
+        "Nagle et al. 2017, J Hum Genet 62:343",
+        "Delfin et al. 2014, Eur J Hum Genet 22:228",
+        "Friedlaender et al. 2007, PLoS ONE 2:e248"
+      ]
+    },
+    {
+      "id": "HV",
+      "line": "mt",
+      "summary": "The branch that contains the two most common European maternal lineages, H and V, plus rarer forms in west Asia.",
+      "age": { "yearsAgo": 27100, "range": [19600, 34800], "source": "Soares et al. 2009, Table S5; De Fanti et al. 2015, PLoS ONE 10:e0144391 (20,500-29,000); Behar et al. 2012 (21,900)" },
+      "frequent": [
+        { "iso2": "TR", "place": "Turkey", "pct": [4, 24] },
+        { "iso2": "IQ", "place": "Iraq", "pct": [3, 13] },
+        { "iso2": "AM", "place": "Armenia (regional samples)", "pct": [8, 12] },
+        { "iso2": "IR", "place": "Iran (regional samples)", "pct": [6, 11] }
+      ],
+      "note": "HV as a whole clade is published only regionally (about 50-54% in Europe, 28-33% in the Near East); the figures above are for the rarer HV* forms that are not H or V, and studies that read only the control region may be counting H as HV*.",
+      "sources": [
+        "Shamoon-pour et al. 2019, Sci Rep 9:14751",
+        "Al-Zahery et al. 2011, BMC Evol Biol 11:288",
+        "Richards et al. 2000, Am J Hum Genet 67:1251",
+        "Derenko et al. 2013, PLoS ONE 8:e80673"
+      ]
+    },
+    {
+      "id": "H",
+      "line": "mt",
+      "summary": "The most common maternal lineage in Europe, carried by roughly 40-45% of Europeans today.",
+      "age": { "yearsAgo": 18600, "range": [12500, 32300], "source": "Soares et al. 2009, Table S5; estimates range from 12,800 (Behar et al. 2012) to 23,900 (Fu et al. 2013 ancient-DNA calibration)" },
+      "frequent": [
+        { "iso2": "ES", "place": "Spain (regional samples)", "pct": [39, 52] },
+        { "iso2": "AL", "place": "Albania", "pct": [44, 53] },
+        { "iso2": "IT", "place": "Italy (regional samples)", "pct": [36, 49] },
+        { "iso2": "FR", "place": "France (regional samples)", "pct": [26, 47] }
+      ],
+      "note": "This ranking is essentially noise, because almost every European sample sits between 37% and 49%; the informative contrasts are the low values, about 3-5% in northern Fennoscandian Indigenous samples and 10-12% in Arabia and South Asia.",
+      "sources": [
+        "Achilli et al. 2004, Am J Hum Genet 75:910 (Table 1)",
+        "Richards et al. 2000, Am J Hum Genet 67:1251",
+        "Alvarez-Iglesias et al. 2009, PLoS ONE 4:e5112",
+        "Soares et al. 2009, Am J Hum Genet 84:740"
+      ]
+    },
+    {
+      "id": "V",
+      "line": "mt",
+      "summary": "A European maternal lineage, uncommon overall but very frequent in some northern Fennoscandian populations.",
+      "age": { "yearsAgo": 13600, "range": [7100, 20300], "source": "Soares et al. 2009, Table S5; Fu et al. 2013 (13,500); Behar et al. 2012 is an outlier at 9,700" },
+      "frequent": [
+        { "iso2": "SE", "place": "Sweden (northern Indigenous-population samples)", "pct": [59, 77] },
+        { "iso2": "FI", "place": "Finland (northern regional samples)", "pct": [7, 52] },
+        { "iso2": "NO", "place": "Norway (northern Indigenous-population samples)", "pct": [28, 39] },
+        { "iso2": "ES", "place": "Spain (Basque Country)", "pct": [7, 20] },
+        { "iso2": "RU", "place": "Russia (Volga-Ural regional samples)", "pct": [8, 12] },
+        { "iso2": "FR", "place": "France", "pct": [3, 17] }
+      ],
+      "note": "Read these as regional, not national: the national figures for Sweden, Norway, Finland and Spain are about 2-4%, while the northern Fennoscandian peaks come from samples as small as 50 people with confidence intervals 30 points wide, and one survey found no V at all in 24 of its 56 samples.",
+      "sources": [
+        "Torroni et al. 2001, Am J Hum Genet 69:844 (Table 1)",
+        "Tambets et al. 2004, Am J Hum Genet 74:661 (Table 2)"
+      ]
+    },
+    {
+      "id": "K",
+      "line": "mt",
+      "summary": "A branch of U found across Europe, west Asia and north Africa, usually at a few percent of a population.",
+      "age": { "yearsAgo": 31400, "range": [22700, 40400], "source": "Soares et al. 2009, Table S5; Costa et al. 2013, Nat Commun 4:2543 (about 36,000); Behar et al. 2012 (26,700)" },
+      "frequent": [
+        { "iso2": "IL", "place": "Israel (one community sample of 45 people)", "pct": [14, 18] },
+        { "iso2": "CY", "place": "Cyprus (one subclade only)", "pct": [8, 12] },
+        { "iso2": "IR", "place": "Iran", "pct": [3, 9] },
+        { "iso2": "IQ", "place": "Iraq", "pct": [4, 7] }
+      ],
+      "note": "No published per-country table for K covering Europe and the Near East was found; against a regional background of 4-7%, K carries almost no country-level information, and the best-known high value, about 32% in one diaspora community, is a documented founder effect rather than a geographic signal.",
+      "sources": [
+        "Behar et al. 2004, Eur J Hum Genet 12:355",
+        "Costa et al. 2013, Nat Commun 4:2543",
+        "Richards et al. 2000, Am J Hum Genet 67:1251",
+        "Derenko et al. 2013, PLoS ONE 8:e80673"
+      ]
+    },
+    {
+      "id": "J",
+      "line": "mt",
+      "summary": "A maternal lineage common in the Arabian Peninsula and present across Europe, with a secondary Atlantic peak.",
+      "age": { "yearsAgo": 34300, "range": [16400, 49400], "source": "Behar et al. 2012, Table S5; Pala et al. 2012, Table 1 (43,300 +/- 6,100 by maximum likelihood, 34,500 +/- 4,900 by rho); Fu et al. 2013 (26,000)" },
+      "frequent": [
+        { "iso2": "YE", "place": "Yemen", "pct": [20, 26] },
+        { "iso2": "SA", "place": "Saudi Arabia", "pct": [18, 24] },
+        { "iso2": "KW", "place": "Kuwait", "pct": [15, 21] },
+        { "iso2": "GB", "place": "United Kingdom (regional samples)", "pct": [14, 16] },
+        { "iso2": "IQ", "place": "Iraq (regional samples)", "pct": [12, 16] },
+        { "iso2": "IR", "place": "Iran (regional samples)", "pct": [9, 16] }
+      ],
+      "note": "J has two peaks of opposite geography, an Arabian one around 18-23% and an Atlantic-fringe one around 14-15%, so a high J reading on its own does not distinguish between them, and published ages for it disagree by a factor of 1.7 depending on method.",
+      "sources": [
+        "Pala et al. 2012, Am J Hum Genet 90:915 (Table S3)",
+        "Al-Zahery et al. 2011, BMC Evol Biol 11:288",
+        "Behar et al. 2012, Am J Hum Genet 90:675"
+      ]
+    },
+    {
+      "id": "T",
+      "line": "mt",
+      "summary": "A maternal lineage spread evenly across Europe and the Near East, typically around a tenth of a population.",
+      "age": { "yearsAgo": 26800, "range": [13000, 35800], "source": "Soares et al. 2009, Table S5; Pala et al. 2012, Table 1 (28,800 +/- 6,400); Fu et al. 2013 ancient-DNA calibration (21,100)" },
+      "frequent": [
+        { "iso2": "ES", "place": "Spain (Balearic Islands; mainland 6-8%)", "pct": [12, 20] },
+        { "iso2": "IT", "place": "Italy (regional samples)", "pct": [9, 15] },
+        { "iso2": "GE", "place": "Georgia (southern Caucasus pooled sample)", "pct": [11, 18] },
+        { "iso2": "IR", "place": "Iran (regional samples)", "pct": [4, 14] },
+        { "iso2": "CZ", "place": "Czechia (sample of 83 people)", "pct": [9, 18] },
+        { "iso2": "PS", "place": "Palestine", "pct": [10, 16] }
+      ],
+      "note": "T sits in a narrow 7-14% band across the whole of Europe and the Near East, so differences between the top entries are within sampling noise; the Balearic and Czech leads rest on 35 and 11 individuals, and the Caucasus figure is a sample pooled across three countries.",
+      "sources": [
+        "Pala et al. 2012, Am J Hum Genet 90:915 (Table S3)",
+        "Al-Zahery et al. 2011, BMC Evol Biol 11:288",
+        "Soares et al. 2009, Am J Hum Genet 84:740"
+      ]
+    }
+  ]
+}

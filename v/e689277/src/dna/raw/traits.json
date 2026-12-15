@@ -1,0 +1,456 @@
+{
+  "schema": "crucible-traits-2",
+  "built": "2026-12-08",
+  "caveat": "A handful of human traits really do turn on one or two variants. Most do not. Chips carry different markers, so a trait may be unreadable; and the same trait can have different causes in different populations.",
+  "traits": [
+    {
+      "id": "eye-colour",
+      "name": "Eye colour",
+      "gene": "HERC2 (intron 86 enhancer controlling OCA2)",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs12913832",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr15:28120472, A>G). HERC2 lies on the minus strand, so plus-strand G is the allele written C in papers that use the gene's orientation, and C/C there means the same as GG here. Direction checked against 1000 Genomes via Ensembl on 2026-12-08: plus-strand G is 0.768 in CEU and 0.909 in FIN, and 0.000 in YRI, LWK, ESN, CHB and JPT, which is the light-eye distribution and not its mirror image.",
+          "calls": [
+            { "genotype": "AA", "result": "Brown eyes", "confidence": "high" },
+            { "genotype": "AG", "result": "Usually brown, often intermediate (green or hazel); the least predictable genotype", "confidence": "low" },
+            { "genotype": "GG", "result": "Blue or light eyes", "confidence": "high" }
+          ]
+        },
+        {
+          "rsid": "rs1129038",
+          "role": "proxy",
+          "of": "rs12913832",
+          "agreement": 1.0,
+          "strand": "GRCh38 plus strand (chr15:28111713, C>T). Plus-strand T is the allele that travels with rs12913832's light-eye G. Phase pinned by frequency, not just by correlation: on 2026-12-08 Ensembl gave T at 0.768 in CEU, 0.819 in GBR and 0.904 in FIN against G at 0.768, 0.819 and 0.909, and both alleles are absent in YRI, LWK, ESN, CHB and JPT. Ensembl pairwise LD r-squared with rs12913832 is 1.000 in CEU and 1.000 in PEL (r-squared is undefined in YRI and CHB, where both sites are monomorphic).",
+          "calls": [
+            { "genotype": "CC", "result": "Brown eyes", "confidence": "high" },
+            { "genotype": "CT", "result": "Usually brown, often intermediate (green or hazel); the least predictable genotype", "confidence": "low" },
+            { "genotype": "TT", "result": "Blue or light eyes", "confidence": "high" }
+          ]
+        },
+        {
+          "rsid": "rs1667394",
+          "role": "proxy",
+          "of": "rs12913832",
+          "agreement": 0.685,
+          "strand": "GRCh38 plus strand (chr15:28285036, C>T). Plus-strand T is the light-eye-associated allele, but this is a loose stand-in: Ensembl pairwise LD r-squared with rs12913832 is 0.685 in CEU (D-prime 0.999), and the allele frequencies do not match the way the rs1129038 ones do (T is 0.828 in CEU and 0.879 in GBR against G at 0.768 and 0.819), so a sizeable minority of people carry T without carrying G. Checked 2026-12-08.",
+          "calls": [
+            { "genotype": "CC", "result": "Leans brown, but this marker is only a loose stand-in", "confidence": "low" },
+            { "genotype": "CT", "result": "Uninformative", "confidence": "low" },
+            { "genotype": "TT", "result": "Leans blue or light, but this marker is only a loose stand-in", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "About 97% of Europeans with GG have non-brown eyes (only ~3% are brown), and blue-versus-brown prediction from this locus is correct roughly 94% of the time in Europeans, while heterozygotes and intermediate colours are predicted far worse.",
+      "note": "Eye colour is polygenic: this single variant dominates blue-versus-brown in Europeans but explains much less elsewhere, and green and hazel eyes depend on other genes it cannot see. The two proxies are fallbacks for files that lack rs12913832, and should never override it when it is present; rs1129038 is an exact stand-in in the populations where it could be measured (r-squared 1.000 in CEU and PEL), while rs1667394 at r-squared 0.685 in CEU will contradict the real genotype in a noticeable share of people.",
+      "clinvar_checked": "rs12913832: ClinVar VCV000004745 (HERC2 c.13272+874T>C), germline classification 'association' for blue/non-blue eye pigmentation, no assertion criteria provided; not pathogenic, not likely pathogenic, not drug response. rs1129038: VCV000004745 is returned for this rsID too, same 'association' classification for SKIN/HAIR/EYE PIGMENTATION 1, BLUE/NONBLUE EYES, nothing else. rs1667394: VCV000004743 (HERC2 c.323-4749G>A), germline classification 'association' for SKIN/HAIR/EYE PIGMENTATION 1, BLUE/NONBLUE EYES, no assertion criteria provided; no other record. All three verified via ClinVar E-utilities esearch and esummary, 2026-12-08. The related OCA2 variant rs1800407 was deliberately left out: its ClinVar record is annotated to oculocutaneous albinism.",
+      "sources": [
+        "Eiberg et al. 2008, Human Genetics",
+        "Sturm et al. 2008, American Journal of Human Genetics",
+        "Walsh et al. 2011 (IrisPlex), Forensic Science International: Genetics",
+        "dbSNP / ClinVar rs12913832, rs1129038, rs1667394",
+        "Ensembl REST pairwise LD and 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "lactase-persistence",
+      "name": "Lactase persistence (digesting milk as an adult)",
+      "gene": "MCM6 enhancer region upstream of LCT; several independent causal variants",
+      "combine": "any-positive",
+      "markers": [
+        {
+          "rsid": "rs4988235",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr2:135851076, G>A). MCM6 lies on the minus strand, so plus-strand A is the allele written T in the classic -13910C>T notation, and the persistence allele is A here. Direction checked against 1000 Genomes via Ensembl on 2026-12-08: plus-strand A is 0.737 in CEU, 0.720 in GBR and 0.591 in FIN, falls to 0.089 in TSI, and is 0.000 in YRI, LWK, ESN, MSL, CHB, JPT and CHS. That is the known north-European cline and the known East Asian absence, so the allele is not flipped.",
+          "calls": [
+            { "genotype": "GG", "result": "No European persistence allele; this variant alone cannot rule persistence out", "confidence": "high", "positive": false },
+            { "genotype": "AG", "result": "Lactase persistent: can normally digest milk as an adult", "confidence": "high", "positive": true },
+            { "genotype": "AA", "result": "Lactase persistent: can normally digest milk as an adult", "confidence": "high", "positive": true }
+          ]
+        },
+        {
+          "rsid": "rs182549",
+          "role": "proxy",
+          "of": "rs4988235",
+          "agreement": 1.0,
+          "strand": "GRCh38 plus strand (chr2:135859184, C>T), the -22018 variant in the gene's notation. Plus-strand T is the allele that travels with rs4988235's persistence A. Phase pinned by frequency: on 2026-12-08 Ensembl gave T at 0.737 in CEU, 0.720 in GBR, 0.591 in FIN and 0.093 in TSI against A at 0.737, 0.720, 0.591 and 0.089, and C is fixed at 1.000 in exactly the populations where G is fixed (YRI, LWK, ESN, MSL, CHB, JPT, CHS). Ensembl pairwise LD r-squared with rs4988235 is 1.000 in CEU and 0.941 in PEL.",
+          "calls": [
+            { "genotype": "CC", "result": "No European persistence allele; this variant alone cannot rule persistence out", "confidence": "moderate", "positive": false },
+            { "genotype": "CT", "result": "Lactase persistent: can normally digest milk as an adult", "confidence": "moderate", "positive": true },
+            { "genotype": "TT", "result": "Lactase persistent: can normally digest milk as an adult", "confidence": "moderate", "positive": true }
+          ]
+        },
+        {
+          "rsid": "rs145946881",
+          "role": "alternate",
+          "population": "East African (Nilo-Saharan and Afro-Asiatic pastoralists of Tanzania and Kenya)",
+          "strand": "GRCh38 plus strand (chr2:135851176, C>G), written -14010G>C in the gene's minus-strand orientation, where C is the derived persistence allele. This site is palindromic (C and G complement each other), so complementing the paper's notation cannot by itself say which plus-strand letter means persistence, and getting it backwards would call every European persistent on an African variant. Frequency settles it: on 2026-12-08 Ensembl gave plus-strand G at 0.086 in LWK (Luhya, Kenya) and 0.000 in all seventeen other 1000 Genomes panels checked, including every European and East Asian one. The rare, East-Africa-only allele is plus-strand G, so G is the persistence allele.",
+          "calls": [
+            { "genotype": "CC", "result": "Not carrying the East African -14010 persistence allele", "confidence": "high", "positive": false },
+            { "genotype": "CG", "result": "Lactase persistent: carries the East African -14010 allele", "confidence": "moderate", "positive": true },
+            { "genotype": "GG", "result": "Lactase persistent: carries the East African -14010 allele", "confidence": "moderate", "positive": true }
+          ]
+        },
+        {
+          "rsid": "rs41380347",
+          "role": "alternate",
+          "population": "Middle Eastern / Arabian Peninsula, and East African (Ethiopia, Beja of Sudan, Afro-Asiatic Kenyans)",
+          "strand": "GRCh38 plus strand (chr2:135851081, A>C), written -13915T>G in the gene's minus-strand orientation, where G is the derived persistence allele. The site is not palindromic, so the complement is unambiguous: the papers' T is plus-strand A and the papers' persistence G is plus-strand C. Ensembl also reports the plus-strand ancestral allele as A, matching the complement of the papers' ancestral T. Frequency gives only a weak check here, because 1000 Genomes phase 3 has no Arabian panel: on 2026-12-08 plus-strand C appeared only in PUR at 0.014 and was 0.000 in all other panels, consistent with an Arabian-specific allele but not a positive confirmation.",
+          "calls": [
+            { "genotype": "AA", "result": "Not carrying the -13915 persistence allele", "confidence": "high", "positive": false },
+            { "genotype": "AC", "result": "Lactase persistent: carries the -13915 allele", "confidence": "moderate", "positive": true },
+            { "genotype": "CC", "result": "Lactase persistent: carries the -13915 allele", "confidence": "moderate", "positive": true }
+          ]
+        },
+        {
+          "rsid": "rs41525747",
+          "role": "alternate",
+          "population": "East African (Ethiopia, and the Beja of north-eastern Sudan; also Afro-Asiatic Kenyans)",
+          "strand": "GRCh38 plus strand (chr2:135851073, G>C), written -13907C>G in the gene's minus-strand orientation, where G is the derived persistence allele. This site is palindromic (G and C complement each other) and 1000 Genomes phase 3 returns no allele frequencies for it at all, so the frequency sanity-check used for -14010 was not possible here. The orientation rests instead on two agreeing records read on 2026-12-08: dbSNP gives the plus-strand change as G>C, and Ensembl gives the plus-strand ancestral allele as G, which is the complement of the papers' ancestral C. Both put the derived persistence allele at plus-strand C.",
+          "calls": [
+            { "genotype": "GG", "result": "Not carrying the -13907 persistence allele", "confidence": "moderate", "positive": false },
+            { "genotype": "CG", "result": "Lactase persistent: carries the -13907 allele", "confidence": "moderate", "positive": true },
+            { "genotype": "CC", "result": "Lactase persistent: carries the -13907 allele", "confidence": "moderate", "positive": true }
+          ]
+        },
+        {
+          "rsid": "rs869051967",
+          "role": "alternate",
+          "population": "East African (Ethiopia)",
+          "strand": "GRCh38 plus strand (chr2:135851175, A>C), written -14009T>G in the gene's minus-strand orientation, where G is the derived persistence allele. Not palindromic, so the complement is unambiguous: the papers' ancestral T is plus-strand A and the papers' G is plus-strand C. Ensembl reports the plus-strand ancestral allele as A, which agrees. No 1000 Genomes frequencies are returned for this site, so no frequency check was possible. Checked 2026-12-08.",
+          "calls": [
+            { "genotype": "AA", "result": "Not carrying the -14009 persistence allele", "confidence": "low", "positive": false },
+            { "genotype": "AC", "result": "Probably lactase persistent: carries the -14009 allele, which has thinner evidence than the others", "confidence": "low", "positive": true },
+            { "genotype": "CC", "result": "Probably lactase persistent: carries the -14009 allele, which has thinner evidence than the others", "confidence": "low", "positive": true }
+          ]
+        }
+      ],
+      "accuracy": "In the cohort that identified the European variant, all 99 people with low intestinal lactase activity were GG and all 137 lactase-persistent people carried at least one A; in an Ethiopian cohort of 356 people tested by breath hydrogen, -13915*G was carried by 74 digesters against 6 non-digesters (P = 9.63 x 10-24) and -13907*G by 44 against 2 (P = 1.91 x 10-16), and in Kenyan and Tanzanian samples -14010*C was the most significant of 123 genotyped SNPs (meta-analysis P = 2.9 x 10-7).",
+      "note": "Lactase persistence arose independently more than once, so reading only the European variant tells everyone else 'non-persistent' and that is a wrong answer, not a cautious one: this is why four non-European causal variants sit alongside it and any one persistence allele at any one of them means persistent. The converse still does not hold - no persistence allele found is not proof of intolerance, because the file may simply not carry these sites and other causal variants are likely still unknown. Felt symptoms also depend on dose, gut flora and habit. rs182549 is a fallback for files missing rs4988235 and should never override it: its r-squared is 1.000 in CEU but 0.941 in PEL, so in admixed people the two can disagree.",
+      "clinvar_checked": "rs4988235: ClinVar VCV000007685 (LCT c.-13907C>T), germline classification 'association' for Lactase persistence, no assertion criteria provided; the only record for this rsID. rs182549: VCV000007686 (MCM6 c.1362+117G>A), germline 'association' for LACTASE PERSISTENCE, no assertion criteria provided. rs145946881: VCV000007687 (MCM6 c.1917+226G>C), germline 'association' for LACTASE PERSISTENCE. rs41380347: VCV000007688 (MCM6 c.1917+321T>G), germline 'association' for LACTASE PERSISTENCE. rs41525747: VCV000007689 (MCM6 c.1917+329C>G), germline 'association' for LACTASE PERSISTENCE. rs869051967: not in ClinVar at all; esearch returned zero records. None of the six is pathogenic, likely pathogenic or drug response, and none carries any trait other than lactase persistence. All verified via ClinVar E-utilities esearch and esummary, 2026-12-08.",
+      "sources": [
+        "Enattah et al. 2002, Nature Genetics",
+        "Bersaglieri et al. 2004, American Journal of Human Genetics",
+        "Tishkoff et al. 2007, Nature Genetics",
+        "Enattah et al. 2008, American Journal of Human Genetics",
+        "Jones et al. 2013, American Journal of Human Genetics",
+        "Liebert et al. 2017, Human Genetics",
+        "dbSNP / ClinVar rs4988235, rs182549, rs145946881, rs41380347, rs41525747, rs869051967",
+        "Ensembl REST pairwise LD and 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "earwax-and-underarm-odour",
+      "name": "Earwax type and underarm odour",
+      "gene": "ABCC11 (p.Gly180Arg)",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs17822931",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr16:48224287, C>T). ABCC11 lies on the minus strand, so plus-strand T is the coding 538A allele (Arg180) and plus-strand TT is the genotype written AA in papers using the 538G>A notation. Direction checked against 1000 Genomes via Ensembl on 2026-12-08: plus-strand T is 0.971 in CHB, 0.880 in JPT and 0.843 in CHS, 0.131 in CEU, and 0.000 in YRI, LWK, ESN and MSL. Dry earwax is near-universal in East Asia and near-absent in West Africa, so the allele is the right way round.",
+          "calls": [
+            { "genotype": "CC", "result": "Wet, sticky, yellow-brown earwax; produces the usual underarm odour", "confidence": "high" },
+            { "genotype": "CT", "result": "Wet earwax; produces the usual underarm odour", "confidence": "high" },
+            { "genotype": "TT", "result": "Dry, flaky, grey earwax; little or no underarm odour", "confidence": "high" }
+          ]
+        },
+        {
+          "rsid": "rs6500380",
+          "role": "proxy",
+          "of": "rs17822931",
+          "agreement": 0.955,
+          "strand": "GRCh38 plus strand (chr16:48341866, G>A). Plus-strand A is the allele that travels with rs17822931's dry-earwax T. Phase pinned by frequency: on 2026-12-08 Ensembl gave A at 0.976 in CHB, 0.885 in JPT and 0.126 in CEU against T at 0.971, 0.880 and 0.131, and G is fixed at 1.000 in YRI, LWK, ESN and MSL where T is absent. Ensembl pairwise LD r-squared with rs17822931 is 0.955 in CEU, 0.829 in CHB and 0.630 in PEL.",
+          "calls": [
+            { "genotype": "GG", "result": "Probably wet earwax and the usual underarm odour", "confidence": "moderate" },
+            { "genotype": "AG", "result": "Probably wet earwax and the usual underarm odour", "confidence": "moderate" },
+            { "genotype": "AA", "result": "Probably dry earwax and little or no underarm odour", "confidence": "moderate" }
+          ]
+        }
+      ],
+      "accuracy": "Yoshiura et al. described this SNP as the determinant of earwax type, with plus-strand TT giving dry wax and the other two genotypes wet; the odour half is a weaker guide to behaviour, since 77.8% of genotypically non-odorous white Europeans still used deodorant.",
+      "note": "A separate rare 27-bp deletion in ABCC11 also produces dry earwax, so a CC or CT result is not an absolute guarantee, and allele frequencies differ enormously by ancestry (the T allele is about 97% in Han Chinese and effectively absent in Yoruba). rs6500380 is a fallback only for files missing rs17822931, and it is the weakest of the proxies here: r-squared is 0.955 in CEU but 0.829 in CHB and 0.630 in PEL, so in Native American and admixed American ancestry it will disagree with the real genotype often enough that its calls are hedged rather than stated.",
+      "clinvar_checked": "rs17822931: ClinVar VCV000003558 (ABCC11 c.538G>A, p.Gly180Arg), germline classification 'Benign' with criteria provided, single submitter; dbSNP lists its records as benign for apocrine gland secretion, axillary odor and colostrum secretion. Not pathogenic, not likely pathogenic, not drug response. rs6500380: not in ClinVar at all; esearch returned zero records. Both verified via ClinVar E-utilities esearch and esummary, 2026-12-08.",
+      "sources": [
+        "Yoshiura et al. 2006, Nature Genetics",
+        "Rodriguez et al. 2013, Journal of Investigative Dermatology",
+        "dbSNP / ClinVar rs17822931, rs6500380",
+        "Ensembl REST pairwise LD and 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "cilantro-soapy",
+      "name": "Coriander / cilantro tasting soapy",
+      "gene": "Olfactory receptor cluster at chromosome 11p15, candidate OR6A2",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs72921001",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr11:6868417, C>A). C, the plus-strand reference and the major allele, is the soapy-associated allele; the paper reports its effect as an odds ratio per copy of A. Ensembl gave plus-strand C at 0.591 in CEU and 0.833 in YRI on 2026-12-08; because the reported effect is a small odds-ratio shift rather than a population-specific allele, frequency cannot independently confirm the orientation here, and the C/A allele pair (whose complement would be G/T) is what makes the strand unambiguous.",
+          "calls": [
+            { "genotype": "CC", "result": "Slightly more likely than average to say cilantro tastes soapy", "confidence": "low" },
+            { "genotype": "AC", "result": "Intermediate: a little less likely than CC", "confidence": "low" },
+            { "genotype": "AA", "result": "Slightly less likely than average to say cilantro tastes soapy", "confidence": "low" }
+          ]
+        },
+        {
+          "rsid": "rs4758141",
+          "role": "proxy",
+          "of": "rs72921001",
+          "agreement": 1.0,
+          "strand": "GRCh38 plus strand (chr11:6869708, C>T). Plus-strand C is the allele that travels with rs72921001's soapy-associated C. Phase pinned by frequency, which matches to three decimals in every population checked on 2026-12-08: C at 0.591 in CEU, 0.687 in GBR, 0.626 in TSI, 0.833 in YRI, 0.684 in CHB and 0.594 in PEL, against rs72921001's C at 0.591, 0.687, 0.626, 0.833, 0.684 and 0.594. Ensembl pairwise LD r-squared with rs72921001 is 1.000 in CEU, YRI, CHB and PEL alike, which is unusual and makes this the one proxy in this file that holds up outside Europe.",
+          "calls": [
+            { "genotype": "CC", "result": "Slightly more likely than average to say cilantro tastes soapy", "confidence": "low" },
+            { "genotype": "CT", "result": "Intermediate: a little less likely than CC", "confidence": "low" },
+            { "genotype": "TT", "result": "Slightly less likely than average to say cilantro tastes soapy", "confidence": "low" }
+          ]
+        },
+        {
+          "rsid": "rs2741762",
+          "role": "proxy",
+          "of": "rs72921001",
+          "agreement": 1.0,
+          "strand": "GRCh38 plus strand (chr11:6871635, G>A). Plus-strand A is the allele that travels with rs72921001's soapy-associated C: on 2026-12-08 Ensembl gave A at 0.591 in CEU, 0.687 in GBR and 0.684 in CHB, matching rs72921001's C exactly in those panels. The r-squared of 1.000 is CEU (and 1.000 in CHB, 0.952 in PEL), but in YRI it collapses to 0.068 and the frequencies stop matching (A is 0.255 against C at 0.833), so this proxy is European-and-East-Asian only.",
+          "calls": [
+            { "genotype": "AA", "result": "Slightly more likely than average to say cilantro tastes soapy", "confidence": "low" },
+            { "genotype": "AG", "result": "Intermediate: a little less likely than AA", "confidence": "low" },
+            { "genotype": "GG", "result": "Slightly less likely than average to say cilantro tastes soapy", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "About 12-14% of a largely European cohort of 14,604 said cilantro tastes soapy, and each copy of the A allele lowered the odds by a factor of about 0.81, but the variant explains only around 0.5% of the variation in that perception.",
+      "note": "This is a population-level nudge and not a personal verdict: liking cilantro is mostly cultural and experiential, the authors warned the signal could be a false positive, and the SNP sits in a cluster of eight olfactory receptor genes so the causal gene is unproven. Both proxies are fallbacks for files missing rs72921001; rs4758141 tracks it at r-squared 1.000 in CEU, YRI, CHB and PEL, while rs2741762 is 1.000 in CEU but only 0.068 in YRI and should not be used for African ancestry.",
+      "clinvar_checked": "rs72921001: not in ClinVar at all. A ClinVar E-utilities esearch returned zero records and the dbSNP page reads 'Not Reported in ClinVar'. rs4758141: not in ClinVar; esearch returned zero records. rs2741762: not in ClinVar; esearch returned zero records. All three checked 2026-12-08.",
+      "sources": [
+        "Eriksson et al. 2012, Flavour 1:22",
+        "dbSNP rs72921001, rs4758141, rs2741762",
+        "Ensembl REST pairwise LD and 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "asparagus-smell",
+      "name": "Smelling asparagus metabolites in urine",
+      "gene": "Olfactory receptor cluster at chromosome 1q44, nearest gene OR2M7",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs4481887",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr1:248333561, A>G). A is both the plus-strand reference and the minor allele; A is the allele associated with being able to smell the odour. Ensembl gave plus-strand A at 0.308 in CEU, 0.120 in YRI, 0.155 in CHB and 0.118 in PEL on 2026-12-08; as with cilantro the published effect is a modest odds-ratio shift rather than a population-specific allele, so frequency cannot confirm the orientation, and it is the A/G allele pair (complement C/T) that makes the strand unambiguous.",
+          "calls": [
+            { "genotype": "GG", "result": "Least likely to smell it, though most people with this genotype still can: 43% could not", "confidence": "low" },
+            { "genotype": "AG", "result": "Usually able to smell it: 29% could not", "confidence": "low" },
+            { "genotype": "AA", "result": "Usually able to smell it: 26% could not", "confidence": "low" }
+          ]
+        },
+        {
+          "rsid": "rs4244176",
+          "role": "proxy",
+          "of": "rs4481887",
+          "agreement": 1.0,
+          "strand": "GRCh38 plus strand (chr1:248304929, G>A). The alleles cross over here, which is the easiest mistake to make in this file: plus-strand A at rs4244176 travels with plus-strand G at rs4481887 (the least-likely-to-smell allele), and plus-strand G travels with A. Phase pinned by frequency on 2026-12-08: rs4244176 A is 0.692 in CEU, 0.758 in GBR, 0.845 in CHB and 0.882 in PEL, matching rs4481887 G at 0.692, 0.758, 0.845 and 0.882. Ensembl pairwise LD r-squared with rs4481887 is 1.000 in CEU, CHB and PEL, but 0.410 in YRI, where the frequencies also stop matching.",
+          "calls": [
+            { "genotype": "AA", "result": "Least likely to smell it, though most people with this genotype still can: 43% could not", "confidence": "low" },
+            { "genotype": "AG", "result": "Usually able to smell it: 29% could not", "confidence": "low" },
+            { "genotype": "GG", "result": "Usually able to smell it: 26% could not", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In a 23andMe cohort the share who could not smell the odour was 43.3% of GG, 29.1% of AG and 26.0% of AA people (odds ratio 0.60 per A allele, 0.48 under a dominant model), so the genotype shifts the odds without deciding the outcome.",
+      "note": "The trait was self-reported from one survey question, so 'cannot smell' may partly mean 'never noticed', and prevalence varies wildly between studies: a later survey of 6,909 people found 58% of men and 62% of women could not smell it. rs4244176 is a fallback only for files missing rs4481887, its alleles map across (A to G, G to A), and its r-squared of 1.000 in CEU, CHB and PEL drops to 0.410 in YRI, so it should not be used for African ancestry.",
+      "clinvar_checked": "rs4481887: not in ClinVar at all. A ClinVar E-utilities esearch returned zero records and the dbSNP page reads 'Not Reported in ClinVar'. rs4244176: not in ClinVar; esearch returned zero records. Both checked 2026-12-08.",
+      "sources": [
+        "Eriksson et al. 2010, PLoS Genetics 6:e1000993",
+        "Markt et al. 2016, BMJ 355:i6071",
+        "dbSNP rs4481887, rs4244176",
+        "Ensembl REST pairwise LD and 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "hair-shape",
+      "name": "Hair shape and thickness",
+      "gene": "EDAR (p.Val370Ala)",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs3827760",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr2:108897145, A>G); EDAR is on the plus strand, so no complementing is needed and the derived allele is plus-strand G. Direction checked against 1000 Genomes via Ensembl on 2026-12-08 and cross-checked against the publication's own frequency table: plus-strand G is 0.937 in CHB, 0.803 in JPT and 0.484 in MXL, and 0.000 in CEU, GBR, IBS, TSI, YRI, LWK, ESN and MSL, against the paper's reported derived-allele frequencies of 94% in CHB, 0% in CEU and 0% in YRI. The two sources agree, so the allele is not flipped.",
+          "calls": [
+            { "genotype": "AA", "result": "No EDAR straightening allele; this variant says nothing about your hair", "confidence": "moderate" },
+            { "genotype": "AG", "result": "Shifted somewhat towards straighter, thicker hair", "confidence": "low" },
+            { "genotype": "GG", "result": "Shifted towards straighter, thicker hair", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In 6,357 admixed Latin Americans this was the strongest association in the whole study (P = 2.11 x 10-131 in the per-country meta-analysis), yet the authors' full prediction model - the index SNPs plus a genome-wide term, not this SNP alone - captured only 14.96% of hair-shape variance against an estimated heritability of 0.64.",
+      "note": "The paper publishes no per-SNP effect size or variance explained for hair shape, so the only honest figures are for the whole model; the direction here (derived G towards straighter hair) is read off the sign of the forest-plot coefficient together with the authors' 1-straight to 4-frizzy scale, not from a sentence in the paper. Three other loci (TCHH, PRSS53, GATA3) also reached significance and are not read here. The allele is absent in Europeans and West Africans and near-fixed in East Asians and Native Americans, so for many people this marker is simply uninformative rather than reassuring, and in the same cohort genetic ancestry alone accounted for 9.70% of hair-shape variance, almost as much as the genetics being modelled.",
+      "clinvar_checked": "rs3827760: ClinVar VCV000005858 (EDAR c.1109T>C, p.Val370Ala), germline classification 'Benign', criteria provided, multiple submitters, no conflicts. The record is asserted Benign against hypohidrotic ectodermal dysplasia and ectodermal dysplasia 10A/10B - that is, submitters examined it in those disease contexts and classified it benign; there is no pathogenic, likely pathogenic, conflicting or drug-response assertion, and no oncogenicity or clinical-impact classification. Verified via ClinVar E-utilities esearch and esummary, 2026-12-08.",
+      "sources": [
+        "Adhikari et al. 2016, Nature Communications 7:10815",
+        "dbSNP / ClinVar rs3827760",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "photic-sneeze",
+      "name": "Photic sneeze reflex (sneezing in bright light)",
+      "gene": "Intergenic region at 2q22.3, nearest gene ZEB2 about 725 kb away",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs10427255",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr2:145367955, C>T); the plus-strand ancestral allele is T and plus-strand C is the allele associated with sneezing. The paper reports positions on NCBI build 36 and alleles as T/C major/minor, and states that it took the strand from build 36. Orientation confirmed by the allele pair rather than by frequency: the plus-strand pair at this site is T/C, and a minus-strand report of the same site would have read A/G, so the paper's T/C is already plus-strand and no flip applies. Frequency cannot adjudicate here - Ensembl gave plus-strand C at 0.490 in CEU on 2026-12-08, against the paper's minor-allele frequency of 0.46, and at a near-even split a flip would be invisible.",
+          "calls": [
+            { "genotype": "TT", "result": "Less likely to sneeze in bright light: 27.6% of people with this genotype reported it", "confidence": "low" },
+            { "genotype": "CT", "result": "About average: 32.1% reported it", "confidence": "low" },
+            { "genotype": "CC", "result": "More likely to sneeze in bright light, but still a minority: 40.1% reported it", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "Among 5,390 people (1,750 who sneeze, 3,640 who do not), 27.6% of TT, 32.1% of TC and 40.1% of CC reported sneezing in bright sunlight, an odds ratio of 1.323 per C allele (95% CI 1.22-1.43).",
+      "note": "Even the most-affected genotype leaves a clear majority of people not sneezing, so this shifts the odds and decides nothing. The trait came from a single self-report question ('Do you have a tendency to sneeze when exposed to bright sunlight?'), the paper reports no variance explained for it, and it publishes only a log score of 10.93 rather than a numeric P-value, so no P-value is quoted here. A second marker, rs11856995 near NR2F2, is left out: the authors class it as suggestive only, not significant across their 22 studies.",
+      "clinvar_checked": "rs10427255: not in ClinVar at all; a ClinVar E-utilities esearch returned zero records. The nearby rs4422110, considered as a proxy and not used, is also absent from ClinVar. Both checked 2026-12-08.",
+      "sources": [
+        "Eriksson et al. 2010, PLoS Genetics 6:e1000993 (main text, Tables 2, 10 and 11, and Text S6)",
+        "dbSNP rs10427255",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "early-hair-greying",
+      "name": "Early hair greying",
+      "gene": "IRF4 (intron 4)",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs12203592",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr6:396321, C>T); IRF4 is on the plus strand, so no complementing is needed and the derived allele associated with greying is plus-strand T. Direction checked against 1000 Genomes via Ensembl on 2026-12-08 and cross-checked against the publication's own frequency table: plus-strand T is 0.162 in CEU, 0.181 in GBR and 0.025 in FIN, and 0.000 in YRI, LWK, ESN, MSL, CHB, JPT, CHS and GIH, against the paper's reported derived-allele frequencies of 16% in CEU, 0% in YRI and 0% in CHB. The two agree.",
+          "calls": [
+            { "genotype": "CC", "result": "No greying-associated allele; this is the only genotype found in most of the world, so it carries no information for you", "confidence": "moderate" },
+            { "genotype": "CT", "result": "Somewhat more likely to grey early", "confidence": "low" },
+            { "genotype": "TT", "result": "Somewhat more likely to grey early", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In 6,357 Latin Americans aged 18-45 this was the first locus ever reported for hair greying (P = 1.66 x 10-12 in the per-country meta-analysis), but age alone explained 19.51% of the variation in greying while everything genetic in the model explained 6.62%, against an estimated heritability of 0.27 - the lowest of the seven hair traits studied.",
+      "note": "Age beats genetics here by a factor of three in the only study that has measured both, so this marker is a nudge on top of simply getting older, not a forecast. The paper publishes no per-SNP variance explained, and the direction (T towards more greying) is one of the few it states in words. The T allele is essentially confined to Europeans and absent from the African, East Asian and South Asian panels, so for most of the world the CC result means the marker cannot see anything rather than that early greying is unlikely. The cohort was 18-45, which is young for this trait.",
+      "clinvar_checked": "rs12203592: ClinVar VCV000160346 (IRF4 c.492+386C>T), germline classification 'Affects' for 'Skin/hair/eye pigmentation, variation in, 8', no assertion criteria provided; it is the only record for this rsID. Not pathogenic, not likely pathogenic, not drug response, and no oncogenicity or clinical-impact classification is attached. Verified via ClinVar E-utilities esearch and esummary, 2026-12-08. Noted for the record: IRF4 is a pigmentation locus that also appears in melanoma and naevus-count GWAS literature, though no such annotation exists on this rsID in ClinVar.",
+      "sources": [
+        "Adhikari et al. 2016, Nature Communications 7:10815",
+        "dbSNP / ClinVar rs12203592",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "nose-wing-breadth",
+      "name": "Nose wing breadth",
+      "gene": "GLI3",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs17640804",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr7:42091791, C>T); the plus-strand ancestral allele is C and the derived allele is plus-strand T, matching the paper's C>T notation without complementing. Direction checked against 1000 Genomes via Ensembl on 2026-12-08 and cross-checked against the publication's own frequency table: plus-strand T is 0.717 in CEU, 0.824 in YRI and 0.956 in CHB, against the paper's reported derived-allele frequencies of 72%, 82% and 96%. The three figures line up, so the strand is right.",
+          "calls": [
+            { "genotype": "CC", "result": "On average a very slightly broader nose wing", "confidence": "low" },
+            { "genotype": "CT", "result": "On average between the two homozygotes", "confidence": "low" },
+            { "genotype": "TT", "result": "On average a very slightly narrower nose wing", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In 5,958 admixed Latin Americans this variant explained 0.62% of the variance in a 0-2 ordinal nose-wing-breadth score, and 1.15% of the variance in the 3D landmark measurement in the 2,955 people who had one (P = 9 x 10-9 and 5 x 10-10).",
+      "note": "This does not let anyone reconstruct or identify a face: it is a population average, it accounts for well under 1% of how wide a nose is, and no combination of the variants in this study reached more than 2.28% for any single facial feature against heritabilities of 0.45 to 0.90. The direction given here is read off the sign of the published coefficient together with the paper's 0-narrow to 2-broad coding, not from a sentence in the paper, which states a direction in words only for EDAR. A second independent locus near PAX1 (rs927833) is also associated with this trait and is not read here. The authors note that their admixed cohort gave them extra power and that the same alleles would be harder to detect in un-admixed populations, and age, sex and BMI explained several times more of this trait than any variant did.",
+      "clinvar_checked": "rs17640804: not in ClinVar at all; a ClinVar E-utilities esearch returned zero records. The second locus rs927833, considered and not used, is also absent from ClinVar. Both checked 2026-12-08.",
+      "sources": [
+        "Adhikari et al. 2016, Nature Communications 7:11616 (CANDELA cohort, Tables 1, 2, 3 and Supplementary Table 14)",
+        "dbSNP rs17640804",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "nose-protrusion",
+      "name": "Nose protrusion",
+      "gene": "DCHS2 (intergenic, DCHS2-SFRP2)",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs2045323",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr4:153910747, G>A); the plus-strand ancestral allele is G and the derived allele is plus-strand A, matching the paper's G>A notation without complementing. Direction checked against 1000 Genomes via Ensembl on 2026-12-08 and cross-checked against the publication's own frequency table: plus-strand A is 0.086 in CEU, 0.028 in YRI and 0.184 in CHB, against the paper's reported derived-allele frequencies of 9%, 3% and 18%. The figures agree.",
+          "calls": [
+            { "genotype": "GG", "result": "On average a very slightly more protruding nose", "confidence": "low" },
+            { "genotype": "AG", "result": "On average between the two homozygotes", "confidence": "low" },
+            { "genotype": "AA", "result": "On average a very slightly less protruding nose", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In the 2,955 people with 3D facial landmarks this variant explained 0.95% of the variance in measured nose protrusion (P = 1 x 10-8), and 1.08% of nose tip angle and 0.63% of columella inclination in the same sample.",
+      "note": "This does not let anyone reconstruct or identify a face: it accounts for about 1% of how far a nose projects, while age, sex and BMI together accounted for 17.72% of the same measurement, and heritability for the trait is 0.84 - almost all of it unaccounted for. The direction given here is read off the sign of the published coefficient, not from a sentence in the paper, and the paper never states the units of that coefficient, so no effect size in millimetres can honestly be quoted. The authors note their admixed cohort gave them extra power and that these alleles would be harder to detect in un-admixed populations.",
+      "clinvar_checked": "rs2045323: not in ClinVar at all; a ClinVar E-utilities esearch returned zero records. Checked 2026-12-08.",
+      "sources": [
+        "Adhikari et al. 2016, Nature Communications 7:11616 (CANDELA cohort, Tables 2, 3 and Supplementary Tables 13 and 14)",
+        "dbSNP rs2045323",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "eyebrow-thickness",
+      "name": "Eyebrow thickness",
+      "gene": "FOXL2",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs112458845",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr3:138956899, G>A); the plus-strand ancestral allele is G and the derived allele is plus-strand A, matching the paper's G>A notation without complementing. Direction checked against 1000 Genomes via Ensembl on 2026-12-08 and cross-checked against the publication's own frequency table: plus-strand A is 0.995 in CEU, 0.681 in YRI and 0.956 in CHB, against the paper's reported derived-allele frequencies of 99%, 68% and 96%. The figures agree.",
+          "calls": [
+            { "genotype": "GG", "result": "On average very slightly thinner eyebrows", "confidence": "low" },
+            { "genotype": "AG", "result": "On average between the two homozygotes", "confidence": "low" },
+            { "genotype": "AA", "result": "On average very slightly thicker eyebrows", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In 6,357 admixed Latin Americans eyebrow thickness was associated with this variant at P = 1.11 x 10-10 in the per-country meta-analysis, and the authors' full model - index SNPs plus a genome-wide term, not this SNP alone - captured 16.30% of the variance against an estimated heritability of 0.37.",
+      "note": "This does not let anyone reconstruct or identify a face. No per-SNP effect size or variance explained is published for this trait, so the only honest figures are for the whole model, and the direction here is read off the sign of a forest-plot coefficient together with the paper's low-medium-high scale rather than from any sentence. The trait was scored on a three-point scale from photographs, and only in men, because most of the women interviewed had modified their eyebrows - so for women this has not actually been measured. The allele is nearly fixed in Europeans (99.5%), which means it distinguishes almost nobody of European ancestry.",
+      "clinvar_checked": "rs112458845: not in ClinVar at all; a ClinVar E-utilities esearch returned zero records. Checked 2026-12-08. Noted for the record: rare mutations elsewhere in the FOXL2 region cause blepharophimosis syndrome, but no ClinVar record of any classification is attached to this rsID.",
+      "sources": [
+        "Adhikari et al. 2016, Nature Communications 7:10815 (CANDELA cohort, Table 1, Supplementary Tables 3, 4, 5 and 7)",
+        "dbSNP rs112458845",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    },
+    {
+      "id": "synophrys",
+      "name": "Synophrys (eyebrows meeting in the middle)",
+      "gene": "PAX3 (about 70 kb downstream)",
+      "combine": "single",
+      "markers": [
+        {
+          "rsid": "rs2218065",
+          "role": "primary",
+          "strand": "GRCh38 plus strand (chr2:222169363, A>G); the plus-strand ancestral allele is A and the derived allele is plus-strand G, matching the paper's A>G notation without complementing. Direction checked against 1000 Genomes via Ensembl on 2026-12-08 and cross-checked against the publication's own frequency table: plus-strand G is 0.641 in CEU, 0.343 in YRI and 0.379 in CHB, against the paper's reported derived-allele frequencies of 64%, 34% and 38%. The figures agree.",
+          "calls": [
+            { "genotype": "AA", "result": "On average very slightly more likely to have eyebrows that meet", "confidence": "low" },
+            { "genotype": "AG", "result": "On average between the two homozygotes", "confidence": "low" },
+            { "genotype": "GG", "result": "On average very slightly less likely to have eyebrows that meet", "confidence": "low" }
+          ]
+        }
+      ],
+      "accuracy": "In 6,357 admixed Latin Americans this was associated at P = 5 x 10-8, and the authors' full model - index SNPs plus a genome-wide term, not this SNP alone - captured 10.45% of the variance, the lowest of the seven traits they modelled, against an estimated heritability of 0.74.",
+      "note": "This does not let anyone reconstruct or identify a face. The gap between a heritability of 0.74 and a model that reaches 10.45% is the widest in the study, which is a plain statement that almost all of this trait is unaccounted for. No per-SNP figure is published and the direction is read off the sign of a forest-plot coefficient, not from a sentence. The trait was scored none/medium/high from photographs in men only. One caution about the marker itself: the paper's text names rs2395845 as the strongest signal in this region while its tables and figures use rs2218065 throughout, and rs2395845 appears nowhere in the tables with a P-value, so rs2218065 is used here as the only version of the association that is actually reported in full.",
+      "clinvar_checked": "rs2218065: not in ClinVar at all; a ClinVar E-utilities esearch returned zero records. Checked 2026-12-08. Noted for the record: rare PAX3 mutations cause Waardenburg syndrome type 1, but no ClinVar record of any classification is attached to this rsID.",
+      "sources": [
+        "Adhikari et al. 2016, Nature Communications 7:10815 (CANDELA cohort, Table 1, Supplementary Tables 3, 4, 5 and 7)",
+        "dbSNP rs2218065",
+        "Ensembl 1000 Genomes phase 3 allele frequencies, read 2026-12-08"
+      ]
+    }
+  ]
+}
